@@ -86,6 +86,21 @@ def fire(d,seed=61):
     t=T(d); r=rng(seed); o=lp(wn(d,seed),420)*1.0*(.8+.2*np.sin(t*5))[:,None]; 
     for _ in range(int(d*38)): i=r.integers(0,max(1,n_(d)-3000)); m=n_(.03); o[i:i+m]+=(bp(r.normal(0,1,m),900,8000)*np.exp(-np.arange(m)/SR/.004)*r.uniform(.1,.7))[:,None]*np.array([r.uniform(.3,1),r.uniform(.3,1)])
     return o
+def shelffall(seed=91,d=1.9):
+    """bracket snaps, books slide and drop, a vase breaks, plaster patters down"""
+    r=rng(seed); o=np.zeros((n_(d),2)); 
+    def put(x,t,g,p=0.):
+        i=n_(t); m=min(len(x),len(o)-i); 
+        if m>0: o[i:i+m]+=st(x[:m],p)*g
+    def burst(lo,hi,q,m=.12,k=0): n=n_(m); return bp(r.normal(0,1,n),lo,hi)*np.exp(-np.arange(n)/SR/q)
+    put(burst(700,4200,.010),.17,1.0,.3); put(burst(180,900,.030,.2),.175,1.1,.3); put(burst(1800,6500,.004),.195,.7,.35)
+    for i in range(11):
+        t=.42+i*.075+r.uniform(-.03,.03); tt=T(.16); f=r.uniform(85,150); p=r.uniform(-.1,.7); put(np.sin(2*np.pi*(f+60*np.exp(-tt/.012))*tt)*np.exp(-tt/.040),t,r.uniform(.35,.75),p); put(burst(420,2600,r.uniform(.010,.022)),t,r.uniform(.35,.8),p)
+    for _ in range(26):
+        t=1.02+r.exponential(.055); tt=T(.22); f=r.uniform(1900,7200); put(np.sin(2*np.pi*f*tt+r.uniform(0,6))*np.exp(-tt/r.uniform(.012,.060)),t,r.uniform(.05,.20),r.uniform(.1,.9))
+    put(burst(2200,9000,.028,.2),1.02,.55,.5)
+    for _ in range(110): put(burst(600,5200,r.uniform(.0012,.004),.03),.10+r.uniform(0,1.6)*r.uniform(.2,1),r.uniform(.10,.42),r.uniform(-.9,.9))
+    return rev(o,.16,1.1,5200)[:n_(d)]
 def rumble(d,seed=71): t=T(d); r=rng(seed); j=np.interp(t,np.linspace(0,d,int(d*22)+2),np.abs(r.normal(.7,.35,int(d*22)+2))); return lp(wn(d,seed),95,3)*5*j[:,None]+bp(wn(d,seed+1),200,1500)*(j**3)[:,None]*.5
 def road(d,seed=81): t=T(d); return lp(wn(d,seed),520)*1.3+bp(wn(d,seed+1),1200,5200)*.42*(1+.2*np.sin(t*3))[:,None]
 def ding(f=1318.5,d=1.6): t=T(d); return rev(st(sum(np.sin(2*np.pi*f*k*t)*np.exp(-t/q)*a for k,a,q in((1,.5,.42),(2.01,.22,.22),(3.02,.12,.12),(5.1,.05,.05)))),.3,1.8)

@@ -41,7 +41,7 @@ plant,po,pd=imp('DiffuseTransmissionPlant/glTF/DiffuseTransmissionPlant.gltf',(1
 brass,_=principled('brass',(.55,.38,.16),.25,1.); bl,_=principled('blkm',(.012,.012,.012),.35)
 bpy.ops.mesh.primitive_cylinder_add(radius=.012,depth=1.52,location=(.58,-.50,.76)); bpy.context.object.data.materials.append(brass)
 shd=bpy.data.materials.new('shade'); shd.use_nodes=True; nt=shd.node_tree; nt.nodes.clear(); ou=node(nt,'ShaderNodeOutputMaterial'); tr=node(nt,'ShaderNodeBsdfTranslucent'); tr.inputs[0].default_value=(.90,.70,.46,1); di=node(nt,'ShaderNodeBsdfDiffuse'); di.inputs[0].default_value=(.75,.62,.46,1); mx=node(nt,'ShaderNodeMixShader'); mx.inputs[0].default_value=.55; nt.links.new(di.outputs[0],mx.inputs[1]); nt.links.new(tr.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],ou.inputs[0])
-bpy.ops.mesh.primitive_cone_add(radius1=.20,radius2=.13,depth=.27,end_fill_type='NOTHING',vertices=64,location=(.58,-.50,1.60)); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(shd)
+bpy.ops.mesh.primitive_cone_add(radius1=.20,radius2=.13,depth=.27,end_fill_type='NOTHING',vertices=64,location=(.58,-.50,1.60)); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(shd); shade_ob=o
 pl=bpy.data.lights.new('bulb','POINT'); pl.energy=62; pl.color=(1,.62,.30); pl.shadow_soft_size=.045; bulb=bpy.data.objects.new('bulb',pl); s.collection.objects.link(bulb); bulb.location=(.58,-.50,1.60)
 # floating things
 import random; paper,_=principled('paper',(.75,.73,.68),.7); red,_=principled('book',(.42,.02,.02),.45); book=box((.15,.21,.022),(.25,-1.72,0),red,.002,.5); shoe=[]
@@ -68,15 +68,40 @@ def water(f):
     cu.location=(.62-.10*u,-1.30-.16*u,L+.030+.006*math.sin(t*2.2)); cu.rotation_euler=(.10+.05*math.sin(t*1.7),.06+.04*math.sin(t*2.1+1),.4+.18*u); book.location=(.22-.12*u,-1.86-.12*u,L+.003+.004*math.sin(t*2.6+2)); book.rotation_euler=(.03*math.sin(t*2),.03*math.sin(t*2.3+1),.5+.25*u)
 world_hdri(s,'solitude_night',strength=.35,rot=30,tint=(.55,.75,1.25),cam_strength=.6)
 moon=area((1.5,2.4,2.9),(.3,-1.6,.3),1.6,170,color=(.50,.68,1.0)); moon.visible_transmission=False; moon.visible_glossy=False
+# night light after the power cut: soft blue window light, faint ceiling bounce, and a front wall so no stray sky light leaks in
+wl=area(((wx0+wx1)/2,-.07,(wz0+wz1)/2),((wx0+wx1)/2-.55,-3.4,.15),wx1-wx0,float(os.environ.get('WL','26')),color=(.42,.60,1.0),size_y=wz1-wz0,name='win'); fi=area((-.2,-3.6,2.86),(-.1,-2.2,0),3.4,float(os.environ.get('FI','7')),color=(.34,.50,1.0),size_y=2.6,name='fill')
+for l in(wl,fi): l.visible_transmission=False; l.visible_glossy=False
+WLE,FIE=wl.data.energy,fi.data.energy
+lk=bpy.data.collections.new('nolamp'); lk.objects.link(shade_ob); wl.light_linking.receiver_collection=lk
+for c in lk.collection_objects: c.light_linking.link_state='EXCLUDE'
+front=box((6.6,.1,3.3),(0,-7.95,1.6),wall,.001); front=front or bpy.context.object
 cam=camera((0,-5,1.3),(0,0,1),36,3.5)
 def camf(f): u=f/(N-1); v=u*u*(3-2*u); cam.location=(.30-.16*v,-5.15+.45*u,1.06-.02*u); look(cam,(.16-.03*v,0,.98)); cam.data.dof.focus_distance=4.2
+if os.environ.get('VIEW')=='sel':   # low camera just above the water, lamp knocked over against the sofa, more things afloat
+    N=60; lv=bpy.data.objects.new('lamp_piv',None); s.collection.objects.link(lv); lv.location=(.58,-.50,.02); bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.name.startswith('bulb') or o==shade_ob or (o.type=='MESH' and o.data.materials and o.data.materials[0]==brass): mw=o.matrix_world.copy(); o.parent=lv; o.matrix_world=mw
+    lv.rotation_euler=(-.10,-.50,0)
+    def level(u): return .36+.05*u
+    ball,_=principled('ball',(.60,.045,.03),.22,**{'Coat Weight':.6}); bpy.ops.mesh.primitive_uv_sphere_add(radius=.105,segments=64,ring_count=32); bo=bpy.context.object; bo.data.materials.append(ball); bpy.ops.object.shade_smooth(); wh,_=principled('ballw',(.72,.70,.66),.3,**{'Coat Weight':.6}); bo.data.materials.append(wh)
+    for q in bo.data.polygons: q.material_index=1 if abs(q.center.z)<.024 else 0
+    fr2,_=principled('frame2',(.045,.025,.014),.3,**{'Coat Weight':.5}); pf=box((.30,.22,.018),(0,0,0),fr2,.003); pm,_=principled('mat2',(.70,.67,.60),.5); q1=box((.26,.18,.004),(0,0,.0085),pm,.001); im_=bpy.data.materials.new('ph2'); im_.use_nodes=True; ti=node(im_.node_tree,'ShaderNodeTexImage'); ti.image=bpy.data.images.load('/opt/ad/r/art.png'); im_.node_tree.links.new(ti.outputs[0],im_.node_tree.nodes['Principled BSDF'].inputs['Base Color']); im_.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.12
+    bpy.ops.mesh.primitive_plane_add(size=1); q2=bpy.context.object; q2.scale=(.19,.12,1); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); q2.location=(0,0,.0112); q2.data.materials.append(im_)
+    for o in(q1,q2): o.parent=pf
+    w0=water
+    def water(f):
+        w0(f); t=f/24.; u=f/(N-1); L=level(u); cu.location=(.30+.05*u,-1.95-.05*u,L+.034+.006*math.sin(t*2.2)); cu.rotation_euler=(.10+.05*math.sin(t*1.7),.06+.04*math.sin(t*2.1+1),-.35+.12*u); book.location=(-.62+.05*u,-1.45,L+.003+.004*math.sin(t*2.6+2))
+        bo.location=(1.02-.06*u,-1.55-.05*u,L+.052+.006*math.sin(t*2.4+.7)); bo.rotation_euler=(.35+.10*math.sin(t*1.3),.5+.12*math.sin(t*1.1),.2); pf.location=(-.10+.04*u,-2.45-.04*u,L+.004+.004*math.sin(t*2.8)); pf.rotation_euler=(.05+.04*math.sin(t*2.2),.04*math.sin(t*1.9+1),.42+.10*u)
+    cam.data.lens=88; cam.data.dof.aperture_fstop=3.2
+    def camf(f): u=f/(N-1); cam.location=(.62-.10*u,-4.55+.12*u,.74); look(cam,(.18,-.9,.70)); cam.data.dof.focus_distance=2.75
 bg_nodes=s.world.node_tree
-def A_(): pl.energy=62; moon.data.energy=0; bg_nodes.nodes[s.world['bg']].inputs[1].default_value=0; bg_nodes.nodes[s.world['bg2']].inputs[1].default_value=0
-def B_(): pl.energy=0; moon.data.energy=170; bg_nodes.nodes[s.world['bg']].inputs[1].default_value=.35; bg_nodes.nodes[s.world['bg2']].inputs[1].default_value=.6
+def A_(): wl.data.energy=0; fi.data.energy=0; front.hide_render=True; pl.energy=62; moon.data.energy=0; bg_nodes.nodes[s.world['bg']].inputs[1].default_value=0; bg_nodes.nodes[s.world['bg2']].inputs[1].default_value=0
+def B_(): wl.data.energy=WLE; fi.data.energy=FIE; front.hide_render=False; pl.energy=0; moon.data.energy=170; bg_nodes.nodes[s.world['bg']].inputs[1].default_value=.35; bg_nodes.nodes[s.world['bg2']].inputs[1].default_value=.6
 a,_,b=rng.partition('-'); b,_,st=b.partition(':'); st=int(st or 1); fr=list(range(int(a),(N+st-1 if b=='999' else int(b or a)+1),st))
 for f in fr:
     camf(f); water(f)
     for k,fn in(('a',A_),('b',B_)):
+        if k not in os.environ.get('PASS','ab'): continue
         p=f'{outdir}/room_{k}_{f:04d}.{"png" if prev else "exr"}'
         if not prev and os.path.exists(p): continue
         fn(); render(p)

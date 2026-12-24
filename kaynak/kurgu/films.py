@@ -33,8 +33,8 @@ def form(): return topshade(cg('form',exp=.10,bl=.03),.86,300,1000)
 def count(start=4,land=2.5):
     def post(o,t,T): d=t-land; return o*(1+.35*math.exp(-d/.16)) if d>0 else o
     return cg('count26',start=start,exp=.40,bl=.06,post=post,cam=lambda t,T:(1+(.05*math.exp(-(t-land)/.14)+.012*(t-land) if t>land else 0),0,118,0))
-def room(t_off=1.35,fl=()): return cg('room',{'a':lambda t,T:flickoff(t,t_off),'b':lambda t,T:.75+.35*easeio((t-t_off)/.8)+2.4*lightning(t,fl)},exp=.45,bl=.06)
-def days(): return cg('days',exp=.40,bl=.06,cam=lambda t,T:(1+.045*t/T+(.05*math.exp(-(t-2.667)/.14) if t>2.667 else 0),0,0,0),tint=lambda t,T:(1.,1.-.25*easeio((t-2.667)/.3),1.-.25*easeio((t-2.667)/.3)))
+def room(t_off=1.35,fl=()): return cg('room',{'a':lambda t,T:flickoff(t,t_off),'b':lambda t,T:.95+2.35*easeio((t-t_off)/.8)+4.5*lightning(t,fl)},exp=.45,bl=.06)
+def days(): return cg('days',exp=.40,bl=.06,cam=lambda t,T:(1+.045*t/T+(.05*math.exp(-(t-2.667)/.14) if t>2.667 else 0),0,118,0),tint=lambda t,T:(1.,1.-.25*easeio((t-2.667)/.3),1.-.25*easeio((t-2.667)/.3)))
 def ted(n,start=0,rate=1.,cam=None,exp=.0): return cg(n,exp=exp,start=start,rate=rate,bl=.035,cam=cam)
 def endteddy(d1=716,split=520):
     # the camera tilts up from the teddy: he slides to the bottom edge, the curtains stretch to fill
@@ -51,7 +51,9 @@ def cardf(): return cg('cardflip',exp=.45,bl=.05,start=-9,cam=lambda t,T:(1.+.01
 def villa_storm(fl=((.12,1.),(1.55,.8)),dark=1.): return houseshot('villa','villa_skyB',1784,lambda t,T:(648,1100-14*t,.87+.012*t),on=sm(0.) and (lambda t,T,g:0.),storm=1.,flash=lambda t:lightning(t,fl),rainamt=1.,groups=VG,exposure=.92*dark)
 def villa_dusk(t_on=.05,dt=.22): return houseshot('villa','villa_skyA',1784,lambda t,T:(648,1100-14*t,.87+.014*t),on=lambda t,T,g:flick(t,t_on+dt*g),storm=lambda t,T:.35*(1-easeio((t-t_on)/.7)),groups=VG)
 def villa_change(t_on=1.5,fl=((.10,1.),)): return houseshot('villa','villa_skyA',1784,lambda t,T:(648,1095-6*t,.865+.007*t),on=lambda t,T,g:flick(t,t_on+.4*g),storm=lambda t,T:1-easeio((t-t_on)/1.6),sky2='villa_skyB',skymix=lambda t,T:easeio((t-t_on-.1)/1.9),flash=lambda t:lightning(t,fl),rainamt=lambda t,T:1-easeio((t-t_on+.3)/1.3),groups=VG,drift=lambda t,T:6*t+210*easeio((t-t_on+.2)/2.4))
-def office_close(): return topshade(houseshot('office','office_skyA',1744,lambda t,T:(560+14*t,1150-6*t,1.20+.020*t),on=sm(1.) and (lambda t,T,g:1.),storm=0.,groups=OG),.42,240,860)
+def band(fn,y,sg,a):
+    g=1-a*np.exp(-.5*((np.arange(H,dtype="f4")-y)/sg)**2)[:,None,None]; return lambda t,T: fn(t,T)*g   # soft dark band behind one line of text
+def office_close(): return band(topshade(houseshot('office','office_skyA',1744,lambda t,T:(560+14*t,1150-6*t,1.20+.020*t),on=sm(1.) and (lambda t,T,g:1.),storm=0.,groups=OG),.42,240,860),690,95,.40)
 def villa_close(): return topshade(houseshot('villa','villa_skyA',1784,lambda t,T:(560+10*t,1190-6*t,1.16+.020*t),on=lambda t,T,g:1.,storm=0.,groups=VG,drift=lambda t,T:216+6*(t+5)),.34,240,860)
 def office(t_on=.05,dt=.20,cam=None,storm0=.35): return houseshot('office','office_skyA',1744,cam or (lambda t,T:(640+8*t,1000+5*t,.87+.012*t)),on=lambda t,T,g:flick(t,t_on+dt*g),storm=lambda t,T:storm0*(1-easeio((t-t_on)/.8)),groups=OG)
 crashs=lambda a=.42,**k: topshade(crash(**k),a,240,900)
@@ -70,7 +72,7 @@ def F2():
 def F3():
     e=14.25; sh=[(0,3.75,room(1.42,((2.25,.5),))),(3.75,6.75,strips(.75),('black',.10)),(6.75,11.25,villa_change(1.5)),(11.25,14.25,villa_close()),(e,19.,endshot(),('x',.35))]
     it=['Deprem','Yangın','Sel / Su Baskını','Dolu, Fırtına, Kar','Cam Kırılması','Elektronik Cihaz']
-    tx=[big(.15,2.05,400,('BİR GECEDE',120),('HER ŞEY DEĞİŞEBİLİR.',128)),big(2.25,3.68,400,('EVİNİZ HAZIR MI?',164)),big(8.55,14.15,400,('KONUT SİGORTASI İLE',84),((('EVİNİZ ',WHT),('GÜVENDE',WHT)),168,BC7)),Ticker(9.75,65,690,it,dt=.75,size=84,align='l')]+endcard(e,19.,['Konut Sigortası ile','Eviniz Güvende'])
+    tx=[big(.15,2.05,400,('BİR GECEDE',120),('HER ŞEY DEĞİŞEBİLİR.',128)),big(2.25,3.68,400,('EVİNİZ HAZIR MI?',164)),big(8.55,14.15,400,('KONUT SİGORTASI İLE',84),((('EVİNİZ ',WHT),('GÜVENDE',WHT)),168,BC7)),Ticker(9.75,65,718,it,dt=.75,size=84,align='l')]+endcard(e,19.,['Konut Sigortası ile','Eviniz Güvende'])
     return Film('03-konut',19.,sh,tx,logo=[(.3,3.7,False),(8.3,14.2,False)])
 def F4():
     e=12.5; sh=[(0,2.5,dom('domtop')),(2.5,5.,dom('domfront')),(5.,8.75,office(.25,.35,storm0=1.),('x',.30)),(8.75,12.5,office_close()),(e,17.5,endshot(),('x',.30))]

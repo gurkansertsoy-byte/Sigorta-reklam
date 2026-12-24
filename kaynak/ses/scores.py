@@ -9,7 +9,7 @@ def stabs(m,f,t0,dt):
     for i,(r,c) in enumerate(((38,'Dm'),(41,'F'),(43,'Gm'),(45,'A'))):
         t=t0+i*dt; v=88+i*8; m.ch('str',t,dt*.92,[p for p in CH[c][1]],v,0).ch('trm',t,dt*.95,[p+12 for p in CH[c][1][1:]],v-8,0).n('low',t,dt*.9,r,104,0).n('tim',t,.7,r+(12 if r<41 else 0),104,0).ch('hrn',t,dt*.8,[r+12,r+19],92,0); m.ch('pno',t,dt,[r-12,r],100,0); f.add(boom(1.2,46+i*4),t,.50).add(whoosh(.34,400,5200,40+i,.8),t-.26,.34)
 def disasters(f,t0,dt):
-    f.add(rumble(dt*1.5),t0,1.25).add(clack(3,.45),t0+.05,.35).add(water(dt*1.4,8),t0+dt,2.6).add(rain(dt*1.3,5,.6),t0+dt,.55).add(fire(dt*1.5),t0+2*dt,1.25).add(thunder(3.,6,1.),t0+3*dt+.10,1.05)
+    f.add(shelffall(),t0,.62).add(rumble(dt*1.5),t0,1.25).add(clack(3,.45),t0+.05,.35).add(water(dt*1.4,8),t0+dt,2.6).add(rain(dt*1.3,5,.6),t0+dt,.55).add(fire(dt*1.5),t0+2*dt,1.25).add(thunder(3.,6,1.),t0+3*dt+.10,1.05)
 def lamps(f,ts,g=.5):
     for t in ts:
         f.add(relay(True),t,g)
