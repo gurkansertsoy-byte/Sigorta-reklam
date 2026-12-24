@@ -11,7 +11,9 @@ def conf(n,p):
     k=f'{n}_{p}'
     if k not in _mm: _mm[k]=np.load(f'/opt/ad/conf/{k}.npy',mmap_mode='r')
     return _mm[k]
+USED=set()      # pictures touched by the frame being drawn
 def sset(n):
+    USED.add(n)
     if n not in _mm: _mm[n]=np.load(f'/opt/ad/sets/{n}.npy').astype('f4')
     return _mm[n]
 val=lambda v,t,T: v(t,T) if callable(v) else v
@@ -83,9 +85,58 @@ class Film:
                 if r is not None: a=r
         return (np.clip(a,0,1)*255+.5).astype('uint8')
 FILM=None
-def _w(i): return FILM.frame(i).tobytes()
+# finished frames are kept (jpeg) and reused while neither their code nor their pictures and clips have changed
+import json,hashlib,re,glob
+FC='/opt/ad/fcache/'; CODE=''
+def _st(n):
+    o=[]
+    for p in (f'/opt/ad/sets/{n}.npy',f'/opt/ad/clip/{n}_hd.npy'):
+        try: q=os.stat(p); o+=[q.st_mtime_ns,q.st_size]
+        except OSError: o+=[0,0]
+    return o
+def _code(film):
+    """base code of the film (without its list of shots) and one code per shot, so that a change in one shot leaves the others alone"""
+    import ast
+    h=hashlib.sha1()
+    for p in sorted(glob.glob('/opt/ad/comp/*.py')):
+        if os.path.basename(p) in ('engine.py','parts.py','type.py','foto.py','fx.py','color.py','zilsahne.py'): h.update(re.sub(r'(?s)# finished frames are kept.*?FILM=film;','',open(p).read()).encode())
+    s=open('/opt/ad/comp/filmler.py').read(); own=None; D={}
+    for f in ast.parse(s).body:
+        g=ast.get_source_segment(s,f)
+        if isinstance(f,ast.FunctionDef) and re.fullmatch(r'F\d+',f.name):
+            if f"Film('{film.name}'" in g: own=f,g
+        elif isinstance(f,(ast.FunctionDef,ast.ClassDef)): D[f.name]=f,g
+        elif isinstance(f,ast.Assign):
+            for x in ast.walk(ast.Module([ast.Expr(t) for t in f.targets],[])):
+                if isinstance(x,ast.Name): D[x.id]=f,g
+    f,g=own; seen=set(); todo=[f]
+    while todo:      # only the helpers this film really uses
+        for x in ast.walk(todo.pop()):
+            if isinstance(x,ast.Name) and x.id in D and x.id not in seen: seen.add(x.id); todo.append(D[x.id][0])
+    for x in sorted(seen): h.update(D[x][1].encode())
+    L=[a.value for a in f.body if isinstance(a,ast.Assign) and getattr(a.targets[0],'id','')=='sh']; E=[ast.get_source_segment(s,x) for x in L[0].elts] if L and isinstance(L[0],ast.List) else []
+    if len(E)!=len(film.shots): E=[g]*len(film.shots)
+    for x in E: g=g.replace(x,'')
+    h.update(g.encode())
+    for p in sorted(glob.glob('/opt/ad/conf/*.npy')): q=os.stat(p); h.update(f'{p}{q.st_mtime_ns}{q.st_size}'.encode())
+    return h.hexdigest(),[hashlib.sha1(x.encode()).hexdigest()[:12] for x in E]
+def _key(i):
+    t=i/FPS; S=FILM.shots; n=[k for k,h in enumerate(S) if h[0]<=t+1e-6][-1]; return CODE[0]+''.join(CODE[1][k] for k in range(max(0,n-1),min(len(S),n+2)) if k==n or (k<n and t-S[n][0]<.5) or (k>n and S[k][0]-t<.5))
+def _wait():
+    import sys; sys.path.append('/opt/ad/src'); import klipler; return {k for k in klipler.SHOT if not os.path.exists(f'/opt/ad/clip/{k}_hd.npy')}      # photos still waiting for their clip are not worth keeping
+def _w(i):
+    b=f'{FC}{FILM.name}/{i:04d}'
+    try:
+        k=json.load(open(b+'.k'))
+        if k['c']==_key(i) and all(_st(n)==v for n,v in k['p'].items()):
+            a=cv2.imread(b+'.jpg')
+            if a is not None: return a[:,:,::-1].tobytes()
+    except (OSError,ValueError): pass
+    USED.clear(); a=FILM.frame(i); u={n[:-2] if n.endswith('_d') else n for n in USED}
+    if not u&WAIT: cv2.imwrite(b+'.jpg',a[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,97]); json.dump(dict(c=_key(i),p={n:_st(n) for n in sorted(u)}),open(b+'.k','w'))
+    return a.tobytes()
 def run(film,out,audio=None,procs=4,crf=17,rng=None):
-    global FILM; FILM=film; t=time.time(); mr='9M' if film.N>650 else '10M';     # the longest film stays under 32 MB
+    global FILM,CODE,WAIT; FILM=film; CODE=_code(film); WAIT=_wait(); os.makedirs(FC+film.name,exist_ok=True); t=time.time(); mr='9M' if film.N>650 else '10M';     # the longest film stays under 32 MB
     ids=range(film.N) if rng is None else rng
     cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']+(['-i',audio] if audio else [])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',mr,'-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48']+(['-c:a','aac','-b:a','256k','-ar','48000','-shortest'] if audio else [])+['-movflags','+faststart',out]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)

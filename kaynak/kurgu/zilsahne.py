@@ -25,7 +25,7 @@ def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None,t
         if blur:
             d=np.clip((np.abs(np.arange(H,dtype='f4')-focus)-250)/620,0,1)[:,None,None]*blur; b1=gb(x,5); b2=gb(x,14); x=np.where(d<.5,x*(1-d*2)+b1*d*2,b1*(2-2*d)+b2*(2*d-1))
         if top: y0,y1,a_=top; a_=val(a_,t,T); q=np.clip((np.arange(H,dtype='f4')-y0)/(y1-y0),0,1); x=x*(1-a_*(1-q*q*(3-2*q)))[:,None,None]      # quiet, dark place for the counter
-        x=bloom(x.astype('f4'),.10,.9,(5,18,60)); return color.agx(x,exp,'AgX - Medium High Contrast')
+        x=bloom(x.astype('f4'),.035,.9,(5,18,60)); return color.agx(x,exp,'AgX - Medium High Contrast')
     return fn
 CXP=(LXC:=(-.95+.93)/2+1.45)*SC      # middle between label edge and button
 def lamp(d):   # one label switching on, d = seconds since its beat
@@ -35,7 +35,7 @@ def glide(T_,dt,k=1.0,sy=1010):
     def cam(t,T):
         i=min(N-1,int(t/dt)); f=ease((t-i*dt)/(dt*.62),3.0); y0=rowy(i-1) if i else rowy(0)-60; y=y0+(rowy(i)-y0)*f; return CXP,y-(sy-H/2)/k,k*(1+.02*t/T)
     def on(t,T): return [ (lamp(t-i*dt)*(1. if t-i*dt<dt*1.02 else .55)) for i in range(N)]
-    return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.5,sheen=lambda t,T:.10,top=(690,880,.97))
+    return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.5,sheen=lambda t,T:.03,top=(700,880,.996))
 def brand(k=.74,sy=1010): return (1.45*SC,(.65+1.62)*SC-(sy-H/2)/k,k)
 def reveal(d=.75,k0=.90,k1=.74):
     """flies back up over the lit rows and lands on the agency's own plate"""

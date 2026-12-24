@@ -161,6 +161,7 @@ class AI:
 # ---------- finished clips (photo brought to life by the video model, then sharpened with the photo): /opt/ad/clip/<name>_hd.npy, uint8, 1188 x 2112
 _c={}
 def clip_(n):
+    USED.add(n)
     if n not in _c: _c[n]=np.load(f'/opt/ad/clip/{n}_hd.npy',mmap_mode='r')
     return _c[n]
 def has(n): return os.path.exists(f'/opt/ad/clip/{n}_hd.npy')

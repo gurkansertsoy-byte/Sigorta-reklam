@@ -1,6 +1,6 @@
 # Demirağ Sigorta Acenteliği reklam filmleri
 
-> **Durum (24 Aralık 2026):** Yeni 12 film üretiliyor. `filmler/` ve `kapaklar/` klasörlerinde şimdilik eski 8 film duruyor.
+> **Durum (24 Aralık 2026):** 12 yeni film hazır ve kullanılabilir. İnsanların gerçekten hareket ettiği son sürüm hazırlanıyor; bitince bu dosyaların yerine geçecek.
 
 Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi sesli ve yazılı; ses kapalıyken de anlaşılıyor.
 
@@ -19,7 +19,7 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 |---|---|---|---|
 | 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurda beyaz araba, kaza, elektriği giden apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
 | 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda arkadan çarpma, çekici, full kasko teminatları |
-| 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": su basan sıradan bir salon, dört afet, bahçeli evde akşam çayı |
+| 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen sıradan bir salon, dört afet, bahçeli evde akşam çayı |
 | 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": mahalle dükkânı, kıvılcım, sabah kepengi açan esnaf |
 | 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası sadece çocuklar için değil.": erkek, kadın, evli çift, 3 ve 4 kişilik aile |
 | 6 | `06-27-sirket.mp4` | 21 sn | "Teklif için 27 zile basmayın.": 27 şirket kapı zilinde tek tek geçiyor, sonunda tek kapı |
@@ -49,6 +49,7 @@ Teknik bilgi: 1080x1920, saniyede 24 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 - Paylaşırken Instagram'ın **"Yapay zekâ etiketi"** seçeneğini açın. Filmlerin üzerindeki "Görüntüler yapay zekâ ile oluşturulmuştur." yazısı reklam kuralı gereği orada.
 - Kapanıştaki "Demirağ Sigorta Acenteliği" yazısı, levhadaki resmî unvanınızla aynı olmalı. Farklıysa değiştirilmesi gerekir.
 - 6. filmdeki 27 şirket adını bir kez okuyun; Referans Sigorta'nın yazılışını özellikle kontrol edin.
+- 8. filmin sonunda "7/24 destek" yazıyor; bu söz eski filmde de vardı. Gece aranınca telefon açılmıyorsa değiştirilmesi gerekir.
 - 11. filmi yayınlamadan önce hangi şirketinizin tüp bebek teminatı verdiğini teyit edin. Çoğu poliçe karşılamıyor; film "karşılanır" demiyor, "sizin için soralım" diyor.
 
 ## Kullanılan kaynaklar

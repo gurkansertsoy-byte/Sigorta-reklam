@@ -9,7 +9,7 @@
 | Ders | Filmlerde nasıl kullandık |
 |---|---|
 | İlk 2-3 saniyede soru ya da gerilim olmalı | Her film bir soruyla ya da tehlike anıyla açılıyor |
-| Tehlikeyi göstermek akılda kalıyor (Allstate "Mayhem", Sompo "6 Saniye") | Yağmurda fren, su basan salon, dükkânda kıvılcım, sallanan avize |
+| Tehlikeyi göstermek akılda kalıyor (Allstate "Mayhem", Sompo "6 Saniye") | Yağmurda fren, fırtınada kararan salon, dükkânda kıvılcım, sallanan avize |
 | Bir filmde tek konu anlatılmalı | Kasko, konut, işyeri, sağlık, DASK, doğum, tüp bebek ve hayat ayrı filmler |
 | Video çoğu zaman sessiz izleniyor, yazı şart | Bütün mesajlar ekranda büyük yazıyla var |
 | Acentelerin çoğu aynı şeyi yazıyor: "hemen teklif al" | Bizim farkımız öne çıktı: "Tek acente, tam 27 şirket" |
