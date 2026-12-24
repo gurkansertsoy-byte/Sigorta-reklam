@@ -158,19 +158,19 @@ def crash(cam=None,t_imp=0.,dark=1.):
         return o*dark
     return fn
 # ---------- end card
-LEGAL='Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.'; DIM=(.62,.59,.59)
+AILINE='Görüntüler yapay zekâ ile oluşturulmuştur.'; LEGAL='Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.'; DIM=(.62,.59,.59)
 class BigLogo:
     def __init__(s,t0,t1,w=790,y=300,dark=True): s.t0,s.t1,s.w,s.y,s.d=t0,t1,w,y,dark
     def draw(s,img,t):
         if t<s.t0 or t>s.t1: return img
         u=min(1,(t-s.t0)/.55); return logo(img,W/2-s.w/2,s.y+(1-ease(u,3))*26,s.w,easeio(u),s.d)
-def endlight(t0,t1,slogan,size=80,cta='HEMEN TEKLİF ALIN',ink=(.10,.085,.085),red=(.72,.02,.05)):
+def endlight(t0,t1,slogan,size=80,cta='HEMEN TEKLİF ALIN',ink=(.10,.085,.085),red=(.72,.02,.05),legal=None):
     """daylight version of the end card for the children's film"""
     a=t0+.75; M=(.30,.27,.27); G=(.40,.37,.37); T1=Text(a,t1+9,W/2,630,[(((l,ink),),size) for l in slogan],align='c',anim='rise',maxw=930,shadow=0); yb=T1.bottom
-    return [BigLogo(t0+.42,t1+9),T1,Text(a+.35,t1+9,W/2,yb+40,[(((PHONE,red),),160,BC7,2)],align='c',anim='punch',maxw=950,shadow=0),Text(a+.64,t1+9,W/2,yb+206,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.85,t1+9,W/2,yb+298,[((('Yeşim Sertsoy',ink),(', Uzman',M)),42,B5),((('Demirağ Sigorta Acenteliği',M),),36,B5)],align='c',anim='fade',shadow=0),Text(a+1.02,t1+9,W/2,yb+298+106,[(((LEGAL,G),),27,B5)],align='c',anim='fade',shadow=0)]
-def endcard(t0,t1,slogan,size=86,cta='HEMEN TEKLİF ALIN',y=752):
+    return [BigLogo(t0+.42,t1+9),T1,Text(a+.35,t1+9,W/2,yb+40,[(((PHONE,red),),160,BC7,2)],align='c',anim='punch',maxw=950,shadow=0),Text(a+.64,t1+9,W/2,yb+206,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.85,t1+9,W/2,yb+298,[((('Yeşim Sertsoy',ink),(', Uzman',M)),42,B5),((('Demirağ Sigorta Acenteliği',M),),36,B5)],align='c',anim='fade',shadow=0),Text(a+1.02,t1+9,W/2,yb+298+106,[(((legal or LEGAL,G),),27,B5),(((AILINE,G),),24,B5)],align='c',anim='fade',shadow=0)]
+def endcard(t0,t1,slogan,size=86,cta='HEMEN TEKLİF ALIN',y=752,legal=None):
     a=t0+.55; sl=[(l if not isinstance(l,str) else ((l,WHT),),size) for l in slogan]; T1=Text(a,t1+9,W/2,y,sl,align='c',anim='rise',maxw=930); yb=T1.bottom
-    return [T1,Text(a+.40,t1+9,W/2,yb+44,[(((PHONE,WHT),),160,BC7,2)],align='c',anim='punch',maxw=950),Text(a+.72,t1+9,W/2,yb+212,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.95,t1+9,W/2,yb+306,[((('Yeşim Sertsoy',WHT),(', Uzman',SOFT)),42,B5),((('Demirağ Sigorta Acenteliği',SOFT),),36,B5)],align='c',anim='fade'),Text(a+1.15,t1+9,W/2,yb+306+112,[(((LEGAL,DIM),),27,B5)],align='c',anim='fade',shadow=0)]
+    return [T1,Text(a+.40,t1+9,W/2,yb+44,[(((PHONE,WHT),),160,BC7,2)],align='c',anim='punch',maxw=950),Text(a+.72,t1+9,W/2,yb+212,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.95,t1+9,W/2,yb+306,[((('Yeşim Sertsoy',WHT),(', Uzman',SOFT)),42,B5),((('Demirağ Sigorta Acenteliği',SOFT),),36,B5)],align='c',anim='fade'),Text(a+1.15,t1+9,W/2,yb+306+112,[(((legal or LEGAL,DIM),),27,B5),(((AILINE,DIM),),24,B5)],align='c',anim='fade',shadow=0)]
 _em=None
 def endshot(rate=1.,exp=.72):
     def lin(x,t,T):
