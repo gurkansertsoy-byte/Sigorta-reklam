@@ -81,9 +81,9 @@ def grain(img,f,a=.022):
     l=luma(img); m=(.35+.65*np.clip(1-abs(l-.38)*1.7,0,1))*a; return img+(g*m)[:,:,None]
 def shake(t,amp,seed=0,fr=1.7):
     s=lambda k:math.sin(t*fr*2.1*k+seed*1.3+k)*.5+math.sin(t*fr*3.7*k+seed*2.1+k*2)*.3+math.sin(t*fr*6.3*k+seed+k*3)*.2; return amp*s(1.),amp*s(1.13),amp*.012*s(.8)
-def xform(img,z=1.,dx=0.,dy=0.,rot=0.,c=(W/2,H/2)):
+def xform(img,z=1.,dx=0.,dy=0.,rot=0.,c=(W/2,H/2),bm=cv2.BORDER_REFLECT_101):
     if abs(z-1)<1e-4 and abs(dx)+abs(dy)<.02 and abs(rot)<1e-3: return img
-    M=cv2.getRotationMatrix2D(c,rot,z); M[0,2]+=dx; M[1,2]+=dy; return cv2.warpAffine(img,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
+    M=cv2.getRotationMatrix2D(c,rot,z); M[0,2]+=dx; M[1,2]+=dy; return cv2.warpAffine(img,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=bm)
 def dirblur(img,n,ang=90):
     n=int(n)
     if n<3: return img

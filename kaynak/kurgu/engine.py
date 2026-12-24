@@ -24,7 +24,7 @@ def cg(name,gain=None,start=0,rate=1.,exp=0.,bl=.05,fl=0.,flthr=4.,lin=None,post
             g=val(g,t,T)
             if g: x+=np.asarray(conf(name,p)[i],'f4')*np.array(g,'f4')
         if tint is not None: x*=np.array(val(tint,t,T),'f4')
-        if cam: z,dx,dy,r=cam(t,T); x=xform(x,z,dx,dy,r)
+        if cam: z,dx,dy,r=cam(t,T); x=xform(x,z,dx,dy,r,bm=cv2.BORDER_REPLICATE)
         if lin: x=lin(x,t,T)
         if bl: x=bloom(x,val(bl,t,T),thr)
         if fl: x=flare(x,val(fl,t,T),flthr)
@@ -78,7 +78,7 @@ def crashfn(cam,par=lambda t,T:(0,0),grade=None):
     return fn
 # ---------- timeline
 class Film:
-    def __init__(s,name,dur,shots,texts=(),post=None,logo=None,grain=.020,vig=.32,overlay=None):
+    def __init__(s,name,dur,shots,texts=(),post=None,logo=None,grain=.012,vig=.32,overlay=None):
         s.name=name; s.dur=dur; s.N=int(round(dur*FPS)); s.shots=shots; s.texts=texts; s.post=post; s.logo=logo; s.gr=grain; s.vig=vig; s.overlay=overlay
     def pic(s,t):
         """picture without text"""
@@ -98,9 +98,8 @@ class Film:
         if s.gr: a=grain(a,i,s.gr)
         a=np.ascontiguousarray(a.astype('f4'))
         if text:
-            if s.logo:
-                t0,t1,dark=s.logo
-                if t0<=t<=t1: logo(a,65,282,232,min(1,(t-t0)/.4,(t1-t)/.3),dark(t) if callable(dark) else dark)
+            for t0,t1,dark in (s.logo or ()):
+                if t0<=t<=t1: logo(a,65,282,232,max(0,min(1,(t-t0)/.35,(t1-t)/.2)),dark)
             for x in s.texts: 
                 r=x.draw(a,t) if hasattr(x,'draw') else x(a,t)
                 if r is not None: a=r

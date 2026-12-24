@@ -1,3 +1,4 @@
+import os
 import numpy as np,cv2,json
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 F=lambda n,s: ImageFont.truetype(f'/opt/ad/ttf/{n}.ttf',s); O='/opt/ad/tex/'
@@ -13,7 +14,7 @@ im.save(O+'digits.png')
 for n,t in dict(lbl_sirket='ŞİRKET',lbl_gun='GÜN KALDI').items():
     im=Image.new('L',(1600,200),0); text(ImageDraw.Draw(im),(800,100),t,F('BarlowCondensed-600',150),255,'mm',26); im.save(O+n+'.png')
 # domino labels
-for i,t in enumerate(['YANGIN','DEPREM','SEL','FIRTINA','HIRSIZLIK','VANDALİZM','CAM KIRILMASI']):
+for i,t in enumerate(['YANGIN','DEPREM','SEL','FIRTINA','HIRSIZLIK','SU BASKINI','CAM KIRILMASI']):
     im=Image.new('L',(1000,2000),0); f=F('BarlowCondensed-600',190 if len(t)<10 else 140); text(ImageDraw.Draw(im),(500,330),t,f,235,'mm',8); im.save(O+f'dom_{i}.png')
 lw=Image.open('/opt/ad/plates/logo_white.png'); W=860; l=lw.resize((W,int(W*lw.height/lw.width)),Image.LANCZOS); im=Image.new('RGBA',(1000,2000),(0,0,0,0)); 
 a=np.array(l).astype(float); mk=np.array(im); 
@@ -32,7 +33,7 @@ d.polygon(P([(1330,-4),(1915,-4),(1915,1162),(1312,1162),(1105,600)]),fill=BLK);
 d.polygon(P([(907,592),(1103,620),(1130,700)]),fill=DRK); d.polygon(P([(907,592),(1130,700),(1312,1162),(1280,1162)]),fill=RED); d.polygon(P([(907,592),(1130,702),(1103,622)]),fill=DRK); d.polygon(P([(1105,600),(1130,700),(1312,1162),(1500,1162),(1300,600)]),fill=BLK)
 d.polygon(P([(1248,-4),(1308,-4),(1078,316)]),fill=BLK); d.polygon(P([(992,768),(1282,1162),(1222,1162)]),fill=DRK); d.rectangle(P([(174,-4),(206,369)]),fill=RED)
 S=lambda s:int(s*K*2); text(d,(X(234),Y(272)),'Yeşim ',F('Quicksand-700',S(84)),BLK,'ls'); w=d.textlength('Yeşim ',font=F('Quicksand-700',S(84))); text(d,(X(234)+w,Y(272)),'SERTSOY',F('Quicksand-600',S(84)),BLK,'ls'); text(d,(X(234),Y(358)),'Uzman',F('Quicksand-700',S(58)),BLK,'ls')
-for y,t,c in((743,'0 541 198 02 98',RED),(847,'yesim.sertsoy@demiragsigorta.com',BLK),(951,'www.demiragsigorta.com',RED)):
+for y,t,c in((743,'0 541 198 02 98',RED),(847,os.environ.get('KART_EPOSTA','ornek@ornek.com'),BLK),(951,'www.demiragsigorta.com',RED)):
     d.ellipse([X(144),Y(y)-S(37),X(144)+S(74),Y(y)+S(37)],fill=c); text(d,(X(238),Y(y)+S(2)),t,F('Quicksand-700',S(54)),BLK,'lm')
 cx=X(181); cy=Y(743); d.rounded_rectangle([cx-S(13),cy-S(20),cx+S(13),cy+S(20)],S(5),outline=(255,255,255),width=S(5)); cy=Y(847); d.rectangle([cx-S(20),cy-S(14),cx+S(20),cy+S(14)],fill=(255,255,255)); d.line([cx-S(20),cy-S(14),cx,cy+S(3),cx+S(20),cy-S(14)],fill=BLK,width=S(4)); cy=Y(951)
 d.ellipse([cx-S(20),cy-S(20),cx+S(20),cy+S(20)],outline=(255,255,255),width=S(4)); d.ellipse([cx-S(9),cy-S(20),cx+S(9),cy+S(20)],outline=(255,255,255),width=S(4)); d.line([cx-S(20),cy,cx+S(20),cy],fill=(255,255,255),width=S(4))

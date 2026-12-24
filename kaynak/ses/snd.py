@@ -1,4 +1,5 @@
 import numpy as np,subprocess,os,math,mido,tempfile,soundfile as sf
+from scipy.ndimage import maximum_filter1d
 from scipy.signal import butter,sosfilt,sosfiltfilt,fftconvolve,resample_poly
 SR=48000; SF3='/usr/share/sounds/sf3/MuseScore_General_Full.sf3'; SF2='/usr/share/sounds/sf2/FluidR3_GM.sf2'
 def n_(d): return int(round(d*SR))
@@ -101,7 +102,7 @@ class Score:
             for t,d,p,v in ns: ev+=[(t,2,mido.Message('note_on',channel=ch,note=p,velocity=v)),(t+d,1,mido.Message('note_off',channel=ch,note=p,velocity=0))]
             last=0
             for t,_,m in sorted(ev,key=lambda e:(e[0],e[1])): k=int(round(max(0,t)*1920)); tk.append(m.copy(time=k-last)); last=k
-            fd,mp=tempfile.mkstemp('.mid'); os.close(fd); mf.save(mp); wp=mp[:-4]+'.wav'; subprocess.run(['fluidsynth','-ni','-q','-g','0.7','-r',str(SR),'-R','0','-C','0','-F',wp,sf_,mp],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); x,_=sf.read(wp); os.remove(mp); os.remove(wp); x=x[:n_(dur)]; x=np.vstack([x,np.zeros((n_(dur)-len(x),2))]) if len(x)<n_(dur) else x; out[inst]=x
+            fd,mp=tempfile.mkstemp('.mid'); os.close(fd); mf.save(mp); wp=mp[:-4]+'.wav'; subprocess.run(['fluidsynth','-ni','-q','-o','synth.dynamic-sample-loading=1','-g','0.7','-r',str(SR),'-R','0','-C','0','-F',wp,sf_,mp],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); x,_=sf.read(wp); os.remove(mp); os.remove(wp); x=x[:n_(dur)]; x=np.vstack([x,np.zeros((n_(dur)-len(x),2))]) if len(x)<n_(dur) else x; out[inst]=x
         return out
 def lufs(x):
     fd,p=tempfile.mkstemp('.wav'); os.close(fd); sf.write(p,x,SR,subtype='FLOAT'); r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',p,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; os.remove(p); g=lambda k:float([l for l in r.splitlines() if k in l][-1].split(':')[1].split()[0]); return g('I:'),g('Peak:'),g('LRA:')
@@ -109,7 +110,7 @@ def master(x,out,target=-14.5,fade=.35):
     x=hp(x,28); 
     for _ in range(3):
         g=target-lufs(x)[0]; x=x*10**(g/20); # soft clip + lookahead limiter
-        a=np.abs(x).max(1); w=n_(.004); from_=np.lib.stride_tricks.sliding_window_view(np.pad(a,(w,w)),2*w+1).max(1); gr=np.minimum(1,.87/np.maximum(from_,1e-6)); k=np.hanning(2*w+1); k/=k.sum(); rel=np.copy(gr); c=math.exp(-1/(SR*.09)); 
+        a=np.abs(x).max(1); w=n_(.004); from_=maximum_filter1d(a,2*w+1); gr=np.minimum(1,.87/np.maximum(from_,1e-6)); k=np.hanning(2*w+1); k/=k.sum(); rel=np.copy(gr); c=math.exp(-1/(SR*.09)); 
         rel=_release(gr,c); gr=np.convolve(np.pad(rel,(w,w),mode='edge'),k,'valid'); x=x*gr[:,None]
     f=n_(fade); x[-f:]*=np.linspace(1,0,f)[:,None]**1.2; x[:200]*=np.linspace(0,1,200)[:,None]; sf.write(out,np.clip(x,-.98,.98),SR,subtype='PCM_24'); r=lufs(x); print(os.path.basename(out),'LUFS %.1f peak %.1f LRA %.1f'%r); return r
 import numba

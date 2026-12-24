@@ -1,3 +1,4 @@
+import os
 import numpy as np,cv2,math,random
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 F=lambda n,s: ImageFont.truetype(f'/opt/ad/ttf/{n}.ttf',int(s)); O='/opt/ad/tex/'
@@ -14,7 +15,7 @@ def fit(parts,x,base,h,w): # parts [(text,font)], x left px, baseline y, size, t
     for t,f in parts: ff=F(f,sz); q.text((cx,int(sz*1.2)),t,font=ff,fill=255,anchor='ls'); cx+=q.textlength(t,font=ff)
     l=l.crop((0,0,int(cx),l.height)).resize((int(w),l.height),Image.LANCZOS); im.paste(BLK,(int(x),int(base-sz*1.2)),l)
 CWp=5100; fit([('Yeşim ','Quicksand-700'),('SERTSOY','Quicksand-600')],X(234),Y(272),84,CWp*.312); fit([('Uzman','Quicksand-700')],X(234),Y(358),58,CWp*.092)
-for y,t,c,w in((743,'0 541 198 02 98',RED,.197),(847,'yesim.sertsoy@demiragsigorta.com',BLK,.412),(951,'www.demiragsigorta.com',RED,.296)):
+for y,t,c,w in((743,'0 541 198 02 98',RED,.197),(847,os.environ.get('KART_EPOSTA','ornek@ornek.com'),BLK,.412),(951,'www.demiragsigorta.com',RED,.296)):
     d.ellipse([X(144),Y(y)-S(37),X(144)+S(74),Y(y)+S(37)],fill=c); fit([(t,'Quicksand-700')],X(238),Y(y)+S(19),54,CWp*w)
 cx=X(181); cy=Y(743); d.rounded_rectangle([cx-S(13),cy-S(20),cx+S(13),cy+S(20)],S(5),outline=(255,255,255),width=S(5)); cy=Y(847); d.rectangle([cx-S(20),cy-S(14),cx+S(20),cy+S(14)],fill=(255,255,255)); d.line([cx-S(20),cy-S(14),cx,cy+S(3),cx+S(20),cy-S(14)],fill=BLK,width=S(4)); cy=Y(951)
 d.ellipse([cx-S(20),cy-S(20),cx+S(20),cy+S(20)],outline=(255,255,255),width=S(4)); d.ellipse([cx-S(9),cy-S(20),cx+S(9),cy+S(20)],outline=(255,255,255),width=S(4)); d.line([cx-S(20),cy,cx+S(20),cy],fill=(255,255,255),width=S(4))

@@ -83,11 +83,15 @@ if shot=='form':
     pn=pen(); pn.rotation_euler=(math.radians(90),0,math.radians(148)); pn.location=(.005,-.103,.0104)
     world_hdri(s,'hansaplatz',strength=.16,rot=40); area((-.30,.30,.42),(0,-.05,0),.16,2.6,size_y=.3,color=(1,.87,.70)); area((.45,-.1,.30),(0,-.05,0),.2,.55,size_y=.5,color=(.7,.82,1))
     def camf(f): u=f/(N-1); setcam(Vector((-.105+.060*SM(u),-.290+.018*u,.165-.012*u)),Vector((.002+.012*u,-.106,.004)),Vector((.012,-.112,.006)),56,5.0,roll=math.radians(-3+2*u))
-if shot in('cardback','cardflip'):
+if shot in('cardback','cardback2','cardflip'):
     cm,_=principled('edge',(.85,.85,.85),.6); fm,b=principled('gl',(.007,.007,.008),.12)
     root=bpy.data.objects.new('CARD',None); s.collection.objects.link(root); c=rounded(.085,.055,.0009,.00042,cm,.00003); f=img_plane('/opt/ad/tex/card_front.png',.085,.055,.0009,0,'cf',.38,**{'Coat Weight':.25,'Coat Roughness':.22}); k=img_plane('/opt/ad/tex/card_back.png',.085,.055,.0009,0,'cb',.38,**{'Coat Weight':.25,'Coat Roughness':.22}); f.location.z=.00023; k.location.z=-.00023; k.rotation_euler=(0,math.pi,0)
     for o in(c,f,k): o.parent=root
-    if shot=='cardback':
+    if shot=='cardback2':
+        N=90; fm,_=principled('gl2',(.010,.0095,.0095),.30); plane(4,(0,0,0),fm); root.rotation_euler=(0,math.pi,0); root.location=(0,0,.0004); world_color(s,(.010,.010,.011),1); area((-.10,.20,.16),(0,0,0),.10,.52,size_y=.26); area((.25,-.05,.12),(0,0,0),.10,.16,size_y=.2,color=(.85,.92,1)); area((.06,.62,.16),(0,.25,0),.46,.27,size_y=.10,color=(1,.035,.028))
+        def camf(f):
+            u=f/(N-1); v=.72*u+.28*SM(u); p=Vector((-.018+.034*v,.008-.010*v,0)); c=setcam(p+Vector((-.012+.016*v,-.074-.006*v,.064+.006*v)),p+Vector((0,.002,0)),p+Vector((0,.0,.0004)),50,13.0,roll=math.radians(4-5*v)); s.camera.data.shift_y=.030+.120*v
+    elif shot=='cardback':
         N=84; plane(4,(0,0,0),fm); root.rotation_euler=(0,math.pi,math.radians(0)); root.location=(0,0,.0004); world_color(s,(.012,.012,.013),1); area((-.10,.20,.16),(0,0,0),.10,.52,size_y=.26); area((.25,-.05,.12),(0,0,0),.10,.16,size_y=.2,color=(.85,.92,1)); area((0,.6,.12),(0,.2,0),.5,1.2,size_y=.12,color=(1,.05,.04))
         def camf(f): u=f/(N-1); v=.5*u+.5*SM(u); p=Vector((-.020+.040*v,.010-.020*v,0)); setcam(p+Vector((-.012+.018*v,-.072,.062)),p+Vector((0,.002,0)),p+Vector((0,.0,.0004)),52,8.0,roll=math.radians(5-7*v))
     else:
