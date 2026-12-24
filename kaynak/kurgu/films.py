@@ -1,5 +1,7 @@
 import sys; sys.path.insert(0,'/opt/ad/comp')
 from parts import *
+from afet import strips   # realistic disaster strips
+import roomart
 INKT=(.10,.085,.085)
 L=lambda *a,**k: Text(*a,**k)
 def one(txt,size,col=WHT,font=None,tr=0): return (((txt,col),),size,font or BC7,tr)
@@ -33,7 +35,7 @@ def form(): return topshade(cg('form',exp=.10,bl=.03),.86,300,1000)
 def count(start=4,land=2.5):
     def post(o,t,T): d=t-land; return o*(1+.35*math.exp(-d/.16)) if d>0 else o
     return cg('count26',start=start,exp=.40,bl=.06,post=post,cam=lambda t,T:(1+(.05*math.exp(-(t-land)/.14)+.012*(t-land) if t>land else 0),0,118,0))
-def room(t_off=1.35,fl=()): return cg('room',{'a':lambda t,T:flickoff(t,t_off),'b':lambda t,T:.95+2.35*easeio((t-t_off)/.8)+4.5*lightning(t,fl)},exp=.45,bl=.06)
+def room(t_off=1.35,fl=()): return cg('room',{'a':lambda t,T:flickoff(t,t_off),'b':lambda t,T:.95+2.35*easeio((t-t_off)/.8)+4.5*lightning(t,fl)},exp=.45,bl=.06,lin=roomart.dress)
 def days(): return cg('days',exp=.40,bl=.06,cam=lambda t,T:(1+.045*t/T+(.05*math.exp(-(t-2.667)/.14) if t>2.667 else 0),0,118,0),tint=lambda t,T:(1.,1.-.25*easeio((t-2.667)/.3),1.-.25*easeio((t-2.667)/.3)))
 def ted(n,start=0,rate=1.,cam=None,exp=.0): return cg(n,exp=exp,start=start,rate=rate,bl=.035,cam=cam)
 def endteddy(d1=716,split=520):

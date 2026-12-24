@@ -47,7 +47,7 @@ def rain(t,amt=1.,layers=(0,1,2)):
         s,n,ln,wd,bl,v,a=RAIN[i]; L=_rainlayer(s,n,ln,wd,bl); dy=int(t*v)%H; dx=int(t*v*.10)%W; o+=a*np.roll(L,(dy,dx),(0,1)) if amt else 0
     return o*amt
 def splashes(img,t,y0,y1,n=70,amt=.5,seed=5,fps=24):
-    f=int(round(t*fps))
+    f=int(round(t*fps)); base=img; img=np.zeros_like(base)   # rings are light added on top, never darker than the road
     for age in range(4):
         r=np.random.default_rng(seed*100003+(f-age)); 
         for _ in range(n//4):
@@ -55,7 +55,7 @@ def splashes(img,t,y0,y1,n=70,amt=.5,seed=5,fps=24):
             cv2.ellipse(img,(int(x),int(y)),(int(R*1.6)+1,int(R*.5)+1),0,0,360,(v*.5,)*3,1,cv2.LINE_AA)
             if age<2: 
                 for k in range(3): cv2.circle(img,(int(x+r.normal(0,5*sc)),int(y-r.uniform(3,13)*sc*(age+1))),max(1,int(1.3*sc)),(v,)*3,-1,cv2.LINE_AA)
-    return img
+    return base+img*np.clip(1.15-base,.25,1)
 def embers(img,t,n=120,amt=1.,seed=9,col=(1.,.42,.10),box=(0,H),up=230):
     r=np.random.default_rng(seed); x=r.uniform(-60,W+60,n); y=r.uniform(0,1,n); s=r.uniform(.8,3.2,n); v=r.uniform(.5,1.4,n)*up; ph=r.uniform(0,6.28,n); h=box[1]-box[0]; L=np.zeros((H//2,W//2,3),'f4')
     for i in range(n):

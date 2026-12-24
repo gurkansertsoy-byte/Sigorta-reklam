@@ -78,6 +78,7 @@ def flickoff(t,t0,seq=((0,.25),(.06,.9),(.14,.3),(.19,.75),(.30,.12),(.36,.45),(
         if t-t0>=a: v=b
     return v
 # ---------- houses
+import street
 _wm={}
 def winmask(n):
     if n not in _wm:
@@ -103,7 +104,8 @@ def houseshot(n,sky,yb,cam,on=1.,storm=0.,sky2=None,skymix=None,flash=None,raina
             l=luma(f)[:,:,None]; cold=(f*.35+l*.65)*np.array((.30,.36,.47),'f4')*(1-Hh[:,:,None]*.45); off=cold*(1-M[:,:,None]*.80); amb=np.clip(1-st,0,1); warm=Hh*gs; G=np.clip(np.maximum(M*g,warm*.75)+amb*(1-M)*(.35+.65*gs),0,1)[:,:,None]; f=off*(1-G)+f*G
         if L: s=s*(1+1.6*L)+L*.10*np.array((.75,.85,1.1),'f4'); f=f*(1+1.1*L)+luma(f)[:,:,None]*L*.55*np.array((.7,.85,1.15),'f4')
         o=(s*(1-a)+f*a)*val(exposure,t,T); y=int((yb-cy)*z+H/2)
-        if y<H-4: o=_floor_(o,y,t,k)
+        if y<H-4:
+            gm=float(np.mean([on(t,T,i) for _,i in groups])) if callable(on) else float(on); sk=street.lin(s[:max(8,y-240):12,::12]).reshape(-1,3).mean(0); o=street.put(o,n,cx,cy,z,min(1.,gm),sk,L)
         r=val(rainamt,t,T)
         if r>0: R=rain(t+2.2,1.); Lm=gb(luma(o),60); o=o+(R*(.05+Lm*.42+.25*L)*r)[:,:,None]*np.array((.86,.95,1.08),'f4'); o=splashes(np.ascontiguousarray(o),t,y+30,H,60,.34*r)
         return o

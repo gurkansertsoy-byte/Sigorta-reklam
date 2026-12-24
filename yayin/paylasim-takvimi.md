@@ -39,7 +39,7 @@ Teklif almak için arayın ya da mesaj gönderin.
 Güvenle yarınlara birlikte… ❤️
 
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
-Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
+Modeller: Car Concept ve Diffuse Transmission Plant © Darmstadt Graphics Group, Glam Velvet Sofa © Wayfair, CC BY 4.0, uyarlanmıştır.
 
 #sigorta #sigortaacentesi #kasko #konutsigortası #işyerisigortası
 ```

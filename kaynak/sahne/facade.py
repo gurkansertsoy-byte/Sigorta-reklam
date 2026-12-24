@@ -45,7 +45,7 @@ for xx,e in((X0+.45,26),((X0+X1)/2,40),(X1-.5,34)):
     o2=area((xx,-.30,Z1+.02),(xx,.5,Z1+.5),.5,e*.05,color=(1.,.42,.12),name='lick'); FL.append(o2)
 N=[area((-3.2,-3.6,3.6),(0,0,1),2.6,48,color=(.40,.56,1.),name='sky'),area((3.5,-4,1.2),(0,0,1),2.,8,color=(.55,.66,1.),name='fill')]
 s.world=bpy.data.worlds.new('w'); s.world.use_nodes=True; s.world.node_tree.nodes['Background'].inputs[0].default_value=(0,0,0,1)
-cam=camera((-1.05,-3.35,.74),(-.17,0,1.05),74,5.6); cam.data.dof.focus_distance=3.5
+cam=camera((-1.44,-3.35,.74),(-.56,0,1.05),74,5.6); cam.data.dof.focus_distance=3.5
 for k in 'ab':
     for o in FL: o.hide_render=(k!='a')
     for o in N: o.hide_render=(k!='b')

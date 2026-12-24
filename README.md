@@ -16,12 +16,14 @@ Instagram Reels, Facebook ve YouTube Shorts için 8 dikey reklam filmi. Hepsi 3 
 |---|---|---|---|
 | 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir": kasko, konut, işyeri ve çocuk sağlığı bir arada, tek acente, tam 26 şirket |
 | 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez": yağmurda fren, kaza, full kasko teminatları |
-| 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir": fırtına, su baskını ve ev teminatları |
+| 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir": su basan salon, deprem, yangın, fırtına ve ev teminatları |
 | 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir aksilik her şeyi devirebilir": domino taşları ve işyeri teminatları |
 | 5 | `05-cocuk-sagligi.mp4` | 16 sn | "Onların tek derdi oyun olsun": oyuncak ayı, çocuk sağlığı teminatları |
 | 6 | `06-26-sirket.mp4` | 15 sn | "Kaç şirketten teklif aldınız?": 26'ya kadar sayan tabela ve kartvizitiniz |
 | 7 | `07-police-yenileme.mp4` | 14,5 sn | "Poliçeniz ne zaman bitiyor?": geri sayan gün tabelası |
 | 8 | `08-kaza-aninda.mp4` | 24 sn | "Kaza yaptınız. İlk ne yapmalısınız?": 5 adımlık bilgi filmi |
+
+Afet sahnelerinin hiçbiri gerçek bir olayın görüntüsü değil: raftan düşen kitaplar fizik hesabıyla, alevler gaz simülasyonuyla, su ışın izlemeyle üretildi. Fırtınadaki gökyüzü gerçek bir fotoğraf, şimşek bilgisayarda üretildi. Kaza, ev ve işyeri görselleri sizin afişlerinizden; önlerindeki ıslak yol ve yansımalar 3 boyutlu olarak eklendi.
 
 Teknik bilgi: 1080x1920, saniyede 24 kare, H.264, AAC ses, -14,5 LUFS ses seviyesi. Müzik ve efektler bu filmler için üretildi; dışarıdan alınmış şarkı yok.
 
