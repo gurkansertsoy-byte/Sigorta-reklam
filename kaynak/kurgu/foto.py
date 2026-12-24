@@ -158,11 +158,20 @@ class AI:
         a=min(1,(t-s.t0)/.3+.4,(s.t1-t)/.15+.0) if s.t1-t<.15 else min(1,(t-s.t0)/.3+.4)
         for i,sp in enumerate(s.sp): paste(img,sp,s.x-sp.tw,s.y+i*33,a*.92)
         return img
-# ---------- finished clips (photo brought to life by the video model, then sharpened with the photo): /opt/ad/clip/<name>_hd.npy, uint8, 1188 x 2112
+# ---------- finished clips (photo brought to life by the video model, then sharpened with the photo): /opt/ad/clip/<name>_hd.npy, JPEG pictures 1188 x 2112
 _c={}
+class Clip:
+    """pictures of a clip, kept as JPEG in one file (src/cliphd.py pack); the last three stay unpacked"""
+    def __init__(s,f): s.a=np.load(f,mmap_mode='r'); s.n=int(np.frombuffer(s.a[:8].tobytes(),'<i8')[0]); s.q=np.frombuffer(s.a[8:8+8*(s.n+1)].tobytes(),'<i8'); s.o=8+8*(s.n+1); s.k={}
+    def __len__(s): return s.n
+    def __getitem__(s,i):
+        if i not in s.k:
+            if len(s.k)>2: del s.k[next(iter(s.k))]
+            s.k[i]=cv2.imdecode(np.array(s.a[s.o+s.q[i]:s.o+s.q[i+1]]),cv2.IMREAD_COLOR)[:,:,::-1]
+        return s.k[i]
 def clip_(n):
     USED.add(n)
-    if n not in _c: _c[n]=np.load(f'/opt/ad/clip/{n}_hd.npy',mmap_mode='r')
+    if n not in _c: _c[n]=Clip(f'/opt/ad/clip/{n}_hd.npy')
     return _c[n]
 def has(n): return os.path.exists(f'/opt/ad/clip/{n}_hd.npy')
 def between(c,i,f):
@@ -181,10 +190,12 @@ def vid(n,sp=1.,t0=0.,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.5,fx=(),seed=1):
         for g in fx: o=g(o,t,T,v)
         return np.ascontiguousarray(o.astype('f4'))
     return fn
+import json
+LAST=json.load(open('/opt/ad/src/last.json'))      # clips that are only good up to this picture
 def live(n,sp=None,t0=None,tail=.30,vfx=None,skip=2,**k):
     """the clip when it exists (slowed down just enough to fill the shot; its first two pictures still stand and are left out), otherwise the photo with the depth camera"""
     if not has(n): return ph(n,**k)
     q={a:b for a,b in k.items() if a in('dx','dy','fx')}
     if vfx is not None: q['fx']=vfx
     kk=tuple(1+(x-1)*.6 for x in k.get('k',(1.,1.06)))
-    return lambda t,T: vid(n,sp or min(1.,(len(clip_(n))-1-skip)/24/(T+tail)),skip/24 if t0 is None else t0,k=kk,hand=.5*k.get('hand',1.),**q)(t,T)
+    return lambda t,T: vid(n,sp or min(1.,(LAST.get(n,len(clip_(n))-1)-skip)/24/(T+tail)),skip/24 if t0 is None else t0,k=kk,hand=.5*k.get('hand',1.),**q)(t,T)

@@ -93,7 +93,7 @@ def _st(n):
     for p in (f'/opt/ad/sets/{n}.npy',f'/opt/ad/clip/{n}_hd.npy'):
         try: q=os.stat(p); o+=[q.st_mtime_ns,q.st_size]
         except OSError: o+=[0,0]
-    return o
+    return o+[json.load(open('/opt/ad/src/last.json')).get(n,0)]
 def _code(film):
     """base code of the film (without its list of shots) and one code per shot, so that a change in one shot leaves the others alone"""
     import ast

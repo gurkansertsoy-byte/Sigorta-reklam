@@ -69,9 +69,10 @@ class Mods:
         w1,b1,w2,b2,w3,b3=s.p[a]; q=np.exp(-np.log(10000.)*np.arange(128)/128)*sig*1000; e=np.concatenate([np.cos(q),np.sin(q)]).astype('f4'); sl=lambda v: v/(1+np.exp(-v)); e=w2@sl(w1@e+b1)+b2; return (w3@sl(e)+b3).reshape(-1,D),e
     def __call__(s,sig):
         a0,e0=s.f('adaln_single',0.); a1,e1=s.f('adaln_single',sig); p,_=s.f('prompt_adaln_single',sig); return dict(tm=np.stack([a0,a1]).astype('f4'),em=np.stack([e0,e1])[:,None].astype('f4'),pm=p[None].astype('f4'))
-def pos(T,H,W,fps=24.):
+def pos(T,H,W,fps=24.,end=False):
+    """end: one more picture (key frame) at the first moment of the last latent, one picture long"""
     nf=D//6; ind=np.exp(np.log(10000.)*np.arange(nf)/(nf-1))*np.pi/2; ct=lambda i: max(0.,i*8+1-8)/fps
-    t=np.array([.5*(ct(i)+ct(i+1)) for i in range(T)])/20; h=(np.arange(H)*32+16)/2048; w=(np.arange(W)*32+16)/2048; c=np.stack(np.meshgrid(t,h,w,indexing='ij'),-1).reshape(-1,3)*2-1
+    t=np.array([.5*(ct(i)+ct(i+1)) for i in range(T)])/20; h=(np.arange(H)*32+16)/2048; w=(np.arange(W)*32+16)/2048; t=np.r_[t,((T-2)*8+1.5)/fps/20] if end else t; c=np.stack(np.meshgrid(t,h,w,indexing='ij'),-1).reshape(-1,3)*2-1
     f=np.zeros((len(c),D//2)); f[:,D//2-3*nf:]=(ind[None,:,None]*c[:,None,:]).reshape(len(c),-1); f=f.reshape(len(c),HD,64).transpose(1,0,2)[None]; return np.cos(f).astype('f4'),np.sin(f).astype('f4')
 # ---------- video VAE (32x32x8, 128 channels)
 class VW(ST):

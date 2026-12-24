@@ -8,6 +8,10 @@ gb=lambda a,s: cv2.GaussianBlur(a,(0,0),s)
 gr=lambda a: (np.clip(a@np.array((.299,.587,.114),'f4'),0,1)*255).astype('u1')
 def dis(): d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(0); return d
 def grid(h,w): return np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4'))
+def pack(path,L):
+    """finished pictures as JPEG 97 without colour subsampling, one file (a raw clip would need ten times the space): count, offsets, data"""
+    L=[cv2.imencode('.jpg',a[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,97,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])[1].reshape(-1) if a.ndim==3 else a for a in L]
+    n=len(L); q=np.concatenate([[0],np.cumsum([len(a) for a in L])]).astype('<i8'); np.save(path+'.tmp.npy',np.concatenate([np.array([n],'<i8').view('u1'),q.view('u1')]+L)); os.replace(path+'.tmp.npy',path)
 def photo(k,w,h,y0=-1.):
     """the photo cut exactly like the first picture of the clip, at plate size -> cut, whole photo, first row of the cut"""
     P=np.load(f'/opt/ad/sets/{k}.npy').astype('f4'); r0=0; S=P
@@ -32,20 +36,22 @@ def drift(F,M,w,h,band=.24):
         if ok.sum()>40: q,_=cv2.estimateAffinePartial2D(a[ok],(a+d)[ok],method=cv2.RANSAC,ransacReprojThreshold=.7)
         B.append(q if q is not None and abs(q[0,0]-1)<.25 else (B[-1] if B else np.float64([[1,0,0],[0,1,0]])))
     B=np.stack(B); k=np.exp(-.5*(np.arange(-4,5)/1.6)**2); k/=k.sum(); P=np.concatenate([B[:1].repeat(4,0),B,B[-1:].repeat(4,0)]); return np.stack([(P[i:i+9]*k[:,None,None]).sum(0) for i in range(len(B))])
+KEEP=dict(f11_sahil=(.865,0,1.,.345),f11_vapur=(.0,.38,.30,.455),f9_duzen=(0.,.918,.056,.982))      # places that always stay the photo (fractions of the plate)
 def hd(name,plate,sig=2.6,th=4,idx=None,log=True,y0=None):
     if y0 is None: y0=json.load(open(CL+name+'.json'))['y0'] if os.path.exists(CL+name+'.json') else -1.
-    V=np.load(CL+name+'.npy').astype('f4')/255; n,h,w=V.shape[:3]; S,P,r0=photo(plate,w,h,y0); V=match(V,cv2.resize(S,(w,h),interpolation=cv2.INTER_AREA)); t=time.time(); F,M=track(V); t1=time.time(); hp=S-gb(S,sig); RH,RW=S.shape[:2]; X,Y=grid(RH,RW); idx=range(n) if idx is None else idx; o=np.lib.format.open_memmap(CL+name+'_hd.tmp.npy','w+','u1',(len(idx),H,W,3)); kx,ky=RW/w,RH/h
+    V=np.load(CL+name+'.npy').astype('f4')/255; n,h,w=V.shape[:3]; S,P,r0=photo(plate,w,h,y0); V=match(V,cv2.resize(S,(w,h),interpolation=cv2.INTER_AREA)); t=time.time(); F,M=track(V); t1=time.time(); hp=S-gb(S,sig); RH,RW=S.shape[:2]; X,Y=grid(RH,RW); idx=range(n) if idx is None else idx; o=[]; kx,ky=RW/w,RH/h
     if y0>=0:
         B=drift(F,M,w,h); R=np.ones(RH,'f4'); e=int(RH*.09); r=np.clip(np.arange(e)/e,0,1); R[:e]=r*r*(3-2*r)
         if r0+RH<H-4: R[-e:]=np.minimum(R[-e:],R[:e][::-1])
         R=R[:,None,None]; g0=None
+        if plate in KEEP: kx0,ky0,kx1,ky1=KEEP[plate]; q=np.zeros((RH,RW),'f4'); q[max(0,int(ky0*H)-r0):max(0,int(ky1*H)-r0),int(kx0*RW):int(kx1*RW)+1]=1; R=R*(1-gb(q,14))[:,:,None]
     for j,i in enumerate(idx):
         u=sr.up(V[i],RW,RH,th=th); lo=gb(u,sig); f=cv2.resize(F[i],(RW,RH),interpolation=cv2.INTER_CUBIC); m=np.clip(gb(cv2.resize(M[i],(RW,RH),interpolation=cv2.INTER_LINEAR),3),0,1)[:,:,None]; d=cv2.remap(hp,X+f[:,:,0]*kx,Y+f[:,:,1]*ky,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); a=np.clip(lo+d*m+(u-lo)*(1-m)*1.15,0,1)
         if y0>=0:
             b=B[i].copy(); q=np.float64([[b[0,0],b[0,1]*kx/ky,b[0,2]*kx],[b[1,0]*ky/kx,b[1,1],b[1,2]*ky]]); q[0,2]-=q[0,1]*r0; q[1,2]+=r0-q[1,1]*r0         # small region coordinates -> whole plate
             bg=cv2.warpAffine(P,q,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE); z=slice(r0+e//4,r0+e); g=np.clip((a[e//4:e].reshape(-1,3).mean(0)+.02)/(bg[z].reshape(-1,3).mean(0)+.02),.8,1.25); g0=g if g0 is None else g0*.6+g*.4; out=np.clip(bg*g0,0,1); out[r0:r0+RH]=out[r0:r0+RH]*(1-R)+a*R; a=out
-        o[j]=(np.clip(a,0,1)*255+.5).astype('u1')
-    o.flush(); os.replace(CL+name+'_hd.tmp.npy',CL+name+'_hd.npy')
+        o.append(cv2.imencode('.jpg',(np.clip(a,0,1)*255+.5).astype('u1')[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,97,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])[1].reshape(-1))
+    pack(CL+name+'_hd.npy',o)
     if log: print('HD',name,'motion tracked for %.0f %% of the picture'%(100*M.mean()),'track %.1fs, pictures %.1fs'%(t1-t,time.time()-t1),('camera moved %.1f px'%np.abs(B[:,:,2]).max()) if y0>=0 else '',flush=True)
 if __name__=='__main__':
     for a in sys.argv[1:]: hd(a,a.rsplit('_',1)[0])

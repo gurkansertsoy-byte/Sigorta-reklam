@@ -60,7 +60,7 @@ def F4():
 IT5=['Doktor Muayeneleri','Tahlil ve Tetkikler','Yatarak Tedavi','Acil Sağlık Hizmetleri','İlaç ve Tıbbi Malzemeler']
 def F5():
     e=13.5; ts=(0,2.25,3.75,5.25,6.75,8.25,9.75); s=lambda n,a=.44,**k: live(n,**dict(dict(k=(1.02,1.08),par=(14,0),fx=(TOP(a),)),**k))
-    sh=[(0,2.25,s('f5_muayene',fx=(SKY((.15,.24,.18),.60),))),(ts[1],ts[2],s('f5_erkek',k=(1.0,1.07),fx=(SKY((.20,.26,.29),.66),)),('whip',.20)),(ts[2],ts[3],s('f5_kadin',k=(1.07,1.0),fx=(SKY((.44,.33,.27),.68),)),('whip',.20,-1)),(ts[3],ts[4],s('f5_cift',fx=(SKY((.25,.31,.37),.68),)),('whip',.20)),(ts[4],ts[5],s('f5_uc',k=(1.07,1.01),fx=(SKY((.24,.19,.15),.62,960),)),('whip',.20,-1)),(ts[5],ts[6],s('f5_dort'),('whip',.20)),(ts[6],e,s('f5_kontrol',k=(1.0,1.08),fx=(SKY((.24,.20,.18),.66,960),)),('x',.30)),(e,18.,endphoto('f5_dort'),('x',.35))]
+    sh=[(0,2.25,s('f5_muayene',fx=(SKY((.15,.24,.18),.60),))),(ts[1],ts[2],s('f5_erkek',k=(1.0,1.07),fx=(SKY((.20,.26,.29),.66),)),('whip',.20)),(ts[2],ts[3],s('f5_kadin',k=(1.175,1.155),dy=(-90,-90),fx=(SKY((.44,.33,.27),.68),)),('whip',.20,-1)),(ts[3],ts[4],s('f5_cift',fx=(SKY((.25,.31,.37),.68),)),('whip',.20)),(ts[4],ts[5],s('f5_uc',k=(1.07,1.01),fx=(SKY((.24,.19,.15),.62,960),)),('whip',.20,-1)),(ts[5],ts[6],s('f5_dort'),('whip',.20)),(ts[6],e,s('f5_kontrol',k=(1.0,1.08),fx=(SKY((.24,.20,.18),.66,960),)),('x',.30)),(e,18.,endphoto('f5_dort'),('x',.35))]
     tx=[AI(0,e),big(.12,2.16,400,('SAĞLIK SİGORTASI',140)),big(.72,2.16,540,rb('SADECE ÇOCUKLAR İÇİN DEĞİL.',84),x=91),big(2.42,5.17,400,('KENDİNİZ İÇİN',168)),big(5.42,6.67,400,('EŞİNİZ İÇİN',190)),big(6.92,8.17,400,('3 KİŞİLİK',150),('AİLENİZ İÇİN',150)),big(8.42,9.67,400,('4 KİŞİLİK',150),('AİLENİZ İÇİN',150)),Tag(9.95,13.4,65,432,'KAPSAMDA NELER OLABİLİR?'),Ticker(9.75+.375*0+.0,65,580,IT5,dt=.75,size=92,align='l'),small(10.6,13.4,652,'Aile indirimini sorun.',52,col=WHT)]+endlight(e,18.,['Herkesin sağlığı','güvencede olsun.'],size=84)
     return Film('05-saglik',18.,sh,tx,logo=[(.3,e-.05,False)],vig=.22)
 _ep={}
@@ -112,7 +112,7 @@ def F10():
     return Film('10-dogum',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 11 tup bebek
 def F11():
-    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(-16,16),par=(16,0),fx=(SKY((.36,.30,.33),.68),))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.30,960),fx_gain(1.10))),('x',.35)),(7.5,e,live('f11_sahil',k=(1.02,1.10),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
+    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(-16,16),par=(16,0),fx=(SKY((.36,.30,.33),.68),))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.30,960),fx_gain(1.10))),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(-40,-40),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('TÜP BEBEK TEDAVİSİNİ',118),('SİGORTA KARŞILAR MI?',118)),Tag(3.25,7.40,65,432,'TÜP BEBEK TEMİNATI'),big(3.35,7.40,475,('BAZI SAĞLIK',130),('SİGORTALARINA',130),('EKLENEBİLİR.',130),stag=.35),big(7.75,e-.08,400,('ŞARTLARI VE',128),('BEKLEME SÜRESİNİ',128)),big(8.65,e-.08,660,rb('SİZİN İÇİN SORALIM.',116),x=91)]+endlight(e,16.,['Sorularınızı','birlikte yanıtlayalım.'],size=84,legal='Her üründe yoktur; ek prim, bekleme süresi ve kurum şartı olabilir.')
     return Film('11-tup-bebek',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 12 hayat
