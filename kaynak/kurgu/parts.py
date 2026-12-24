@@ -157,6 +157,15 @@ def crash(cam=None,t_imp=0.,dark=1.):
     return fn
 # ---------- end card
 LEGAL=('Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.','Görseller temsilidir; yapay zekâ desteğiyle hazırlanmıştır.'); DIM=(.62,.59,.59)
+class BigLogo:
+    def __init__(s,t0,t1,w=790,y=300,dark=True): s.t0,s.t1,s.w,s.y,s.d=t0,t1,w,y,dark
+    def draw(s,img,t):
+        if t<s.t0 or t>s.t1: return img
+        u=min(1,(t-s.t0)/.55); return logo(img,W/2-s.w/2,s.y+(1-ease(u,3))*26,s.w,easeio(u),s.d)
+def endlight(t0,t1,slogan,size=80,cta='HEMEN TEKLİF ALIN',ink=(.10,.085,.085),red=(.72,.02,.05)):
+    """daylight version of the end card for the children's film"""
+    a=t0+.75; M=(.30,.27,.27); G=(.40,.37,.37); T1=Text(a,t1+9,W/2,630,[(((l,ink),),size) for l in slogan],align='c',anim='rise',maxw=930,shadow=0); yb=T1.bottom
+    return [BigLogo(t0+.42,t1+9),T1,Text(a+.35,t1+9,W/2,yb+40,[(((PHONE,red),),160,BC7,2)],align='c',anim='punch',maxw=950,shadow=0),Text(a+.64,t1+9,W/2,yb+206,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.85,t1+9,W/2,yb+298,[((('Yeşim Sertsoy',ink),(', Uzman',M)),42,B5),((('Demirağ Sigorta Acenteliği',M),),36,B5)],align='c',anim='fade',shadow=0),Text(a+1.02,t1+9,W/2,yb+298+106,[(((LEGAL[0],G),),27,B5),(((LEGAL[1],G),),27,B5)],align='c',anim='fade',shadow=0)]
 def endcard(t0,t1,slogan,size=86,cta='HEMEN TEKLİF ALIN',y=752):
     a=t0+.55; sl=[(l if not isinstance(l,str) else ((l,WHT),),size) for l in slogan]; T1=Text(a,t1+9,W/2,y,sl,align='c',anim='rise',maxw=930); yb=T1.bottom
     return [T1,Text(a+.40,t1+9,W/2,yb+44,[(((PHONE,WHT),),160,BC7,2)],align='c',anim='punch',maxw=950),Text(a+.72,t1+9,W/2,yb+212,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.95,t1+9,W/2,yb+306,[((('Yeşim Sertsoy',WHT),(', Uzman',SOFT)),42,B5),((('Demirağ Sigorta Acenteliği',SOFT),),36,B5)],align='c',anim='fade'),Text(a+1.15,t1+9,W/2,yb+306+112,[(((LEGAL[0],DIM),),27,B5),(((LEGAL[1],DIM),),27,B5)],align='c',anim='fade',shadow=0)]
@@ -166,5 +175,8 @@ def endshot(rate=1.,exp=.72):
         global _em
         if _em is None: y=np.arange(H,dtype='f4'); m=np.interp(y,[0,700,745,830,1150,1250],[1,1,.46,.10,.04,0.]); g=np.exp(-((YY-1960)/560)**2)*np.exp(-((XX-540)/700)**2); _em=(m[:,None,None].astype('f4'),g[:,:,None]*np.array((.060,.0022,.0030),'f4'))
         return xform(x*_em[0]+_em[1],1.,0,-86)
-    return cg('logo',exp=exp,bl=.06,rate=rate,lin=lin)
+    def post(o,t,T):
+        # AgX rolls the white enamel off to light grey: lift only the bright neutral parts so the logo reads as white
+        mn=o.min(2,keepdims=True); st=1-mn/np.maximum(o.max(2,keepdims=True),1e-4); a=np.clip((mn-.40)/.26,0,1); b=np.clip((st-.10)/.22,0,1); return o+.175*(a*a*(3-2*a))*(1-b*b*(3-2*b))
+    return cg('logo',exp=exp,bl=.06,rate=rate,lin=lin,post=post)
 def topshade(fn,a=.45,y0=240,y1=860,col=(0,0,0)): return lambda t,T: shade(fn(t,T),y0,y1,a,col)

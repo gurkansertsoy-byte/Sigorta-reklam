@@ -35,6 +35,7 @@
 | Sigortam.net | "Kazancı net", ünlü oyuncu | Karşılaştırma ve şeffaflık, eğlenceli dil | [CNN Türk](https://www.cnnturk.com/ekonomi/sigortam-net-kazanci-net-musterilerinin-kafasini-da-netlestirecek-1777643) |
 | AXA | Genç Tamamlayıcı Sağlık (tarihsiz) | Belirli bir yaş grubuna özel ürün | [AXA](https://www.axasigorta.com.tr/iletisim-kampanyalarimiz) |
 | Garanti BBVA | "Evim Garantide", mobilden yeni konut poliçesine %20 indirim (Temmuz 2026) | Süreli kampanya | [Garanti BBVA](https://garantibbva.com.tr/kampanyalar/evim-garantide-kampanyasi) |
+| Garanti BBVA, İş Bankası | KOBİ'ler için hazır işyeri sigortası paketleri | Esnafa özel paket | [Garanti BBVA](https://garantibbva.com.tr/kampanyalar/kobi-is-yeri-koruma-paketi-kampanyasi), [İş Bankası](https://www.isbank.com.tr/is-ticari/iste-kobi-sigortasi) |
 
 ## 3. Instagram'daki acenteler ne yapıyor?
 
@@ -109,6 +110,12 @@ Reklam aracı satan sitelerin verdiği bilgiler (sayılar bağımsız olarak do�
 - Yorumlarda kimlik, plaka ya da telefon istemeyin; mesajda ya da telefonda alın.
 - Bütün ürünleri tek videoya koymayın. Tanıtım filmi bunun tek istisnası.
 
+**Reels'i neler öne çıkarıyor?** İncelediğim yazılara göre Instagram en çok izlenme süresine ve videonun arkadaşa gönderilmesine bakıyor ([Social Scale Hub](https://www.socialscalehub.com/academy/instagram-algorithm-updates-2026-what-adam-mosseri-s-watch), [Eclincher](https://www.eclincher.com/articles/how-the-instagram-algorithm-works-in-2026)). Filmler bu yüzden kısa, "Kaza anında 5 adım" da gönderilmek için yapıldı.
+
+**Yoruma kelime yazdırma:** "Yoruma KASKO yazın" gibi bir çağrı, ilgilenen kişiyi mesaja taşıyor; bu işi otomatik yapan araçlar da var ([CreatorFlow](https://creatorflow.so/tr/for/insurance-brokers)). Şimdilik elle cevap vermek yeterli.
+
+**Sigortacılara özel Reels önerileri:** [kokerali.com](https://www.kokerali.com/instagram-reklamlari-sigorta/), [Dijiflex](https://www.dijiflex.net/uzaktan-sigortacilar-icin-reels-shorts-icerik-fikirleri/), [Sigorta Detay](https://sigortadetay.com/sigorta-sirketlerinin-instagram-kampanyalari/).
+
 **İçerik karışımı önerisi:** 10 gönderinin 7'si bilgi ve güven, 2'si günlük hayat ya da ekip, 1'i doğrudan satış ([Agency Height](https://agencyheight.com/instagram-posting-plan-for-insurance-agents/), [Sendible](https://www.sendible.com/insights/insurance-content-pillars-to-build-trust-and-retain-clients)).
 
 ## 8. Uymanız gereken kurallar
@@ -166,7 +173,7 @@ Bu rakamları filmlerde kullanmadım. Bir gönderide kullanırsanız kaynağın�
 | Her zaman | Yanlış ve doğru | "Trafik sigortası kendi aracınızı öder mi?" |
 | Her zaman | Kendi sesinizle 20 saniyelik bilgi | "Bana en çok sorulan soru şu." |
 
-Tarih kaynakları: [MEB takvimi](https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi//haber/41057/tr), [2027 dini günler](https://www.hayirkapisi.org.tr/2027-dini-gunler), [Sigorta Haftası](https://www.ekonomist.com.tr/ekonomi-haberleri/sigorta-haftasi-5-11-ekim-de-turkiye-genelinde-etkinliklerle-kutlanacak-79309).
+Tarih kaynakları: [MEB takvimi](https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi//haber/41057/tr), [2027 dini günler](https://www.hayirkapisi.org.tr/2027-dini-gunler), [Sigorta Haftası](https://www.ekonomist.com.tr/ekonomi-haberleri/sigorta-haftasi-5-11-ekim-de-turkiye-genelinde-etkinliklerle-kutlanacak-79309), [kış lastiği tarihleri](https://www.milligazete.com.tr/2026-2027-kis-lastigi-tarihleri-hangi-araclara-zorunlu-ceza-ne-kadar).
 
 ## 11. Kaza filmindeki 5 adımın kaynağı
 

@@ -15,6 +15,11 @@ def sset(n):
     if n not in _mm: _mm[n]=np.load(f'/opt/ad/sets/{n}.npy').astype('f4')
     return _mm[n]
 val=lambda v,t,T: v(t,T) if callable(v) else v
+def camx(x,z,dx,dy,r):
+    """move the plate; anything above its top edge becomes a soft reflection instead of stretched pixels"""
+    o=xform(x,z,dx,dy,r,bm=cv2.BORDER_REFLECT_101); e=dy+H/2*(1-z)
+    if e>2: h=int(e+170); m=np.clip((e+16-YY[:h])/100,0,1)[:,:,None]; m=m*m*(3-2*m); o[:h]=o[:h]*(1-m)+gb(o[:h],24)*m
+    return o
 def cg(name,gain=None,start=0,rate=1.,exp=0.,bl=.05,fl=0.,flthr=4.,lin=None,post=None,cam=None,look='AgX - Medium High Contrast',thr=1.,tint=None):
     """3D shot. gain: dict pass->value or f(t,T)"""
     gain=gain or {'a':1.}
@@ -24,7 +29,7 @@ def cg(name,gain=None,start=0,rate=1.,exp=0.,bl=.05,fl=0.,flthr=4.,lin=None,post
             g=val(g,t,T)
             if g: x+=np.asarray(conf(name,p)[i],'f4')*np.array(g,'f4')
         if tint is not None: x*=np.array(val(tint,t,T),'f4')
-        if cam: z,dx,dy,r=cam(t,T); x=xform(x,z,dx,dy,r,bm=cv2.BORDER_REPLICATE)
+        if cam: z,dx,dy,r=cam(t,T); x=camx(x,z,dx,dy,r)
         if lin: x=lin(x,t,T)
         if bl: x=bloom(x,val(bl,t,T),thr)
         if fl: x=flare(x,val(fl,t,T),flthr)
@@ -108,7 +113,7 @@ FILM=None
 def _w(i): return FILM.frame(i).tobytes()
 def run(film,out,audio=None,procs=4,crf=17,rng=None):
     global FILM; FILM=film; t=time.time(); ids=range(film.N) if rng is None else rng
-    cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']+(['-i',audio] if audio else [])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate','14M','-bufsize','20M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48']+(['-c:a','aac','-b:a','256k','-ar','48000','-shortest'] if audio else [])+['-movflags','+faststart',out]
+    cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']+(['-i',audio] if audio else [])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate','10M','-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48']+(['-c:a','aac','-b:a','256k','-ar','48000','-shortest'] if audio else [])+['-movflags','+faststart',out]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     with Pool(procs) as pool:
         for b in pool.imap(_w,ids,chunksize=2): p.stdin.write(b)

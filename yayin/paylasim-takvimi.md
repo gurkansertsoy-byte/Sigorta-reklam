@@ -13,13 +13,13 @@ Haftada iki film, toplam 4 hafta. Haftada bir film isterseniz aynı sırayla her
 | 22 Ocak 2027 Cuma | 19.30 | 5. Çocuk sağlığı | Karne günü |
 | 26 Ocak 2027 Salı | 12.30 | 6. 26 şirket | Karşılaştırma mesajıyla kapanış |
 
-Saatler, kaynaklarda en çok tekrarlanan iki aralıktan seçildi: hafta içi 11.00-13.00 ve 19.00-21.00. Türkiye'ye özel kesin bir araştırma bulamadım. Bir ay sonra Instagram'da "İstatistikler" bölümüne bakıp kendi takipçinizin saatine göre değiştirin.
+Saatler, kaynaklarda en çok tekrarlanan iki aralıktan seçildi: hafta içi 11.00-13.00 ve 19.00-21.00. Türkiye'ye özel kesin bir araştırma bulamadım. Bir ay sonra Instagram'da "İstatistikler" bölümüne bakıp kendi takipçinizin saatine göre değiştirin. Kaynaklar: [Upload-Post](https://www.upload-post.com/tr/best-time-to-post/instagram/), [AdaptlyPost](https://adaptlypost.com/tr/blog/best-time-to-post-instagram), [Adobe](https://www.adobe.com/express/learn/blog/best-times-to-post-instagram-reels).
 
 ## Her paylaşımda yapılacaklar
 
 1. Reels olarak yükleyin, kapak için aynı numaralı kapak resmini seçin.
 2. Paylaşım ekranında **"Yapay zekâ etiketi" seçeneğini açın.** Instagram 2 Aralık 2026'dan beri etiketsiz gerçekçi yapay zekâ içeriklerini yeni kişilere önermiyor. Etiketi açmak erişimi düşürmüyor.
-3. Aşağıdaki açıklamayı kopyalayıp yapıştırın.
+3. Aşağıdaki açıklamayı kopyalayıp yapıştırın. Sondaki model satırını silmeyin: araba, koltuk ve bitki modellerini ücretsiz kullanmanın şartı, sahibinin adını yazmak.
 4. İlk 1 saat gelen yorumlara ve mesajlara cevap verin.
 5. Filmi hikâyenizde de paylaşın.
 
@@ -39,6 +39,7 @@ Teklif almak için arayın ya da mesaj gönderin.
 Güvenle yarınlara birlikte… ❤️
 
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #sigorta #sigortaacentesi #kasko #konutsigortası #işyerisigortası
 ```
@@ -62,6 +63,7 @@ Yoruma KASKO yazın, size mesajla ulaşalım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #kasko #kaskosigortası #araçsigortası #trafiksigortası #sigortaacentesi
 ```
@@ -84,6 +86,7 @@ Yoruma EV yazın, teklifinizi hazırlayalım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Koltuk ve bitki modelleri: Glam Velvet Sofa © Wayfair, Diffuse Transmission Plant © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #konutsigortası #evsigortası #deprem #sigorta #sigortaacentesi
 ```
@@ -160,6 +163,7 @@ Yenilemeden önce 26 şirketi karşılaştıralım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #trafiksigortası #kasko #poliçe #sigorta #sigortaacentesi
 ```
@@ -179,6 +183,7 @@ Kaydedin, lazım olur. Ehliyetini yeni alan bir arkadaşınıza da gönderin. �
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
 Yaralanma varsa ya da taraflar anlaşamıyorsa polisi ya da jandarmayı çağırın. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #trafikkazası #kaza #kasko #trafik #sigortaacentesi
 ```

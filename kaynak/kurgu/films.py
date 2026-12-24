@@ -15,8 +15,12 @@ def tail(t_on=.55): return cg('tail',{'a':.95,'b':lambda t,T:.05+.40*easeio((t-t
 def rig(rate=1.): return cg('rig',exp=.75,bl=.06,rate=rate,lin=rainlin(.6,.015))
 def hero(start=20,rate=1.): return cg('hero',exp=.45,bl=.09,fl=.018,flthr=7.,start=start,rate=rate,lin=rainlin(.55,.012))
 def orbit(name='orbitL',start=0,rate=1.,dy=70,z=1.04): return cg(name,exp=.30,bl=.06,start=start,rate=rate,cam=lambda t,T:(z+.02*t/T,0,dy,0))
-def tri(): return topshade(cg('tri',{'a':.85,'b':lambda t,T:(1. if (t%.625)<.32 else 0.)*min(1,(t%.625)/.04+.2)},exp=.05,bl=.05,lin=rainlin(.4,.01)),.42,300,900)
-def phone(n,dy=170,z=1.): return cg(n,exp=.55,bl=.05,cam=lambda t,T:(z,0,dy,0))
+def tri(): return topshade(cg('tri',{'a':.85,'b':lambda t,T:(1. if (t%.625)<.32 else 0.)*min(1,(t%.625)/.04+.2)},exp=.05,bl=.05,lin=rainlin(.4,.01)),.72,300,1000)
+def phone(n,dy=170,z=1.):
+    # the phone sits lower than rendered: the strip above the plate is its own soft, darker reflection
+    def lin(x,t,T):
+        o=xform(x,z,0,dy,0); h=dy+200; m=np.clip((dy+20-YY[:h])/110,0,1)[:,:,None]; m=m*m*(3-2*m); o[:h]=o[:h]*(1-m)+gb(o[:h],24)*m; return o
+    return cg(n,exp=.55,bl=.05,lin=lin,post=lambda o,t,T: shade(o,-60,dy+190,.62))
 _pm={}
 def pcam(t_sh=1.55,z=.80,dy=338):
     def lin(x,t,T):
@@ -32,6 +36,14 @@ def count(start=4,land=2.5):
 def room(t_off=1.35,fl=()): return cg('room',{'a':lambda t,T:flickoff(t,t_off),'b':lambda t,T:.75+.35*easeio((t-t_off)/.8)+2.4*lightning(t,fl)},exp=.45,bl=.06)
 def days(): return cg('days',exp=.40,bl=.06,cam=lambda t,T:(1+.045*t/T+(.05*math.exp(-(t-2.667)/.14) if t>2.667 else 0),0,0,0),tint=lambda t,T:(1.,1.-.25*easeio((t-2.667)/.3),1.-.25*easeio((t-2.667)/.3)))
 def ted(n,start=0,rate=1.,cam=None,exp=.0): return cg(n,exp=exp,start=start,rate=rate,bl=.035,cam=cam)
+def endteddy(d1=716,split=520):
+    # the camera tilts up from the teddy: he slides to the bottom edge, the curtains stretch to fill
+    def lin(x,t,T):
+        u=easeio(min(1,t/1.0)); d=d1*u+12*max(0,t-1.)/4; Y=np.where(YY<split+d,YY*split/(split+d),YY-d).astype('f4'); o=cv2.remap(x,(XX-79*u).astype('f4'),Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
+        if u>.01: m=np.clip((split+d-40-YY)/220,0,1)[:,:,None]*u; o=o*(1-m)+gb(o,26)*m
+        return o
+    def post(o,t,T): return shade(o,260,1330,.66*easeio(min(1,t/1.0)),(1.,.985,.965))
+    return cg('tedwideL',exp=.0,start=108,rate=0.,bl=.035,cam=lambda t,T:(1.05,0,40,0),lin=lin,post=post)
 def dom(n): return cg(n,exp=-.05 if n=='domtop' else -.25,bl=.05)
 def cardb(): return cg('cardback2',exp=.35,bl=.04)
 def cardf(): return cg('cardflip',exp=.45,bl=.05,start=-9,cam=lambda t,T:(1.+.010*t,0,0,0))
@@ -51,9 +63,9 @@ def F1():
         big(22.52,23.68,400,('TEK ACENTE,',104),rb('TAM 26 ŞİRKET',128),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,28.75,['Güvenle Yarınlara Birlikte…'])
     return Film('01-tanitim',28.75,sh,tx,logo=[(.3,2.45,False),(5.25,7.45,False),(10.1,15.0,False),(17.6,20.,False)])
 def F2():
-    e=12.5; sh=[(0,1.25,tail(.55)),(1.25,2.5,rig()),(2.5,5.,crashs(),('flash',.20)),(5.,7.5,hero(22),('black',.12)),(7.5,12.5,orbit(),('x',.25)),(e,17.5,endshot(),('x',.30))]
+    e=12.5; sh=[(0,1.25,tail(.55)),(1.25,2.5,rig()),(2.5,5.,crashs(),('flash',.20)),(5.,7.5,hero(22),('black',.12)),(7.5,12.5,orbit(dy=138),('x',.25)),(e,17.5,endshot(),('x',.30))]
     it=['Çarpma – Çarpışma','Hırsızlık ve Anahtar Kaybı','Dolu, Sel, Fırtına, Deprem','Limitsiz İMM','Cam Kırılması ve Mini Onarım','7/24 Yol Yardım ve Çekici','15 Güne Kadar İkame Araç']
-    tx=[big(.12,2.44,400,('BAZEN',200)),big(.86,2.44,590,rb('FREN YETMEZ.',156),x=91),big(3.12,4.94,400,('KAZA ANINDA DEĞİL,',118)),big(3.70,4.94,530,rb('ÖNCEDEN GÜVENCEDE OLUN!',92),x=91),Tag(5.20,7.42,65,432,'FULL KASKO SİGORTASI'),big(5.32,7.42,475,('ARACINIZI VE',124),('BÜTÇENİZİ KORUYUN.',124)),big(7.62,12.42,400,('FULL KASKO',150)),Items(8.05,12.42,65,602,it,size=54,row=61,dt=.5)]+endcard(e,17.5,['Kaza Anında Değil,','Önceden Güvencede Olun!'])
+    tx=[big(.12,2.44,400,('BAZEN',200)),big(.86,2.44,590,rb('FREN YETMEZ.',156),x=91),big(3.12,4.94,400,('KAZA ANINDA DEĞİL,',118)),big(3.70,4.94,530,rb('ÖNCEDEN GÜVENCEDE OLUN!',92),x=91),Tag(5.20,7.42,65,432,'FULL KASKO SİGORTASI'),big(5.32,7.42,475,('ARACINIZI VE',124),('BÜTÇENİZİ KORUYUN.',124)),big(7.62,12.42,400,('FULL KASKO',150)),Items(8.05,12.42,65,596,it,size=54,row=59,dt=.5)]+endcard(e,17.5,['Kaza Anında Değil,','Önceden Güvencede Olun!'])
     return Film('02-kasko',17.5,sh,tx,logo=[(.3,2.45,False),(2.9,4.98,False),(5.1,12.5,False)])
 def F3():
     e=14.25; sh=[(0,3.75,room(1.42,((2.25,.5),))),(3.75,6.75,strips(.75),('black',.10)),(6.75,11.25,villa_change(1.5)),(11.25,14.25,villa_close()),(e,19.,endshot(),('x',.35))]
@@ -66,10 +78,10 @@ def F4():
     tx=[big(.12,2.42,300,('TEK BİR',130),('AKSİLİK',130),x=1015,align='r'),big(.95,2.42,585,rb('HER ŞEYİ',92),rb('DEVİREBİLİR.',92),x=989,align='r',gap=1.22),big(2.75,4.9,400,('İŞİNİZ',130),('AYAKTA KALSIN.',150),x=W/2,align='c'),Tag(5.75,12.4,65,432,'İŞYERİ SİGORTASI'),big(5.85,12.4,475,('İŞYERİNİZ GÜVENDE',150)),Ticker(6.875,65,700,it,dt=.9375,size=84,align='l')]+endcard(e,17.5,['İşinizi güvence altına alın,','içiniz rahat çalışın!'],size=74)
     return Film('04-isyeri',17.5,sh,tx,logo=[(5.4,12.4,False)])
 def F5():
-    e=11.25; sh=[(0,3.,ted('tedclose',cam=lambda t,T:(1.,0,130,0))),(3.,6.75,ted('tedframe',0,1.15),('x',.35)),(6.75,11.25,ted('tedwideL',cam=lambda t,T:(1.05,0,40,0)),('x',.35)),(e,15.75,endshot(),('x',.45))]
+    e=11.25; sh=[(0,3.,ted('tedclose',cam=lambda t,T:(1.,0,130,0))),(3.,6.75,ted('tedframe',0,1.15),('x',.35)),(6.75,11.25,ted('tedwideL',cam=lambda t,T:(1.05,0,40,0)),('x',.35)),(e,15.75,endteddy())]
     it=['Doktor Muayeneleri','Tahlil ve Tetkikler','Yatarak Tedavi','Acil Sağlık Hizmetleri','İlaç ve Tıbbi Malzemeler']
-    tx=[big(.15,2.85,392,('ONLARIN TEK DERDİ',112,INKT),('OYUN OLSUN.',132,DRED),shadow=0),big(4.60,6.66,300,('ÇOCUKLARINIZIN SAĞLIĞI',92,INKT),('BİZİM GÜVENCEMİZDE!',104,DRED),x=1015,align='r',shadow=0),Tag(7.0,11.1,65,428,'KAPSAMDA NELER VAR?'),Ticker(7.5,65,565,it,dt=.75,size=92,align='l',col=INKT,ico=DRED,shadow=0)]+endcard(e,15.75,['Sağlıklı bir gelecek için','doğru adım şimdi.'],size=78)
-    return Film('05-cocuk-sagligi',15.75,sh,tx,logo=[(.3,2.95,True),(6.9,11.2,True)],vig=lambda t,T:.10 if t<e else .32)
+    tx=[big(.15,2.85,392,('ONLARIN TEK DERDİ',112,INKT),('OYUN OLSUN.',132,DRED),shadow=0),big(4.60,6.66,300,('ÇOCUKLARINIZIN SAĞLIĞI',92,INKT),('BİZİM GÜVENCEMİZDE!',104,DRED),x=1015,align='r',shadow=0),Tag(7.0,11.1,65,428,'KAPSAMDA NELER VAR?'),Ticker(7.5,65,565,it,dt=.75,size=92,align='l',col=INKT,ico=DRED,shadow=0)]+endlight(e,15.75,['Sağlıklı bir gelecek için','doğru adım şimdi.'],size=78)
+    return Film('05-cocuk-sagligi',15.75,sh,tx,logo=[(.3,2.95,True),(6.9,11.2,True)],vig=.10)
 def F6():
     e=10.; sh=[(0,3.75,count()),(3.75,7.5,cardb(),('x',.25)),(7.5,10.,cardf(),('x',.25)),(e,15.,endshot(),('x',.30))]
     tx=[big(.12,2.38,400,('KAÇ ŞİRKETTEN',120),('TEKLİF ALDINIZ?',120),x=W/2,align='c'),big(2.52,3.66,392,('TEK ACENTE,',116),rb('TAM 26 ŞİRKET',128),x=W/2,align='c',anim='punch',stag=.12,gap=1.12),big(3.98,5.55,400,('GENİŞ',130),('ŞİRKET SEÇENEĞİ',130)),big(5.72,7.38,400,('KARŞILAŞTIRMALI',130),('FİYAT',130)),big(8.42,9.9,400,('İHTİYACINIZA',130),('UYGUN TEKLİF',130))]+endcard(e,15.,['Tek Acente, Tam 26 Şirket'])

@@ -45,12 +45,13 @@ Hukuki danışmanlık değildir. Ekranlar değişebileceği için son sözü her
 
 1. Önce **reklamveren kimlik doğrulaması** ve **finansal hizmetler doğrulaması** yapılmalı. Sigorta reklamları Türkiye'de bu onay olmadan yayınlanmıyor. Başvuruda SEDDK ve acentelik bilgileriniz isteniyor. Uzun sürebilir, erken başlayın. Acenteler için hangi başvuru yolunun uygun olduğunu doğrulayamadım, Google desteğine sorun.
 2. Kampanya türü: **Demand Gen** (YouTube Shorts ve keşif alanları). Filmler doğru ölçüde: dikey, 1080x1920.
-3. İşletme adı en fazla 25 karakter. "Demirağ Sigorta Acenteliği" 26 karakter olduğu için **"Demirağ Sig. Acenteliği"** yazın.
-4. Ek ücret haberlere göre %4,5; 1 Ocak 2027'de yaklaşık yarıya iniyor.
+3. Filmi önce YouTube kanalınıza **Shorts** olarak yükleyin. Video açıklamasına [takvimdeki](paylasim-takvimi.md) metnin tamamını yapıştırın; sondaki model satırı da kalsın.
+4. İşletme adı en fazla 25 karakter. "Demirağ Sigorta Acenteliği" 26 karakter olduğu için **"Demirağ Sig. Acenteliği"** yazın.
+5. Ek ücret haberlere göre %4,5; 1 Ocak 2027'de yaklaşık yarıya iniyor.
 
 ## Reklamda kullanacağınız kısa metinler
 
-Hepsini sınırlara göre saydım: Instagram metni 72, Google başlığı 40, Google açıklaması 90 karakterin altında.
+Hepsini sınırlara göre saydım: Instagram metni 72 ([kaynak](https://www.firstpier.com/resources/instagram-ad-text-limit)), Google başlığı 40, Google açıklaması 90 karakterin altında.
 
 | Film | Instagram metni | Google başlığı | Google açıklaması |
 |---|---|---|---|
