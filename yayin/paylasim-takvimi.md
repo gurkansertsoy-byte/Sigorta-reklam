@@ -38,7 +38,7 @@ Yeşim Sertsoy, Uzman
 Teklif almak için arayın ya da mesaj gönderin.
 Güvenle yarınlara birlikte… ❤️
 
-Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Modeller: Car Concept ve Diffuse Transmission Plant © Darmstadt Graphics Group, Glam Velvet Sofa © Wayfair, CC BY 4.0, uyarlanmıştır.
 
 #sigorta #sigortaacentesi #kasko #konutsigortası #işyerisigortası
@@ -62,7 +62,7 @@ Full kaskoda öne çıkanlar:
 Yoruma KASKO yazın, size mesajla ulaşalım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #kasko #kaskosigortası #araçsigortası #trafiksigortası #sigortaacentesi
@@ -85,7 +85,7 @@ Eviniz de eşyalarınız da güvende olsun.
 Yoruma EV yazın, teklifinizi hazırlayalım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Koltuk ve bitki modelleri: Glam Velvet Sofa © Wayfair, Diffuse Transmission Plant © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #konutsigortası #evsigortası #deprem #sigorta #sigortaacentesi
@@ -108,7 +108,7 @@ Her iş yeri farklıdır, çözümümüz size özeldir.
 Esnaf bir arkadaşınızı etiketleyin.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 
 #işyerisigortası #esnaf #kobi #sigorta #sigortaacentesi
 ```
@@ -128,7 +128,7 @@ Onların tek derdi oyun olsun. 🧸
 Sadece çocuğunuz için de sigorta yapılabilir. Aile indirimi avantajını sorun.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 
 #çocuksağlığı #sağlıksigortası #anneçocuk #aile #sigortaacentesi
 ```
@@ -146,8 +146,6 @@ Tek tek aramanıza gerek yok. Tek acente, tam 26 şirket:
 Yoruma TEKLİF yazın ya da hemen arayın.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
-
 #sigorta #sigortateklifi #kasko #trafiksigortası #sigortaacentesi
 ```
 
@@ -162,7 +160,7 @@ Trafik sigortanızın bitiş tarihini e-Devlet'ten ücretsiz öğrenebilirsiniz.
 Yenilemeden önce 26 şirketi karşılaştıralım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #trafiksigortası #kasko #poliçe #sigorta #sigortaacentesi
@@ -182,7 +180,7 @@ Kaza yaptınız. İlk ne yapmalısınız?
 Kaydedin, lazım olur. Ehliyetini yeni alan bir arkadaşınıza da gönderin. 🙏
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Yaralanma varsa ya da taraflar anlaşamıyorsa polisi ya da jandarmayı çağırın. Görseller temsilidir, yapay zekâ desteğiyle hazırlanmıştır.
+Yaralanma varsa ya da taraflar anlaşamıyorsa polisi ya da jandarmayı çağırın.
 Araba modeli: Car Concept, © Darmstadt Graphics Group, CC BY 4.0, uyarlanmıştır.
 
 #trafikkazası #kaza #kasko #trafik #sigortaacentesi
