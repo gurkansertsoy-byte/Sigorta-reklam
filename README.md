@@ -65,4 +65,4 @@ Teknik bilgi: 1080x1920, saniyede 24 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 
 Filmlerde görünen kişiler gerçek değil, hepsi yapay zekâ ile oluşturuldu. Kaza ve afet sahnelerinin hiçbiri gerçek bir olayın görüntüsü değil.
 
-`kaynak/` klasöründe görsellerin, kurgunun ve seslerin yapıldığı kodlar var. Filmleri kullanmak için bu klasöre ihtiyacınız yok.
+`kaynak/` klasöründe görsellerin, kurgunun ve seslerin yapıldığı kodlar var; eski 8 filmin kodu `kaynak/eski-filmler/` içinde. Filmleri kullanmak için bu klasöre ihtiyacınız yok.

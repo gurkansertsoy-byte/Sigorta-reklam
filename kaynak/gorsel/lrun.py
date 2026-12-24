@@ -1,28 +1,31 @@
 # photo -> short clip.  lrun.py enc|dit|dec : three separate passes so that the big parts are never in memory together
-# jobs: /opt/ad/lq.txt  "plate WxHxFRAMES seed [steps [pictures per second]]" ; motion prompts: src/hareket.py
+# jobs: /opt/ad/lq.txt  "plate WxHxFRAMES seed [steps [pictures per second [y0]]]"
+# y0: only the part of the picture below this height (0..1) comes to life; the wall or sky above it stays the photo (cliphd.py joins them) ; motion prompts: src/hareket.py
 import sys,os,gc,time,json; sys.path.insert(0,'/opt/ad/src'); from ltx import *; import cv2
 Q='/opt/ad/lq.txt'; CL='/opt/ad/clip/'; os.makedirs(CL,exist_ok=True)
 def jobs():
     r=[]
     for l in open(Q):
         a=l.split()
-        if a: W,H,T=map(int,a[1].split('x')); r.append((a[0],W,H,T,int(a[2]),int(a[3]) if len(a)>3 else 8,float(a[4]) if len(a)>4 else 24.))
+        if a: W,H,T=map(int,a[1].split('x')); r.append((a[0],W,H,T,int(a[2]),int(a[3]) if len(a)>3 else 8,float(a[4]) if len(a)>4 else 24.,float(a[5]) if len(a)>5 else -1.))
     return r
 def tag(j): return f'{j[0]}_{j[4]}'
 def fps(j): return j[6]
 def sig(n):
     """8 = the schedule the model was distilled for; shorter runs leave out steps from its nearly flat beginning"""
     return {8:SIG,6:(1.,.9875,.975,.909375,.725,.421875,0.),5:(1.,.975,.909375,.725,.421875,0.),4:(1.,.95,.85,.5,0.)}[n]
-def still(k,W,H):
+def z0f(j): return CL+f'{j[0]}_{j[1]}x{j[2]}'+('' if j[7]<0 else f'_y{j[7]:.3f}')+'_z0.npy'
+def still(k,W,H,y0=-1.):
     f='/opt/ad/sets/%s.npy'%k; im=np.load(f).astype('f4') if os.path.exists(f) else cv2.imread('/opt/ad/img/%s_11.png'%k)[:,:,::-1].astype('f4')/255
-    h,w=im.shape[:2]; s=max(W/w,H/h); im=cv2.resize(im,(round(w*s),round(h*s)),interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC); y=(im.shape[0]-H)//2; x=(im.shape[1]-W)//2; return np.ascontiguousarray(np.clip(im[y:y+H,x:x+W],0,1))
+    if y0>=0: a=round(y0*im.shape[0]); im=im[a:a+round(im.shape[1]*H/W)]; assert abs(im.shape[0]/im.shape[1]-H/W)<.01,(k,'region leaves the picture')
+    h,w=im.shape[:2]; s=max(W/w,H/h); im=cv2.resize(im,(max(W,round(w*s)),max(H,round(h*s))),interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC); y=(im.shape[0]-H)//2; x=(im.shape[1]-W)//2; return np.ascontiguousarray(np.clip(im[y:y+H,x:x+W],0,1))
 def enc(c):
     m={}
     for j in jobs():
-        k,W,H=j[:3]; o=CL+k+f'_{W}x{H}_z0.npy'
+        k,W,H=j[:3]; o=z0f(j)
         if os.path.exists(o): continue
         if (H,W) not in m: m.clear(); gc.collect(); m[(H,W)]=c.compile_model(venc(H//4,W//4,1),'CPU',CFG()); KEEP.clear(); gc.collect()
-        t=time.time(); z=m[(H,W)]([patch(h264(still(k,W,H))[None])])[0]; np.save(o,z.astype('f4')); print('enc',k,z.shape,'std %.2f'%z.std(),'%.1fs'%(time.time()-t),flush=True)
+        t=time.time(); z=m[(H,W)]([patch(h264(still(k,W,H,j[7]))[None])])[0]; np.save(o,z.astype('f4')); print('enc',k,z.shape,'std %.2f'%z.std(),'%.1fs'%(time.time()-t),flush=True)
 def mem():
     d={l.split(':')[0]:l.split(':')[1] for l in open('/proc/self/status')}; return int(d['RssAnon'].split()[0])/1e6
 class Dit:
@@ -52,12 +55,12 @@ def clip(z0,ctx,T,seed,fps=24.):
 def dit_(c,batch=6):
     D_=Dit(c)
     while True:
-        J=[j for j in jobs() if not os.path.exists(CL+tag(j)+'_z.npy') and os.path.exists(CL+j[0]+f'_{j[1]}x{j[2]}_z0.npy') and os.path.exists(f'/opt/ad/cond/ltx_{j[0]}.npy')]
+        J=[j for j in jobs() if not os.path.exists(CL+tag(j)+'_z.npy') and os.path.exists(z0f(j)) and os.path.exists(f'/opt/ad/cond/ltx_{j[0]}.npy')]
         if not J:
             if os.path.exists('/opt/ad/lstop'): break
             time.sleep(3); continue
         st=J[0][5]; J=[j for j in J if j[5]==st][:batch]; sg=sig(st); t0=time.time(); k0=0
-        L=[clip(np.load(CL+k+f'_{W}x{H}_z0.npy'),np.load(f'/opt/ad/cond/ltx_{k}.npy').astype('f4')[None],(N_-1)//8+1,s,fps(j)) for j in J for k,W,H,N_,s,_ in [j[:6]]]
+        L=[clip(np.load(z0f(j)),np.load(f'/opt/ad/cond/ltx_{k}.npy').astype('f4')[None],(N_-1)//8+1,s,fps(j)) for j in J for k,W,H,N_,s,_ in [j[:6]]]
         for i,(a,b) in enumerate(zip(sg,sg[1:])):
             t=time.time(); V=D_.v(L,a)
             for l,v in zip(L,V): l['x'][:,l['n0']:]+=(b-a)*v[:,l['n0']:]
@@ -70,7 +73,7 @@ def dec(c):
         if os.path.exists(o) or not os.path.exists(f): continue
         z=np.load(f); q=z.shape[2:]
         if q not in m: m.clear(); gc.collect(); m[q]=c.compile_model(vdec(*q),'CPU',CFG()); KEEP.clear(); gc.collect()
-        t=time.time(); v=unpatch(m[q]([z])[0]); np.save(o,(v*255+.5).astype('u1')); print('dec',tag(j),v.shape,'%.0fs'%(time.time()-t),flush=True)
+        t=time.time(); v=unpatch(m[q]([z])[0]); np.save(o,(v*255+.5).astype('u1')); json.dump(dict(plate=j[0],fps=j[6],y0=j[7],steps=j[5]),open(CL+tag(j)+'.json','w')); print('dec',tag(j),v.shape,'%.0fs'%(time.time()-t),flush=True)
 def sheet(names,n=6,w=200):
     R=[]
     for a in names: v=np.load(CL+a+'.npy'); R.append(np.hstack([cv2.resize(v[i],(w,int(w*v.shape[1]/v.shape[2])),interpolation=cv2.INTER_AREA) for i in np.linspace(0,len(v)-1,n).round().astype(int)]))

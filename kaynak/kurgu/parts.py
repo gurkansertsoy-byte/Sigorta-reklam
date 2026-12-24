@@ -95,7 +95,7 @@ _em=None
 def endshot(rate=1.,exp=.72):
     def lin(x,t,T):
         global _em
-        if _em is None: y=np.arange(H,dtype='f4'); m=np.interp(y,[0,700,745,830,1150,1250],[1,1,.46,.10,.04,0.]); g=np.exp(-((YY-1960)/560)**2)*np.exp(-((XX-540)/700)**2); _em=(m[:,None,None].astype('f4'),g[:,:,None]*np.array((.060,.0022,.0030),'f4'))
+        if _em is None: y=np.arange(H,dtype='f4'); m=np.interp(y,[0,694,735,790,860,1000,1150],[1,1,.34,.10,.03,.012,0.]); g=np.exp(-((YY-1960)/560)**2)*np.exp(-((XX-540)/700)**2); _em=(m[:,None,None].astype('f4'),g[:,:,None]*np.array((.060,.0022,.0030),'f4'))
         return xform(x*_em[0]+_em[1],1.,0,-86)
     def post(o,t,T):
         # AgX rolls the white enamel off to light grey: lift only the bright neutral parts so the logo reads as white
