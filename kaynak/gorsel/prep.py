@@ -16,6 +16,7 @@ def load(k):
         x0,y0,x1,y1=[int(round(v*q)) for v,q in zip(r[1:5],(w,h,w,h))]
         if r[0]=='rm': m=np.zeros((h,w),'u1'); cv2.ellipse(m,((x0+x1)//2,(y0+y1)//2),(max(1,(x1-x0)//2),max(1,(y1-y0)//2)),0,0,360,255,-1); a=cv2.inpaint(a,m,5,cv2.INPAINT_TELEA)
         if r[0]=='rmbox': m=np.zeros((h,w),'u1'); m[y0:y1,x0:x1]=255; a=cv2.inpaint(a,m,5,cv2.INPAINT_TELEA)
+        if r[0]=='blurbox': b=cv2.GaussianBlur(a,(0,0),r[5]); m=np.zeros((h,w),'f4'); m[y0:y1,x0:x1]=1; m=cv2.GaussianBlur(m,(0,0),1.2)[:,:,None]; a=(a*(1-m)+b*m).astype('u1')
         if r[0]=='blur': b=cv2.GaussianBlur(a,(0,0),r[5]); m=np.zeros((h,w),'f4'); cv2.ellipse(m,((x0+x1)//2,(y0+y1)//2),(max(1,(x1-x0)//2),max(1,(y1-y0)//2)),0,0,360,1.,-1); m=cv2.GaussianBlur(m,(0,0),1.5)[:,:,None]; a=(a*(1-m)+b*m).astype('u1')
     return a[:,:,::-1].astype('f4')/255
 def make(k,W=1188):

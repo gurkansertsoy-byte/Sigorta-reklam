@@ -1,4 +1,4 @@
-import sys; sys.path[:0]=['/opt/ad/comp','/opt/ad/rife']
+import sys; sys.path[:0]=['/opt/ad/comp']
 import numpy as np,cv2,math,os,subprocess,time
 from multiprocessing import Pool
 import fx,color
@@ -54,33 +54,6 @@ def crop(can,cx,cy,z,depth=None,par=(0,0)):
     if depth is not None:
         d=cv2.remap(depth,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); X=X-par[0]*(d-.5); Y=Y-par[1]*(d-.5)
     return cv2.remap(can,X,Y,cv2.INTER_LINEAR if s<=1.15 else cv2.INTER_AREA,borderMode=cv2.BORDER_REFLECT_101)
-_g={}
-def house(n,sky,yb,gcache=True):
-    """static composite pieces for villa/office: returns fg(rgb),alpha,sky canvas"""
-    k=(n,sky)
-    if k not in _g:
-        fgc=sset(n+'_fg'); s=sset(sky); b=np.zeros((2304,s.shape[1],3),'f4'); b[:s.shape[0]]=s; _g[k]=(fgc[:,:,:3],fgc[:,:,3],b)
-    return _g[k]
-from sets2 import ground
-def housefn(n,sky,yb,cam,grade=None,between=None,front=None,k=.55,skydrift=6.,floor=True):
-    """cam(t,T)->(cx,cy,z). layers: sky (slow) / between(img,t,T,view) / house / floor reflection"""
-    def fn(t,T):
-        F_,A,Sk=house(n,sky,yb); cx,cy,z=cam(t,T); V=(cx,cy,z); bgz=1+(z-.86)*.45; s=crop(Sk,Sk.shape[1]/2+(cx-648)*.35+skydrift*t,cy*.9+60,bgz)
-        a=crop(A,cx,cy,z)[:,:,None]; f=crop(F_,cx,cy,z)
-        if grade: s,f=grade(s,f,t,T)
-        if between: s=between(s,t,T,V)
-        o=s*(1-a)+f*a; y=int((yb-cy)*z+H/2)
-        if front: o=front(o,a,t,T,V)
-        if floor and y<H-4: o=_floor(o,y,t,k)
-        return o
-    return fn
-def _floor(o,y,t,k):
-    n=H-y; Y=np.arange(n,dtype='f4')[:,None]; u=Y/max(1,n); X=XX[:n]; d=(5*np.sin(X*.011+Y*.11+t*1.9)+3.2*np.sin(-X*.019+Y*.23-t*2.6)+2*np.sin(X*.033+Y*.41+t*3.3))*(.3+u*1.6); sy=y-3-Y-6*np.sin(X*.008+Y*.05-t*1.3)*(.2+u); r=cv2.remap(o,(X+d).astype('f4'),np.broadcast_to(np.clip(sy,0,y-1),(n,W)).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
-    a=cv2.GaussianBlur(r,(0,0),sigmaX=2,sigmaY=7); b=gb(r,24); m=np.clip(u*2,0,1)[:,:,None]; r=a*(1-m)+b*m; o=o.copy(); o[y:]=r*(k*(1-.6*u))[:,:,None]*np.array((.92,.97,1.05),'f4')+.014; w=min(22,y); q=np.linspace(0,1,w)[:,None,None]; o[y-w:y]=o[y-w:y]*(1-.45*q*q); return o
-def crashfn(cam,par=lambda t,T:(0,0),grade=None):
-    def fn(t,T):
-        c=sset('crash'); cx,cy,z=cam(t,T); o=crop(c,cx,cy,z,sset('crash_d'),par(t,T)); return grade(o,t,T) if grade else o
-    return fn
 # ---------- timeline
 class Film:
     def __init__(s,name,dur,shots,texts=(),post=None,logo=None,grain=.012,vig=.32,overlay=None):
@@ -124,11 +97,4 @@ def sheet(film,ts,out,cols=6,w=270,text=True):
     for i,t in zip(I,ts): cv2.putText(i,f'{t:.2f}',(6,int(w*16/9)-8),0,.45,(0,255,255),1,cv2.LINE_AA)
     while len(I)%cols: I.append(np.zeros_like(I[0]))
     cv2.imwrite(out,np.vstack([np.hstack(I[k:k+cols]) for k in range(0,len(I),cols)]),[1,90])
-# ---------- shared end card
 PHONE='0541 198 02 98'
-def endcard(t0,t1,slogan,cta='HEMEN TEKLİF ALIN',size=70):
-    sl=[(l if not isinstance(l,str) else l,size) for l in slogan]; g=(.80,.80,.82); a=t0+.75
-    return [Text(a,t1+9,W/2,742,sl,align='c',anim='rise',maxw=930), Text(a+.45,t1+9,W/2,925,[(PHONE,150,'BarlowCondensed-700',2)],align='c',anim='punch',maxw=950), Text(a+.75,t1+9,W/2,1080,[(cta,62,'BarlowCondensed-700',2,RED)],align='c',anim='fade',shadow=0), Text(a+1.0,t1+9,W/2,1172,[((('Yeşim Sertsoy',(1,1,1)),(', Uzman  |  Demirağ Sigorta Acenteliği',g)),37,'Barlow-500')],align='c',anim='fade')]
-def endshot(exp=.35):
-    def post(o,t,T): return shade(o,1050,650,.80)
-    return cg('logo',exp=exp,bl=.05,rate=1.15,post=post)

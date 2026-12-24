@@ -158,3 +158,29 @@ class AI:
         a=min(1,(t-s.t0)/.3+.4,(s.t1-t)/.15+.0) if s.t1-t<.15 else min(1,(t-s.t0)/.3+.4)
         for i,sp in enumerate(s.sp): paste(img,sp,s.x-sp.tw,s.y+i*33,a*.92)
         return img
+# ---------- finished clips (photo brought to life by the video model, then sharpened with the photo): /opt/ad/clip/<name>_hd.npy, uint8, 1188 x 2112
+_c={}
+def clip_(n):
+    if n not in _c: _c[n]=np.load(f'/opt/ad/clip/{n}_hd.npy',mmap_mode='r')
+    return _c[n]
+def has(n): return os.path.exists(f'/opt/ad/clip/{n}_hd.npy')
+def between(c,i,f):
+    """picture between two clip pictures, along the optical flow"""
+    if f<.04: return np.asarray(c[i],'f4')
+    if f>.96: return np.asarray(c[i+1],'f4')
+    A,B=np.asarray(c[i]),np.asarray(c[i+1]); h,w=A.shape[:2]; k=4; sm=lambda a: cv2.cvtColor(cv2.resize(a,(w//k,h//k),interpolation=cv2.INTER_AREA),cv2.COLOR_RGB2GRAY); a,b=sm(A),sm(B); D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); D.setFinestScale(0)
+    ab=cv2.resize(cv2.GaussianBlur(D.calc(a,b,None),(0,0),1.2),(w,h),interpolation=cv2.INTER_LINEAR)*k; ba=cv2.resize(cv2.GaussianBlur(D.calc(b,a,None),(0,0),1.2),(w,h),interpolation=cv2.INTER_LINEAR)*k; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4'))
+    wa=cv2.remap(A,X-ab[:,:,0]*f,Y-ab[:,:,1]*f,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype('f4'); wb=cv2.remap(B,X-ba[:,:,0]*(1-f),Y-ba[:,:,1]*(1-f),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype('f4'); return wa*(1-f)+wb*f
+def vid(n,sp=1.,t0=0.,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.5,fx=(),seed=1):
+    """sp: playing speed (1 = 24 pictures a second); in-between pictures are blended"""
+    def fn(t,T):
+        c=clip_(n); u=min(1,t/T); kk=k[0]*(k[1]/k[0])**u; sx,sy,_=shake(t+seed*7.3,2.6*hand,seed,.42); q=min(len(c)-1.001,max(0,(t*sp+t0)*24)); i=int(q); f=q-i; a=between(c,i,f)
+        z=kk*K0; hw,hh=W/2/z+2,H/2/z+2; cx=min(max(CX+dx[0]+(dx[1]-dx[0])*u+sx,hw),CW-hw) if hw*2<CW else CX; cy=min(max(CY+dy[0]+(dy[1]-dy[0])*u+sy,hh),CH-hh) if hh*2<CH else CY
+        v=V(None,cx,cy,kk); o=np.clip(v.get((a/255).astype('f4')),0,1)
+        for g in fx: o=g(o,t,T,v)
+        return np.ascontiguousarray(o.astype('f4'))
+    return fn
+def live(n,sp=1.,t0=0.,**k):
+    """the clip when it exists, otherwise the photo with the depth camera"""
+    if has(n): return vid(n,sp,t0,**{a:b for a,b in k.items() if a in('dx','dy','fx')},k=tuple(1+(q-1)*.6 for q in k.get('k',(1.,1.06))),hand=.5*k.get('hand',1.))
+    return ph(n,**k)

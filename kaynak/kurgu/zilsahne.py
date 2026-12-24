@@ -14,7 +14,7 @@ def win(p,cx,cy,k):
 def weights(on,cy,k):
     """per screen line: how strongly the lit pass of the row under it is switched on"""
     y=(np.arange(H,dtype='f4')-H/2)/k+cy; r=(y/SC-.65-TOPZ)/P_-.5; o=np.zeros(H,'f4'); i0=np.floor(r).astype(int); f=r-i0; f=f*f*(3-2*f); f=np.clip((f-.32)/.36,0,1); L=np.array([0.]+list(on)+[0.],'f4'); g=lambda i: L[np.clip(i+1,0,N+1)]; return g(i0)*(1-f)+g(i0+1)*f
-def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None):
+def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None,top=None):
     """cam(t,T)->(cx,cy,k) ; on(t,T)->27 levels ; focus: screen y that stays sharp"""
     def fn(t,T):
         cx,cy,k=cam(t,T); a=val(amb,t,T); x=win('a',cx,cy,k)*np.array((.86,.94,1.08),'f4')*a; w=weights(on(t,T),cy,k)[:,None,None]; x=x+win('b',cx,cy,k)*w; s=val(sheen,t,T)
@@ -24,27 +24,28 @@ def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None):
             if v>2: x=cv2.blur(x,(1,int(v)|1),borderType=cv2.BORDER_REPLICATE)
         if blur:
             d=np.clip((np.abs(np.arange(H,dtype='f4')-focus)-250)/620,0,1)[:,None,None]*blur; b1=gb(x,5); b2=gb(x,14); x=np.where(d<.5,x*(1-d*2)+b1*d*2,b1*(2-2*d)+b2*(2*d-1))
+        if top: y0,y1,a_=top; q=np.clip((np.arange(H,dtype='f4')-y0)/(y1-y0),0,1); x=x*(1-a_*(1-q*q*(3-2*q)))[:,None,None]      # quiet, dark place for the counter
         x=bloom(x.astype('f4'),.10,.9,(5,18,60)); return color.agx(x,exp,'AgX - Medium High Contrast')
     return fn
 CXP=(LXC:=(-.95+.93)/2+1.45)*SC      # middle between label edge and button
 def lamp(d):   # one label switching on, d = seconds since its beat
-    return 0. if d<0 else (1.9 if d<.05 else .7 if d<.085 else 1.+.75*math.exp(-(d-.085)/.16))
+    return 0. if d<0 else (1.5 if d<.05 else .35 if d<.085 else .66+.45*math.exp(-(d-.085)/.07))
 def glide(T_,dt,k=1.0,sy=1010):
     """one company per beat: the camera steps from row to row, the name always lands on the same line"""
     def cam(t,T):
         i=min(N-1,int(t/dt)); f=ease((t-i*dt)/(dt*.62),3.0); y0=rowy(i-1) if i else rowy(0)-60; y=y0+(rowy(i)-y0)*f; return CXP,y-(sy-H/2)/k,k*(1+.02*t/T)
-    def on(t,T): return [ (lamp(t-i*dt)*(1. if t-i*dt<dt*1.02 else .62)) for i in range(N)]
-    return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.5,sheen=lambda t,T:.10)
+    def on(t,T): return [ (lamp(t-i*dt)*(1. if t-i*dt<dt*1.02 else .55)) for i in range(N)]
+    return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.5,sheen=lambda t,T:.10,top=(690,880,.97))
 def brand(k=.74,sy=1010): return (1.45*SC,(.65+1.62)*SC-(sy-H/2)/k,k)
 def reveal(d=.75,k0=.90,k1=.74):
     """flies back up over the lit rows and lands on the agency's own plate"""
     def cam(t,T):
         u=easeio(t/d); a=(CXP,rowy(26)-(1010-H/2)/k0,k0); b=brand(k1); q=1+.012*max(0,t-d); return tuple(p+(q_-p)*u for p,q_ in zip(a,b))[:2]+((k0+(k1-k0)*u)*q,)
-    return shot(cam,lambda t,T:[.95]*N,amb=lambda t,T:.40+.55*easeio((t-d*.6)/.6),mb=.6,sheen=lambda t,T:.10+.5*math.exp(-((t-d-.35)/.28)**2))
+    return shot(cam,lambda t,T:[.52]*N,amb=lambda t,T:.40+.55*easeio((t-d*.6)/.6),mb=.6,sheen=lambda t,T:.10+.5*math.exp(-((t-d-.35)/.28)**2))
 def wide(d=1.95,k0=.86,k1=.74):
     """short version for the general film: rows light up from the last to the first while the camera rises to the agency plate"""
     def cam(t,T): u=easeio(t/d); y=rowy(26)-90; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*max(0,t-d))
-    def on(t,T): return [lamp(t-(.10+(26-i)*(d*.92)/27))*.95 for i in range(N)]
+    def on(t,T): return [lamp(t-(.10+(26-i)*(d*.92)/27))*.80 for i in range(N)]
     return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.5,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.30)/.28)**2))
 class Names:
     """running counter: big number / 27"""

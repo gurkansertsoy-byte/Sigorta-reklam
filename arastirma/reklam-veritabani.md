@@ -1,6 +1,6 @@
 # Sigorta reklamları veritabanı
 
-24 Aralık 2026 tarihinde hazırlandı. İnternette sigorta reklamlarının nasıl yapıldığını araştırdım, tek tek not ettim ve 8 filmi bu notlara göre kurdum.
+24 Aralık 2026 tarihinde hazırlandı. İnternette sigorta reklamlarının nasıl yapıldığını araştırdım, tek tek not ettim ve 12 filmi bu notlara göre kurdum.
 
 **Neyi göremedim:** Instagram ve Facebook sayfalarını buradan doğrudan açamadım. O bilgiler arama sonuçlarındaki özetlerden geliyor. Takipçi ve izlenme sayıları o özetlerin çekildiği güne ait, bugün farklı olabilir. Doğrulayamadığım her şeyin yanına "doğrulanmadı" yazdım.
 
@@ -9,13 +9,13 @@
 | Ders | Filmlerde nasıl kullandık |
 |---|---|
 | İlk 2-3 saniyede soru ya da gerilim olmalı | Her film bir soruyla ya da tehlike anıyla açılıyor |
-| Tehlikeyi göstermek akılda kalıyor (Allstate "Mayhem", Sompo "6 Saniye") | Yağmurda fren, su basan salon, devrilen domino taşları |
-| Bir filmde tek konu anlatılmalı | Kasko, konut, işyeri ve çocuk sağlığı ayrı filmler |
+| Tehlikeyi göstermek akılda kalıyor (Allstate "Mayhem", Sompo "6 Saniye") | Yağmurda fren, su basan salon, dükkânda kıvılcım, sallanan avize |
+| Bir filmde tek konu anlatılmalı | Kasko, konut, işyeri, sağlık, DASK, doğum, tüp bebek ve hayat ayrı filmler |
 | Video çoğu zaman sessiz izleniyor, yazı şart | Bütün mesajlar ekranda büyük yazıyla var |
-| Acentelerin çoğu aynı şeyi yazıyor: "hemen teklif al" | Bizim farkımız öne çıktı: "Tek acente, tam 26 şirket" |
+| Acentelerin çoğu aynı şeyi yazıyor: "hemen teklif al" | Bizim farkımız öne çıktı: "Tek acente, tam 27 şirket" |
 | Faydalı bilgi kaydediliyor ve arkadaşa gönderiliyor | "Kaza anında 5 adım" filmi satış yapmıyor, bilgi veriyor |
 | Sonda tek bir çağrı olmalı | Her film telefon numarası ve "Hemen teklif alın" ile bitiyor |
-| Animasyon ve hazır şablon çok yaygın | Gerçekçi stüdyo görüntüsü sizi bunlardan ayırıyor |
+| Animasyon ve hazır şablon çok yaygın | Sokaktaki arabalar, sıradan apartmanlar ve gerçekçi insanlar sizi bunlardan ayırıyor |
 
 ## 2. Türkiye'deki sigorta şirketleri ne yapıyor?
 
@@ -45,7 +45,7 @@
 | [@guven.sigorta](https://www.instagram.com/guven.sigorta/) | 2.308 takipçi, 11 gönderi | "En uygun teklifler", telefon |
 | [@sigortafoni](https://www.instagram.com/sigortafoni/) | 1.417 takipçi, 440 gönderi | "Hemen teklif al" |
 | [@easigorta](https://www.instagram.com/easigorta/) | 74 takipçi, 99 gönderi | Ürün listesi, telefon ve e-posta |
-| [@yilmazsigortacilik](https://www.instagram.com/yilmazsigortacilik/) | | **O da 26 şirketle çalıştığını yazıyor** |
+| [@yilmazsigortacilik](https://www.instagram.com/yilmazsigortacilik/) | | **26 şirketle çalıştığını yazıyor**; aynı mesajı veren başka acente de var |
 | [@kuzucu_sigorta](https://www.instagram.com/kuzucu_sigorta/) | | "7/24 arayın, teklif alın" |
 | [@etgsigorta_](https://www.instagram.com/etgsigorta_/) | | Bütün branşlar, "hemen teklif alın" |
 | [@uskudaremniyetsigorta](https://www.instagram.com/uskudaremniyetsigorta/), [@ercesigortacomtr](https://www.instagram.com/ercesigortacomtr/), [@ensasigorta](https://www.instagram.com/ensasigorta/), [@sigortaaytekin](https://www.instagram.com/sigortaaytekin/) | | Genel tanıtım |
@@ -98,12 +98,12 @@ Reklam aracı satan sitelerin verdiği bilgiler (sayılar bağımsız olarak do�
 
 | Kalıp | Örnek açılış | Bizdeki film |
 |---|---|---|
-| Tehlike anı | "Kazalar habersiz gelir!" | 1, 2, 3 |
-| Soru | "Poliçeniz ne zaman bitiyor?" | 7 |
-| Karşılaştırma | "Kaç şirketten teklif aldınız?" | 6 |
+| Tehlike anı | "Kazalar habersiz gelir!" | 1, 2, 3, 4 |
+| Soru | "Poliçeniz ne zaman bitiyor?" | 7, 10, 11 |
+| Karşılaştırma ve benzetme | "Teklif için 27 zile basmayın." | 6 |
 | Bilgi verme | "Kaza yaptınız. İlk ne yapmalısınız?" | 8 |
-| Benzetme | "Tek bir aksilik her şeyi devirebilir" (domino) | 4 |
-| Sevgi | "Onların tek derdi oyun olsun" | 5 |
+| Yanlış bilineni düzeltme | "Sağlık sigortası sadece çocuklar için değil." | 5, 9 |
+| Sevgi | "Bugün onu siz tutuyorsunuz." | 12 |
 
 **Yapmayın**
 - "En ucuz", "en iyi", "1 numara" gibi kanıtlayamayacağınız sözler kullanmayın. Reklam uzmanları da ["en ucuz benim"](https://www.acercrea.com/bloglar/sigortacilar-icin-instagram-reklam-rehberi) yarışına girmemeyi, somut vaat vermeyi öneriyor.
@@ -125,7 +125,7 @@ Reklam aracı satan sitelerin verdiği bilgiler (sayılar bağımsız olarak do�
 | Kural | Ne yapmalı | Kaynak |
 |---|---|---|
 | Reklamda ve sosyal medyada acentenin unvanı yer almalı; "sigorta" kelimesi yanında "acenteliği" ya da "aracılığı" olmadan kullanılmamalı (22 Ocak 2025 değişikliği, madde 19) | Her filmin sonunda "Demirağ Sigorta Acenteliği" yazıyor. Resmî unvanınız farklıysa söyleyin, değiştireyim | [Resmî Gazete](https://www.resmigazete.gov.tr/eskiler/2025/01/20250122-2.htm) |
-| 1 Ağustos 2026'dan beri: insandan ayırt edilemeyen yapay zekâ karakterleri ya da tüketicinin kararını etkileyecek yapay zekâ kullanımı reklamda açıkça belirtilmeli (madde 18/8) | Filmlerde ve hazır açıklamalarda böyle bir ibare yok. Filmde görünen kişiler yapay zekâ ile üretildiyse bunu açıklamada belirtin | [Erdem & Erdem](https://www.erdem-erdem.av.tr/bilgi-bankasi/ticari-reklam-ve-haksiz-ticari-uygulamalar-yonetmeliginde-kapsamli-degisiklikler-yapildi), [Reklam Özdenetim Kurulu](https://www.rok.org.tr/haberler/ticari-reklam-ve-haksiz-ticari-uygulamalar-yonetmeligi-degisikligi/) |
+| 1 Ağustos 2026'dan beri: insandan ayırt edilemeyen yapay zekâ karakterleri ya da tüketicinin kararını etkileyecek yapay zekâ kullanımı reklamda açıkça belirtilmeli (madde 18/8) | Filmlerin üzerinde ve sonunda "Görüntüler yapay zekâ ile oluşturulmuştur." yazıyor, hazır açıklamalarda da var. Bu cümleyi silmeyin | [Erdem & Erdem](https://www.erdem-erdem.av.tr/bilgi-bankasi/ticari-reklam-ve-haksiz-ticari-uygulamalar-yonetmeliginde-kapsamli-degisiklikler-yapildi), [Reklam Özdenetim Kurulu](https://www.rok.org.tr/haberler/ticari-reklam-ve-haksiz-ticari-uygulamalar-yonetmeligi-degisikligi/), [Alomaliye](https://www.alomaliye.com/2026/07/01/sosyal-medya-ve-indirim-reklamlarina-yeni-kurallar/), [NTV](https://www.ntv.com.tr/turkiye/aldatici-indirim-ve-yapay-zeka-reklamlarina-yeni-onlem-1730847) |
 | Formla telefon ya da isim topluyorsanız KVKK aydınlatma metni gerekir; reklam mesajı atmak için ayrı onay alınmalı | Form açmadan önce metni hazırlayın | [Örnek metin, KPMG](https://assets.kpmg.com/content/dam/kpmgsites/tr/pdf/2026/kisisel-veriler/ticari-elektronik-ileti-aydinlatma-metni.pdf) |
 
 **Instagram ve Facebook**
@@ -134,6 +134,7 @@ Reklam aracı satan sitelerin verdiği bilgiler (sayılar bağımsız olarak do�
 |---|---|
 | 2 Aralık 2026'dan beri etiketlenmemiş gerçekçi yapay zekâ içerikleri yeni kişilere önerilmiyor. Etiketli olanlar bundan etkilenmiyor | [TechCrunch](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/), [Instagram Yardım](https://help.instagram.com/761121959519495) |
 | Sigorta reklamları yalnızca 18 yaş ve üstüne gösterilebilir; Meta kimlik, işletme ya da yetki belgesi isteyebilir | [Meta Reklam Standartları](https://transparency.meta.com/tr-tr/policies/ad-standards/restricted-goods-services/financial-services/) |
+| Reklam, izleyenin sağlık durumuna seslenemez; "Diyabet hastası mısınız?" yasak örnek olarak veriliyor. 10. ve 11. film bu yüzden kişiyi değil ürünü soruyor | [Meta](https://transparency.meta.com/tr-tr/policies/ad-standards/objectionable-content/privacy-violations-personal-attributes/) |
 | Türkiye'de reklam bütçesine %5 konum ücreti ekleniyor (haberler başlangıcı 1 Temmuz ya da 1 Ekim 2026 diye veriyor) | [Webtekno](https://www.webtekno.com/meta-turkiye-reklamlar-konum-ucreti-alacak-h218926.html), [ShiftDelete](https://shiftdelete.net/facebook-ve-instagrama-konum-ucreti-geliyor?amp=1) |
 | Yazılar üstten %14 ve alttan %35 boşluk bırakmalı, yoksa düğmelerin altında kalıyor | [Chipscat](https://www.chipscat.com/en/blog/instagram-reels-safe-zone/) |
 | Gönderi başına 3-5 etiket yeterli; birçok kaynağa göre üst sınır artık 5 | [Social Media Today](https://www.socialmediatoday.com/news/instagrams-implementing-new-limits-on-hashtag-use/808309/), [Metricool](https://metricool.com/how-many-hashtags-to-use/) |
@@ -161,12 +162,12 @@ Bu rakamları filmlerde kullanmadım. Bir gönderide kullanırsanız kaynağın�
 |---|---|---|
 | Ocak-Şubat | Buzlanma ve kış yolculuğu | "Bu sabah yol buz tuttu. Kaskonuz ne diyor?" |
 | 25 Ocak-5 Şubat 2027 | Yarıyıl tatili, boş ev | "Siz tatildeyken evinize kim bakıyor?" |
-| Şubat sonu-Mart başı | Deprem ve DASK | "DASK var. Peki eşyalarınız?" |
+| Şubat ortası | Kiracının eşyası | "Kiracısınız. Eşyanızı kim korur?" |
 | 9-11 Mart 2027 | Ramazan Bayramı yolculuğu | "Yola çıkmadan 3 dakikanızı ayırın." |
 | Mayıs başı | Trafik Haftası | "Bu 5 şeyi arabanızda bulundurun." |
 | 16-19 Mayıs 2027 | Kurban Bayramı yolculuğu | "Bavul tamam, poliçe tamam mı?" |
 | Haziran-Ağustos | Tatil, hırsızlık, dolu | "Dolu 5 dakika yağdı. Kaput bu hale geldi." |
-| Eylül | Okula dönüş, çocuk sağlığı | "Okul başladı, hastalıklar da." |
+| Eylül | Okula dönüş, aile sağlığı | "Okul başladı, hastalıklar da." |
 | Ekim başı | Sigorta Haftası | "Sigortada en çok yanlış bilinen 3 şey." |
 | Kasım | Kış lastiği ve kış hazırlığı | "Lastik tamam. Kasko da yenilendi mi?" |
 | Her zaman | Müşteri yorumu (yazılı izinle) | "Hasar günü ilk kimi aradı?" |
@@ -178,3 +179,18 @@ Tarih kaynakları: [MEB takvimi](https://www.meb.gov.tr/2026-2027-egitim-ogretim
 ## 11. Kaza filmindeki 5 adımın kaynağı
 
 Güvenliği sağlayın, yaralı varsa 112'yi arayın, araçları çekmeden fotoğraf çekin, tutanağı iki taraf da imzalasın, sigortacınızı arayın. Kaynaklar: [Sigortam.net](https://www.sigortam.net/kaza-yaptigimda-ne-yapmam-gerekiyor), [Bi'Sigorta](https://www.bisigorta.com/blog/hasar-sureci/kaza-aninda-ve-sonrasinda-ne-yapmali-adim-adim-hasar-sureci-rehberi), [Sigortam Hukuk](https://sigortamhukuk.com/blog/trafik-kazasi-sonrasi-ne-yapmali-2026.html). İhbar süresi için kaynaklar farklı rakam verdiğinden filme süre yazmadım.
+
+## 12. Yeni dört filmdeki bilgilerin kaynağı
+
+Filmlere yalnızca birden fazla kaynakta geçen, ürüne göre değişmeyen bilgileri yazdım. Süre ve tutarlar şirkete göre değiştiği için filmlerde rakam yok.
+
+| Film | Filmde ne diyor? | Dikkat | Kaynak |
+|---|---|---|---|
+| 9. DASK | DASK binayı korur, evin içindeki eşyayı kapsamaz; eşya için deprem teminatlı konut sigortası gerekir | Azami teminat tutarı sık değişiyor, bu yüzden rakam yok | [Allianz](https://www.allianz.com.tr/tr_TR/seninle-guzel/dask-ile-konut-sigortasini-tamamlamaniz-icin-3-onemli-neden.html), [Hesapkurdu](https://www.hesapkurdu.com/konut-kredisi/rehber/konut-sigortasi-ile-dask-farki), [NTV](https://www.ntv.com.tr/turkiye/zorunlu-deprem-sigortasi-azami-teminat-tutari-yukseltildi-1705568) |
+| 10. Doğum | Doğum teminatı çoğu üründe hamilelikten önce alınır, bekleme süresi ürüne göre değişir | Rutin kontroller her üründe yok; anlaşmalı hastane listesine bakılmalı | [Sigortam.net](https://www.sigortam.net/dogum-sigortasi), [Sigortam.net doğum paketi](https://www.sigortam.net/tamamlayici-saglik-sigortasi-dogum-paketi), [AXA özel şart eki](https://www.axasigorta.com.tr/media/t1/001/752/161/865/tss-dogum-paketi-ek-teminati-ozel-sart-eki-01-07-2025.pdf), [Allianz](https://www.allianz.com.tr/tr_TR/seninle-guzel/tamamlayici-saglik-sigortasinda-bekleme-suresi-hangi-hastaliklari-etkiler.html), [Habertürk](https://www.haberturk.com/tamamlayici-saglik-dogum-teminatini-kapsiyor-3530881-ekonomi) |
+| 11. Tüp bebek | Bazı sağlık sigortalarına eklenebilir; şartları ve bekleme süresini sorun | **Çoğu poliçede kapsam dışı.** Ek prim, bekleme süresi ve anlaşmalı kurum şartı olabilir. İstanbul'a özel bir ürün bulamadım; hangi şirketinizin verdiğini teyit etmeden "karşılanır" demeyin | [Anadolu Sigorta bilgilendirme](https://www.anadolusigorta.com.tr/Files/BilgilendirmeDokumanlari/Saglik/tamamlayici_saglik_bilgilendirme_dokumani_240524.pdf), [Sigortam.net](https://www.sigortam.net/ozel-saglik-sigortasi-tup-bebek-tedavisini-karsilar-mi), [Tamamlayıcı Sağlık](https://www.tamamlayicisaglik.com/sss/soru/ozel-saglik-sigortasi-tup-bebek-karsiliyor-mu) |
+| 12. Hayat | Ana teminat vefat; maluliyet ve tehlikeli hastalıklar isteğe bağlı; ödemenin kime yapılacağını sigortalı belirler | Lehtar yazılmazsa ödeme yasal mirasçılara yapılıyor | [Türkiye Sigorta](https://www.turkiyesigorta.com.tr/urunlerimiz/hayat-sigortalari/hayat-sigortasi), [Türkiye Sigorta soru-cevap](https://www.turkiyesigorta.com.tr/urunlerimiz/hayat-sigortalari/hayat-sigortasi/hayat-sigortasi-sikca-sorulan-sorular), [Allianz](https://www.allianz.com.tr/tr_TR/seninle-guzel/hayat-sigortasi-nedir.html), [Sigortam.net](https://www.sigortam.net/hayat-sigortasi-nedir) |
+
+Deprem Haftası her yıl 1-7 Mart ([Hürriyet](https://www.hurriyet.com.tr/galeri-deprem-haftasi-ne-zaman-42016097), [Haberler.com](https://www.haberler.com/guncel/afad-baskani-pehlivan-dan-deprem-haftasi-19622791-haberi/)). DASK filmi bu yüzden 2 Mart 2027'ye konuldu.
+
+**27 şirket:** İlk 26 isim kartvizitinizin arkasından; Referans Sigorta'yı siz eklettiniz. Referans Sigorta için resmî bir ürün sayfası bulamadım, adın yazılışını bir kez kontrol edin.

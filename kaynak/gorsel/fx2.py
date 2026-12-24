@@ -112,9 +112,13 @@ def ids(nt,h,w,refs=()):
 def sigmas(n,seq):
     a1,b1,a2,b2=8.73809524e-05,1.89833333,.00016927,.45666666; m200=a2*seq+b2; m10=a1*seq+b1; a=(m200-m10)/190; mu=m200 if seq>4300 else a*n+m200-200*a; t=1-np.arange(n+1)/n; s=np.zeros(n+1); k=t>0; s[k]=np.exp(mu)/(np.exp(mu)+(1/t[k]-1)); return s
 def temb(s): f=np.exp(-np.log(10000.)*np.arange(128)/128); a=s*1000*f; return np.concatenate([np.cos(a),np.sin(a)])[None,None].astype('f4')
+def ir(core,p,make):
+    """keeps the graph as a file: its weights are then read through the page cache and do not stay in memory twice"""
+    if not os.path.exists(p): m=make(); ov.save_model(m,p+'.tmp.xml',compress_to_fp16=False); del m; os.rename(p+'.tmp.bin',p[:-4]+'.bin'); os.rename(p+'.tmp.xml',p)
+    return core.read_model(p)
 class Klein:
     def __init__(s,threads=4,prec='bf16',cache=None):
-        s.c=ov.Core(); s.cfg={'INFERENCE_PRECISION_HINT':prec,'INFERENCE_NUM_THREADS':threads,'PERFORMANCE_HINT':'LATENCY'}; t=time.time(); m=transformer(); s.r=s.c.compile_model(m,'CPU',s.cfg).create_infer_request(); del m; print('transformer ready %.0fs'%(time.time()-t),flush=True); s.d={}; s.e={}
+        s.c=ov.Core(); s.cfg={'INFERENCE_PRECISION_HINT':prec,'INFERENCE_NUM_THREADS':threads,'PERFORMANCE_HINT':'LATENCY'}; t=time.time(); m=ir(s.c,M+'klein.xml',transformer); s.r=s.c.compile_model(m,'CPU',s.cfg).create_infer_request(); del m; print('transformer ready %.0fs'%(time.time()-t),flush=True); s.d={}; s.e={}
     def vae(s,k,h,w):
         q=s.d if k=='d' else s.e
         if (h,w) not in q: q[(h,w)]=s.c.compile_model((decoder if k=='d' else encoder)(h,w),'CPU',s.cfg).create_infer_request()
