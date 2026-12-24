@@ -1,14 +1,15 @@
 # photo -> short clip.  lrun.py enc|dit|dec : three separate passes so that the big parts are never in memory together
-# jobs: /opt/ad/lq.txt  "plate WxHxFRAMES seed [steps]" ; motion prompts: src/hareket.py
+# jobs: /opt/ad/lq.txt  "plate WxHxFRAMES seed [steps [pictures per second]]" ; motion prompts: src/hareket.py
 import sys,os,gc,time,json; sys.path.insert(0,'/opt/ad/src'); from ltx import *; import cv2
 Q='/opt/ad/lq.txt'; CL='/opt/ad/clip/'; os.makedirs(CL,exist_ok=True)
 def jobs():
     r=[]
     for l in open(Q):
         a=l.split()
-        if a: W,H,T=map(int,a[1].split('x')); r.append((a[0],W,H,T,int(a[2]),int(a[3]) if len(a)>3 else 8))
+        if a: W,H,T=map(int,a[1].split('x')); r.append((a[0],W,H,T,int(a[2]),int(a[3]) if len(a)>3 else 8,float(a[4]) if len(a)>4 else 24.))
     return r
 def tag(j): return f'{j[0]}_{j[4]}'
+def fps(j): return j[6]
 def sig(n):
     """8 = the schedule the model was distilled for; shorter runs leave out steps from its nearly flat beginning"""
     return {8:SIG,6:(1.,.9875,.975,.909375,.725,.421875,0.),5:(1.,.975,.909375,.725,.421875,0.),4:(1.,.95,.85,.5,0.)}[n]
@@ -22,30 +23,46 @@ def enc(c):
         if os.path.exists(o): continue
         if (H,W) not in m: m.clear(); gc.collect(); m[(H,W)]=c.compile_model(venc(H//4,W//4,1),'CPU',CFG()); KEEP.clear(); gc.collect()
         t=time.time(); z=m[(H,W)]([patch(h264(still(k,W,H))[None])])[0]; np.save(o,z.astype('f4')); print('enc',k,z.shape,'std %.2f'%z.std(),'%.1fs'%(time.time()-t),flush=True)
+def mem():
+    d={l.split(':')[0]:l.split(':')[1] for l in open('/proc/self/status')}; return int(d['RssAnon'].split()[0])/1e6
 class Dit:
-    def __init__(s,c):
-        s.r=[]; t=time.time(); s.m=Mods()
-        for k in range(PARTS): m=c.read_model(OVD+f'p{k}.xml'); s.r.append(c.compile_model(m,'CPU',CFG()).create_infer_request()); del m; gc.collect(); print('part',k,'%.0fs'%(time.time()-t),flush=True)
-    def v(s,x,idx,sg,ctx,cs):
-        q=s.m(sg); b=dict(idx=idx,tm=q['tm'],pm=q['pm'],ctx=ctx,cos=cs[0],sin=cs[1]); h=x
-        for k,r in enumerate(s.r):
-            r.infer({**b,('x' if k==0 else 'h'):h,**({'em':q['em']} if k==PARTS-1 else {})}); h=r.get_output_tensor(0)
-        return h.data
-    def __call__(s,z0,ctx,T,seed,steps,log=True):
-        """z0: clean latent of the first frame [1,128,1,h,w]"""
-        _,_,_,h,w=z0.shape; n=T*h*w; n0=h*w; x=np.random.default_rng(seed).normal(size=(1,n,128)).astype('f4'); x[0,:n0]=z0.reshape(128,-1).T; idx=np.r_[np.zeros(n0,'i8'),np.ones(n-n0,'i8')]; cs=pos(T,h,w); sg=sig(steps)
-        for a,b in zip(sg,sg[1:]):
-            t=time.time(); v=s.v(x,idx,a,ctx,cs); x[:,n0:]+=(b-a)*v[:,n0:]
-            if log: print('  sigma %.3f %.1fs  v std %.3f'%(a,time.time()-t,v[:,n0:].std()),flush=True)
-        return x[0].T.reshape(1,128,T,h,w)
-def dit_(c):
-    D_=Dit(c); idle=0
+    """48 layers do not fit into memory together: all clips go through one sixth of the model, then the next sixth is loaded"""
+    def __init__(s,c,keep=0): s.c=c; s.keep=keep; s.R={}; s.M=Mods(); s.q={}
+    def mod(s,sg):
+        if sg not in s.q: s.q[sg]=s.M(sg)
+        return s.q[sg]
+    def part(s,k):
+        if k in s.R: return s.R[k]
+        m=s.c.read_model(OVD+f'p{k}.xml'); r=s.c.compile_model(m,'CPU',CFG()).create_infer_request(); del m
+        if k<s.keep: s.R[k]=r
+        return r
+    def v(s,L,sg):
+        """L: clips as dicts with x, idx, ctx, cs -> velocity for each"""
+        q=s.mod(sg); H=[a['x'] for a in L]
+        for k in range(PARTS):
+            r=s.part(k)
+            for i,a in enumerate(L):
+                r.infer(dict(idx=a['idx'],tm=q['tm'],pm=q['pm'],ctx=a['ctx'],cos=a['cs'][0],sin=a['cs'][1],**{('x' if k==0 else 'h'):H[i]},**({'em':q['em']} if k==PARTS-1 else {}))); H[i]=r.get_output_tensor(0).data.copy()
+            del r; gc.collect(); trim()
+        return H
+def clip(z0,ctx,T,seed,fps=24.):
+    """z0: clean latent of the first picture [1,128,1,h,w]; everything after it starts as noise"""
+    _,_,_,h,w=z0.shape; n=T*h*w; n0=h*w; x=np.random.default_rng(seed).normal(size=(1,n,128)).astype('f4'); x[0,:n0]=z0.reshape(128,-1).T
+    return dict(x=x,n0=n0,idx=np.r_[np.zeros(n0,'i8'),np.ones(n-n0,'i8')],cs=pos(T,h,w,fps),ctx=ctx,shape=(1,128,T,h,w))
+def dit_(c,batch=6):
+    D_=Dit(c)
     while True:
         J=[j for j in jobs() if not os.path.exists(CL+tag(j)+'_z.npy') and os.path.exists(CL+j[0]+f'_{j[1]}x{j[2]}_z0.npy') and os.path.exists(f'/opt/ad/cond/ltx_{j[0]}.npy')]
         if not J:
             if os.path.exists('/opt/ad/lstop'): break
             time.sleep(3); continue
-        j=J[0]; k,W,H,N_,s,st=j; t=time.time(); z=D_(np.load(CL+k+f'_{W}x{H}_z0.npy'),np.load(f'/opt/ad/cond/ltx_{k}.npy').astype('f4')[None],(N_-1)//8+1,s,st); np.save(CL+tag(j)+'_z.npy',z); print('DIT',tag(j),'%.0fs'%(time.time()-t),flush=True)
+        st=J[0][5]; J=[j for j in J if j[5]==st][:batch]; sg=sig(st); t0=time.time(); k0=0
+        L=[clip(np.load(CL+k+f'_{W}x{H}_z0.npy'),np.load(f'/opt/ad/cond/ltx_{k}.npy').astype('f4')[None],(N_-1)//8+1,s,fps(j)) for j in J for k,W,H,N_,s,_ in [j[:6]]]
+        for i,(a,b) in enumerate(zip(sg,sg[1:])):
+            t=time.time(); V=D_.v(L,a)
+            for l,v in zip(L,V): l['x'][:,l['n0']:]+=(b-a)*v[:,l['n0']:]
+            print('  step %d sigma %.3f %.0fs  mem %.1f  v std %s'%(i,a,time.time()-t,mem(),' '.join('%.2f'%v[:,l['n0']:].std() for l,v in zip(L,V))),flush=True); V=None
+        for j,l in zip(J,L): np.save(CL+tag(j)+'_z.npy',l['x'][0].T.reshape(l['shape'])); print('DIT',tag(j),'%.0fs'%((time.time()-t0)/len(J)),flush=True)
 def dec(c):
     m={}
     for j in sorted(jobs(),key=lambda j:j[1:4]):

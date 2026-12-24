@@ -24,7 +24,7 @@ def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None,t
             if v>2: x=cv2.blur(x,(1,int(v)|1),borderType=cv2.BORDER_REPLICATE)
         if blur:
             d=np.clip((np.abs(np.arange(H,dtype='f4')-focus)-250)/620,0,1)[:,None,None]*blur; b1=gb(x,5); b2=gb(x,14); x=np.where(d<.5,x*(1-d*2)+b1*d*2,b1*(2-2*d)+b2*(2*d-1))
-        if top: y0,y1,a_=top; q=np.clip((np.arange(H,dtype='f4')-y0)/(y1-y0),0,1); x=x*(1-a_*(1-q*q*(3-2*q)))[:,None,None]      # quiet, dark place for the counter
+        if top: y0,y1,a_=top; a_=val(a_,t,T); q=np.clip((np.arange(H,dtype='f4')-y0)/(y1-y0),0,1); x=x*(1-a_*(1-q*q*(3-2*q)))[:,None,None]      # quiet, dark place for the counter
         x=bloom(x.astype('f4'),.10,.9,(5,18,60)); return color.agx(x,exp,'AgX - Medium High Contrast')
     return fn
 CXP=(LXC:=(-.95+.93)/2+1.45)*SC      # middle between label edge and button
@@ -41,12 +41,12 @@ def reveal(d=.75,k0=.90,k1=.74):
     """flies back up over the lit rows and lands on the agency's own plate"""
     def cam(t,T):
         u=easeio(t/d); a=(CXP,rowy(26)-(1010-H/2)/k0,k0); b=brand(k1); q=1+.012*max(0,t-d); return tuple(p+(q_-p)*u for p,q_ in zip(a,b))[:2]+((k0+(k1-k0)*u)*q,)
-    return shot(cam,lambda t,T:[.52]*N,amb=lambda t,T:.40+.55*easeio((t-d*.6)/.6),mb=.6,sheen=lambda t,T:.10+.5*math.exp(-((t-d-.35)/.28)**2))
+    return shot(cam,lambda t,T:[.52]*N,amb=lambda t,T:.40+.55*easeio((t-d*.6)/.6),mb=.6,sheen=lambda t,T:.10+.5*math.exp(-((t-d-.35)/.28)**2),top=(650,900,lambda t,T:.82*easeio(t/.5)))
 def wide(d=1.95,k0=.86,k1=.74):
     """short version for the general film: rows light up from the last to the first while the camera rises to the agency plate"""
     def cam(t,T): u=easeio(t/d); y=rowy(26)-90; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*max(0,t-d))
     def on(t,T): return [lamp(t-(.10+(26-i)*(d*.92)/27))*.80 for i in range(N)]
-    return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.5,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.30)/.28)**2))
+    return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.5,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.30)/.28)**2),top=(650,900,lambda t,T:.82*easeio((t-d+.35)/.5)))
 class Names:
     """running counter: big number / 27"""
     def __init__(s,t0,t1,dt,x=65,y=400):

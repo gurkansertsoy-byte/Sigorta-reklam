@@ -180,7 +180,10 @@ def vid(n,sp=1.,t0=0.,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.5,fx=(),seed=1):
         for g in fx: o=g(o,t,T,v)
         return np.ascontiguousarray(o.astype('f4'))
     return fn
-def live(n,sp=1.,t0=0.,**k):
-    """the clip when it exists, otherwise the photo with the depth camera"""
-    if has(n): return vid(n,sp,t0,**{a:b for a,b in k.items() if a in('dx','dy','fx')},k=tuple(1+(q-1)*.6 for q in k.get('k',(1.,1.06))),hand=.5*k.get('hand',1.))
-    return ph(n,**k)
+def live(n,sp=None,t0=0.,tail=.30,vfx=None,**k):
+    """the clip when it exists (slowed down just enough to fill the shot), otherwise the photo with the depth camera"""
+    if not has(n): return ph(n,**k)
+    q={a:b for a,b in k.items() if a in('dx','dy','fx')}
+    if vfx is not None: q['fx']=vfx
+    kk=tuple(1+(x-1)*.6 for x in k.get('k',(1.,1.06)))
+    return lambda t,T: vid(n,sp or min(1.,(len(clip_(n))-1)/24/(T+tail)),t0,k=kk,hand=.5*k.get('hand',1.),**q)(t,T)

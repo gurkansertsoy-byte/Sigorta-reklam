@@ -46,15 +46,15 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **sağdan**), 5 katlı apartman, mahalle |
 | 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), apartman önü |
 | 3 | Konut | Bir gecede her şey değişebilir | – | Apartman dairesinin salonu, müstakil bahçeli ev |
-| 4 | İşyeri | Tek bir aksilik her şeyi devirebilir | Beyaz esnaf kamyoneti | Mahalle dükkânı, kepenk |
+| 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Mahalle dükkânı, kepenk |
 | 5 | Sağlık | Sağlık sigortası sadece çocuklar için değil | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
 | 6 | 27 şirket | 27 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
 | 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş Skoda Kamiq | Mutfak duvarındaki yaprak takvim, sokak |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |
 | 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, başka bir apartman, başka bir salon |
-| 10 | Gebelik ve doğum | Doğum teminatını hamilelikten önce konuşalım | – | Bebek odası, genç bir çift |
-| 11 | Tüp bebek | İstanbul'da tüp bebek düşünenler için "sizin için soralım" | – | Vapur, Boğaz, ev |
-| 12 | Hayat sigortası | Verdiğiniz sözler dursun | – | Bisiklet öğreten baba, akşam sofrası |
+| 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Bebek odası, genç bir çift |
+| 11 | Tüp bebek | Tüp bebek tedavisini sigorta karşılar mı? İstanbul'daki çiftler için "sizin için soralım" | – | Vapur, Boğaz, ev |
+| 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
 
 ### 6. film için özel not
 Kartvizit fotoğrafı gösterilmez. Çalışılan şirketlerin adı **tek tek** okunur. Listeden hiçbir şirket çıkarılmaz; **Referans Sigorta eklenir**. Toplam 27:
@@ -78,6 +78,7 @@ Referans Sigorta.
   - **Doğum teminatı** çoğu üründe hamilelikten önce alınır; bekleme süresi ürüne göre değişir.
   - **Tüp bebek** çoğu poliçede yoktur, bazı ürünlere ek primle eklenebilir. "Karşılanır" diye söz verilmez; "sizin için soralım" denir.
   - **Hayat sigortasında** ana teminat vefattır; maluliyet ve tehlikeli hastalıklar isteğe bağlıdır.
+- Reklam izleyenin sağlığını sormaz: "Hamile misiniz?", "Tüp bebek mi düşünüyorsunuz?" yerine soru ürüne sorulur. Meta öbürünü reddedebilir.
 - Kapanışta: "Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir."
 - Her filmde okunaklı biçimde: "Görüntüler yapay zekâ ile oluşturulmuştur."
 - İletişim: **0541 198 02 98** – Yeşim Sertsoy, Uzman – Demirağ Sigorta Acenteliği

@@ -19,5 +19,5 @@ while True:
         for x in a[3:]:
             if x.startswith('ref='): refs=[cv2.imread(p)[:,:,::-1].astype('f4')/255 for p in x[4:].split(',')]
         if os.path.exists(o): continue
-        importlib.reload(plates); t=time.time(); p=plates.P[k]+(plates.REAL if k not in getattr(plates,'RAW',()) else ''); import hashlib; c=fx2.text(p,k+'_'+hashlib.md5(p.encode()).hexdigest()[:6]); im=K(c,W,H,s,refs=refs,log=False); cv2.imwrite(o,(im[:,:,::-1]*255+.5).astype('u1')); print('DONE %s %s %.0fs'%(k,s,time.time()-t),flush=True)
+        importlib.reload(plates); t=time.time(); p=plates.P[k]+(plates.REAL if k not in getattr(plates,'RAW',()) else ''); import hashlib; c=fx2.text(p,k+'_'+hashlib.md5(p.encode()).hexdigest()[:6]); im=K(c,W,H,s,refs=refs,log=False); cv2.imwrite(o,(im[:,:,::-1]*255+.5).astype('u1')); K.slim(); print('DONE %s %s %.0fs  mem %.1f GB'%(k,s,time.time()-t,int(open('/proc/self/statm').read().split()[1])*4096/1e9),flush=True)
     except Exception: print('ERR',j,traceback.format_exc()[-400:],flush=True)

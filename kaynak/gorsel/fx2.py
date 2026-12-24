@@ -116,17 +116,22 @@ def ir(core,p,make):
     """keeps the graph as a file: its weights are then read through the page cache and do not stay in memory twice"""
     if not os.path.exists(p): m=make(); ov.save_model(m,p+'.tmp.xml',compress_to_fp16=False); del m; os.rename(p+'.tmp.bin',p[:-4]+'.bin'); os.rename(p+'.tmp.xml',p)
     return core.read_model(p)
+def trim():
+    import gc,ctypes; gc.collect()
+    try: ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except Exception: pass
 class Klein:
     def __init__(s,threads=4,prec='bf16',cache=None):
         s.c=ov.Core(); s.cfg={'INFERENCE_PRECISION_HINT':prec,'INFERENCE_NUM_THREADS':threads,'PERFORMANCE_HINT':'LATENCY'}; t=time.time(); m=ir(s.c,M+'klein.xml',transformer); s.r=s.c.compile_model(m,'CPU',s.cfg).create_infer_request(); del m; print('transformer ready %.0fs'%(time.time()-t),flush=True); s.d={}; s.e={}
     def vae(s,k,h,w):
         q=s.d if k=='d' else s.e
-        if (h,w) not in q: q[(h,w)]=s.c.compile_model((decoder if k=='d' else encoder)(h,w),'CPU',s.cfg).create_infer_request()
+        if (h,w) not in q: q.clear(); trim(); q[(h,w)]=s.c.compile_model((decoder if k=='d' else encoder)(h,w),'CPU',s.cfg).create_infer_request()
         return q[(h,w)]
+    def slim(s): s.d.clear(); s.e.clear(); trim()          # the picture decoder keeps about 2 GB of work space: give it back
     def encode(s,rgb): r=s.vae('e',*rgb.shape[:2]); r.infer([(rgb.transpose(2,0,1)[None]*2-1).astype('f4')]); return r.get_output_tensor(0).data.copy()
     def decode(s,z): r=s.vae('d',*z.shape[2:]); r.infer([z.astype('f4')]); return np.clip(r.get_output_tensor(0).data[0].transpose(1,2,0)/2+.5,0,1).copy()
     def __call__(s,txt,W,H,seed,steps=4,refs=(),x=None,log=True,s0=0,noise=None):
-        h,w=H//16,W//16; seq=h*w; txt=txt.reshape(1,-1,7680).astype('f4'); nt=txt.shape[1]; R=[s.encode(r) if r.ndim==3 else r for r in refs]; cos,sin=freqs(ids(nt,h,w,[r.shape[2:] for r in R])); fl=lambda z: z.reshape(1,128,-1).transpose(0,2,1); rt=[fl(r) for r in R]
+        h,w=H//16,W//16; seq=h*w; txt=txt.reshape(1,-1,7680).astype('f4'); nt=txt.shape[1]; R=[s.encode(r) if r.ndim==3 else r for r in refs]; cos,sin=freqs(ids(nt,h,w,[r.shape[2:] for r in R])); fl=lambda z: z.reshape(1,128,-1).transpose(0,2,1); rt=[fl(r) for r in R]; s.slim()
         n=np.random.default_rng(seed).normal(size=(1,seq,128)).astype('f4') if noise is None else noise; sg=sigmas(steps,seq); z=n if x is None else sg[s0]*n+(1-sg[s0])*fl(x); T=time.time()
         for i in range(s0,steps):
             t=time.time(); s.r.infer({'img':np.concatenate([z]+rt,1).astype('f4'),'txt':txt,'te':temb(sg[i]),'cos':cos,'sin':sin,'nt':np.array([nt],np.int64)}); v=s.r.get_output_tensor(0).data[:,:seq]; z=z+(sg[i+1]-sg[i])*v
