@@ -158,7 +158,7 @@ def crash(cam=None,t_imp=0.,dark=1.):
         return o*dark
     return fn
 # ---------- end card
-LEGAL=('Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.','Görseller temsilidir; yapay zekâ desteğiyle hazırlanmıştır.'); DIM=(.62,.59,.59)
+LEGAL=('Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.','Görseller temsilidir.'); DIM=(.62,.59,.59)
 class BigLogo:
     def __init__(s,t0,t1,w=790,y=300,dark=True): s.t0,s.t1,s.w,s.y,s.d=t0,t1,w,y,dark
     def draw(s,img,t):
