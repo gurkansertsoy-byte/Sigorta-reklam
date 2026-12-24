@@ -1,7 +1,7 @@
 # disaster strips, all from real light simulation: earthquake (rigid bodies), flood (path traced water), fire (gas simulation), storm (sky photograph + fractal lightning)
 import sys; sys.path.insert(0,'/opt/ad/comp')
 import numpy as np,cv2,math,color
-import storm,fire2d
+import roomart,storm,fire2d
 from parts import *
 from parts import _ls
 _q={}
@@ -31,7 +31,7 @@ def _selclean(x,boost=1.):
     m,d,k=_sm['w']; y=cv2.GaussianBlur(np.minimum(x,cv2.blur(x,(41,41))*2.5+.002)*m,(0,0),15)/d; x=x*(1-k)+y*k; q=_sm['r']; x=x*(1-q)+cv2.GaussianBlur(x,(0,0),2.6)*q
     c=np.clip((x[:,:,0]-2.2*np.maximum(x[:,:,1],x[:,:,2]))/(x[:,:,0]+1e-4)*4,0,1)*_sm['b']; c=cv2.GaussianBlur(c,(0,0),1.2)[:,:,None]; return x*(1-c)+(x[:,:,:1]*np.array((.17,.105,.08),'f4'))*c
 def sel(tl,h):
-    a,b=mm('sel_a'),mm('sel_b'); H0,W0=a.shape[1:3]; i=min(int(tl*24+6.5),a.shape[0]-1); f=.80+.20*flick(tl+.35); x=_selclean(np.asarray(a[i],'f4'))*1.75*f+_selclean(np.asarray(b[i],'f4'))*3.0; z=1.0+.02*tl; M=np.array([[z,0,-(W0*z-W)/2],[0,z,-(H0*z-h)*.72]],'f4'); y=cv2.warpAffine(x,M,(W,h),flags=cv2.INTER_LINEAR); return crisp(film(y))
+    a,b=mm('sel_a'),mm('sel_b'); H0,W0=a.shape[1:3]; i=min(int(tl*24+6.5),a.shape[0]-1); f=.80+.20*flick(tl+.35); x=roomart.selwin(_selclean(np.asarray(a[i],'f4'))*1.75*f+_selclean(np.asarray(b[i],'f4'))*3.0,i); z=1.0+.02*tl; M=np.array([[z,0,-(W0*z-W)/2],[0,z,-(H0*z-h)*.72]],'f4'); y=cv2.warpAffine(x,M,(W,h),flags=cv2.INTER_LINEAR); return crisp(film(y))
 def yangin(tl,h): return fire2d.shot(tl,h)
 def firtina(tl,h):
     p=storm.shot(tl,h); r=rain(tl+3,1.)[1160:1160+h]; return p+(r*(.05+luma(p)*.42))[:,:,None]*np.array((.86,.95,1.08),'f4')

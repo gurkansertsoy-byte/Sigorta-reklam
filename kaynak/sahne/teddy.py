@@ -59,26 +59,67 @@ w=node(nm.node_tree,'ShaderNodeTexWave',in_Scale=260.); bp=node(nm.node_tree,'Sh
 def add(o,mat): o.data.materials.append(mat); 
 for sx in(-1,1):
     o=ell((sx*.031,-.0905,.291),(.0092,)*3); add(o,em); bpy.ops.object.shade_smooth()
-o=ell((0,-.1225,.2700),(.0155,.0090,.0105)); add(o,nm); bpy.ops.object.shade_smooth()
+o=ell((0,-.1205,.2700),(.0148,.0078,.0096)); add(o,nm); bpy.ops.object.shade_smooth()
+def nose():
+    """satin stitch: some thirty threads laid side by side over a small pad"""
+    g=np.random.default_rng(21); tm,_=principled('thread',(.050,.020,.011),.48,**{'Sheen Weight':.25,'Specular IOR Level':.4}); c=bpy.data.curves.new('ns','CURVE'); c.dimensions='3D'; c.bevel_depth=.00060; c.bevel_resolution=2; c.materials.append(tm)
+    top=lambda x:.2700+.0100*(1-(abs(x)/.0162)**3.4)**.6; bot=lambda x:.2700-.0112*(1-(abs(x)/.0162)**1.45)**.85; Y=lambda x,z:-.1205-.0092*max(1-(x/.0176)**2-((z-.2700)/.0132)**2,0)**.5
+    def line(P,r=1.,cyc=False):
+        sp=c.splines.new('POLY'); sp.points.add(len(P)-1); sp.use_cyclic_u=cyc
+        for i,p in enumerate(P): sp.points[i].co=(*p,1); sp.points[i].radius=r
+    for x in np.arange(-.0144,.0145,.00090):
+        a,b=top(x)+g.normal(0,.0001),bot(x)+g.normal(0,.0001); line([(x+g.normal(0,.00005),Y(x,z)+g.normal(0,.00005),z) for z in np.linspace(a,b,11)])
+    th=np.linspace(0,2*math.pi,72,endpoint=False); O=[]
+    for q in th:
+        x=.0150*math.cos(q); z=top(x) if math.sin(q)>=0 else bot(x); w=abs(math.sin(q))**.5; z=.2700+(z-.2700)*(w if abs(x)>.0135 else 1); O.append((x,Y(x,z)+.0002,z))
+    O=np.array(O); O=(np.roll(O,1,0)+O*2+np.roll(O,-1,0))/4; line([tuple(p) for p in O],1.25,True)
+    s.collection.objects.link(bpy.data.objects.new('ns',c))
+nose()
 def stitch(ps,r=.00115):
     c=bpy.data.curves.new('m','CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=3; sp=c.splines.new('NURBS'); sp.points.add(len(ps)-1); sp.use_endpoint_u=True; sp.order_u=3
     for i,p in enumerate(ps): sp.points[i].co=(*p,1)
     q=bpy.data.objects.new('m',c); s.collection.objects.link(q); c.materials.append(nm)
 stitch([(0,-.1275,.262),(0,-.1300,.252),(0,-.1290,.244)]); 
 for sx in(-1,1): stitch([(0,-.1290,.244),(sx*.008,-.1280,.2385),(sx*.018,-.1225,.2400),(sx*.0245,-.1150,.2465)])
-sat,sb=principled('satin',(.40,.004,.010),.46,**{'Sheen Weight':1.,'Sheen Roughness':.35,'Specular IOR Level':.35,'Anisotropic':.7})
-def bowhalf(sx):
-    bm=bmesh.new(); NU,NV=40,44; g=[]
-    for i in range(NU+1):
-        uu=i/NU; row=[]
-        for j in range(NV):
-            th=2*math.pi*j/NV; hh=.0075+.0225*math.sin(min(1,uu*1.08)*math.pi*.62)**1.2; tk=.004+.0125*math.sin(uu*math.pi)**.8; zz=hh*math.sin(th); yy=tk*math.cos(th); wr=(1-uu)**.7*.0016*math.sin(zz*900+sx)+.0009*math.sin(zz*420+uu*9)
-            row.append(bm.verts.new((sx*(.007+.052*uu),-(yy+wr*math.copysign(1,math.cos(th))),zz)))
-        g.append(row)
-    for i in range(NU):
-        for j in range(NV): bm.faces.new((g[i][j],g[i+1][j],g[i+1][(j+1)%NV],g[i][(j+1)%NV]))
-    bm.faces.new(g[-1]); me=bpy.data.meshes.new('b'); bm.normal_update(); bm.to_mesh(me); o=bpy.data.objects.new('b',me); s.collection.objects.link(o); me.materials.append(sat); [setattr(p,'use_smooth',True) for p in me.polygons]; o.location=(0,-.094,.198); o.rotation_euler=(math.radians(-12),0,sx*math.radians(-9)); return o
-bowhalf(1); bowhalf(-1); k=ell((0,-.099,.198),(.0115,.0095,.0125)); add(k,sat); bpy.ops.object.shade_smooth()
+# ---- grosgrain ribbon bow, tied by hand: two loops, two tails and a wrapped, pleated knot
+s01=lambda x:(lambda q:q*q*(3-2*q))(min(1.,max(0.,x))); CR=[]
+rib,rb=principled('ribbon',(.36,.006,.013),.56,**{'Sheen Weight':.45,'Sheen Roughness':.45,'Specular IOR Level':.30})
+RIBC=dict(close=.9,frame=.5,wide=.22)[view]
+def _rib():
+    nt=rib.node_tree; um=node(nt,'ShaderNodeUVMap'); um.uv_map='m'; un=node(nt,'ShaderNodeUVMap'); un.uv_map='n'; wv=node(nt,'ShaderNodeTexWave',in_Scale=330.); nt.links.new(um.outputs[0],wv.inputs['Vector'])
+    cr=node(nt,'ShaderNodeValToRGB'); e=cr.color_ramp.elements; k=RIBC; e[0].color=(.300-.100*k,.0058-.0028*k,.0118-.0048*k,1); e[1].color=(.300+.100*k,.0058+.0027*k,.0118+.0047*k,1); nt.links.new(wv.outputs['Fac'],cr.inputs['Fac'])
+    sx=node(nt,'ShaderNodeSeparateXYZ'); nt.links.new(un.outputs[0],sx.inputs[0]); a=node(nt,'ShaderNodeMath'); a.operation='MULTIPLY_ADD'; a.inputs[1].default_value=2; a.inputs[2].default_value=-1; nt.links.new(sx.outputs['Y'],a.inputs[0]); b=node(nt,'ShaderNodeMath'); b.operation='ABSOLUTE'; nt.links.new(a.outputs[0],b.inputs[0])
+    ed=node(nt,'ShaderNodeValToRGB'); q=ed.color_ramp; q.elements[0].position=.86; q.elements[0].color=(1,1,1,1); q.elements[1].position=.885; q.elements[1].color=(.42,.42,.42,1); z=q.elements.new(.915); z.color=(.42,.42,.42,1); z=q.elements.new(.935); z.color=(1,1,1,1); nt.links.new(b.outputs[0],ed.inputs['Fac'])
+    mx=node(nt,'ShaderNodeVectorMath'); mx.operation='MULTIPLY'; nt.links.new(cr.outputs[0],mx.inputs[0]); nt.links.new(ed.outputs[0],mx.inputs[1]); nt.links.new(mx.outputs[0],rb.inputs['Base Color'])
+    bp=node(nt,'ShaderNodeBump'); bp.inputs['Strength'].default_value=.55*RIBC; bp.inputs['Distance'].default_value=.00016; nt.links.new(wv.outputs['Fac'],bp.inputs['Height']); nz=node(nt,'ShaderNodeTexNoise',in_Scale=120.); nt.links.new(um.outputs[0],nz.inputs['Vector']); b2=node(nt,'ShaderNodeBump'); b2.inputs['Strength'].default_value=.25; b2.inputs['Distance'].default_value=.0012; nt.links.new(nz.outputs[0],b2.inputs['Height']); nt.links.new(bp.outputs[0],b2.inputs['Normal']); nt.links.new(b2.outputs[0],rb.inputs['Normal'])
+_rib()
+def strip(fn,nu,nv,lu,lv,par,tf=lambda u,v:u):
+    """a strip of cloth: fn(u 0..1, v -1..1) gives the point; lu, lv = real length and width (m), so the weave keeps its size"""
+    V=[fn(i/nu,2*j/nv-1) for i in range(nu+1) for j in range(nv+1)]; F=[(i*(nv+1)+j,(i+1)*(nv+1)+j,(i+1)*(nv+1)+j+1,i*(nv+1)+j+1) for i in range(nu) for j in range(nv)]
+    me=bpy.data.meshes.new('rb'); me.from_pydata(V,[],F); me.update(); A,B=me.uv_layers.new(name='m'),me.uv_layers.new(name='n')
+    for l in me.loops: i,j=divmod(l.vertex_index,nv+1); A.data[l.index].uv=(tf(i/nu,2*j/nv-1)*lu,j/nv*lv); B.data[l.index].uv=(i/nu,j/nv)
+    me.materials.append(rib); [setattr(p,'use_smooth',True) for p in me.polygons]; o=bpy.data.objects.new('rb',me); s.collection.objects.link(o); o.parent=par
+    q=o.modifiers.new('t','SOLIDIFY'); q.thickness=.0007; q.offset=0; q=o.modifiers.new('s','SUBSURF'); q.levels=0; q.render_levels=1; CR.append(o); return o
+def loop(sx,X,Wd,rise,drop,ph,par):
+    def fn(u,v):
+        c=.5-.5*math.cos(2*math.pi*u); fr=u<.5; o=s01(c*1.25); hw=(.0056+(Wd-.0056)*o**.85)*(1-.17*s01((c-.70)/.30)); pl=1-s01(c*.95); sg=-1 if fr else 1
+        x=.0040+X*c**.92+.0016*math.cos(math.pi*1.1*v+ph)*c; y=-.0150*math.sin(2*math.pi*u)*c**.45*(1 if fr else .7)
+        f=(.0021*math.cos(math.pi*(2.6*v+ph))+.0012*math.cos(math.pi*(4.7*v-1.7*ph)))*pl+.0010*math.sin(5*c+2.4*v+3*ph)*c; y+=sg*(f+.0024*(1-v*v)*c*math.sin(math.pi*min(1,2*u if fr else 2-2*u)))+.0040*v*c
+        z=hw*v+(0 if fr else .0055*s01((u-.5)*3)*o)-drop*c**1.7+rise*c; return (sx*x,y,z)
+    strip(fn,96,30,X*2.15,Wd*2,par)
+def tail(sx,ang,Ln,Wd,ph):
+    cut=lambda u,v:u*(1-.17*(1-abs(v)))
+    def fn(u,v):
+        u=cut(u,v); t=u*Ln; a=ang+.16*math.sin(2.6*u+ph)*u; o=s01(u*2.7); hw=.0050+(Wd-.0050)*o; pl=1-s01(u*1.6)
+        y=-.0010-.0032*math.sin(5.2*u+ph)*u-(.0018*math.cos(math.pi*(2.3*v+ph))+.0010*math.cos(math.pi*(4.1*v-ph)))*pl+.0034*v*math.sin(3.4*u+.6*ph)*u-.0012*(1-v*v)*u
+        return (sx*(.0026+math.sin(a)*t+math.cos(a)*hw*v),-.0945+y,.1940-math.cos(a)*t+math.sin(a)*hw*v)
+    strip(fn,72,24,Ln,Wd*2,None,cut)
+def knot(par):
+    def fn(u,v):
+        th=2*math.pi*u+math.pi; e=1-.24*abs(v)**4; pr=.0011*math.cos(math.pi*(2.2*v+.4))+.0006*math.cos(math.pi*(4.6*v+1.1+.3*math.sin(th))); return ((.0082+.0008*math.cos(2*th))*v+.0007*math.sin(th+1),-.0036-(.0080*e+pr)*math.cos(th),(.0113*e+pr*.7)*math.sin(th)+.0009*v)
+    strip(fn,64,28,.060,.0164,par)
+BW=bpy.data.objects.new('BW',None); s.collection.objects.link(BW); BW.location=(0,-.0945,.198); BW.rotation_euler=(math.radians(-9),math.radians(2.5),0)
+loop(1,.0560,.0225,-.001,.0045,.35,BW); loop(-1,.0590,.0235,.000,.0060,.85,BW); knot(BW); tail(1,math.radians(23),.074,.0165,.5); tail(-1,math.radians(29),.081,.0170,1.7)
 # ---- set: linen bed + wooden blocks
 def linen():
     m,b=principled('linen',(.80,.77,.73),.85,**{'Sheen Weight':.35}); nt=m.node_tree; tc=node(nt,'ShaderNodeTexCoord'); w1=node(nt,'ShaderNodeTexWave',in_Scale=420.); w2=node(nt,'ShaderNodeTexWave',in_Scale=420.); w2.bands_direction='Y'; nt.links.new(tc.outputs['Object'],w1.inputs['Vector']); nt.links.new(tc.outputs['Object'],w2.inputs['Vector']); a=node(nt,'ShaderNodeMath'); a.operation='ADD'; nt.links.new(w1.outputs['Fac'],a.inputs[0]); nt.links.new(w2.outputs['Fac'],a.inputs[1]); bp=node(nt,'ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.0005; nt.links.new(a.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],b.inputs['Normal']); return m
@@ -115,4 +156,10 @@ a,_,b=rngs.partition('-'); b,_,st=b.partition(':'); st=int(st or 1); fr=list(ran
 for f in fr:
     p=f'{outdir}/ted{view}_a_{f:04d}.{"png" if prev else "exr"}'
     if not prev and os.path.exists(p): continue
-    camf(f); render(p)
+    camf(f)
+    if os.environ.get('CROP'):
+        from bpy_extras.object_utils import world_to_camera_view as wc
+        bpy.context.view_layer.update(); Q=[wc(s,cam,o.matrix_world@v.co) for o in CR for v in list(o.data.vertices)[::9]]+[wc(s,cam,Vector((x,-.125,z))) for x in(-.028,.028) for z in(.236,.284)]; X=[q.x for q in Q]; Z=[q.y for q in Q]; s.render.use_border=True; s.render.use_crop_to_border=False; s.render.border_min_x=max(0,min(X)-.09); s.render.border_max_x=min(1,max(X)+.09); s.render.border_min_y=max(0,min(Z)-.05); s.render.border_max_y=min(1,max(Z)+.05)
+        if s.render.border_max_x-s.render.border_min_x<.03: print('SKIP',f); continue
+        print('BORDER',f,s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y)
+    render(p)

@@ -24,8 +24,24 @@ def _over(x,q,tex,fn):
     H,W=x.shape[:2]; x0,y0,x1,y1,m,c=_put(tex,q,H,W); a0,b0,a1,b1=max(0,x0),max(0,y0),min(W,x1),min(H,y1)
     if a1<=a0 or b1<=b0: return x
     m=m[b0-y0:b1-y0,a0-x0:a1-x0]; c=c[b0-y0:b1-y0,a0-x0:a1-x0]; r=x[b0:b1,a0:a1]; x[b0:b1,a0:a1]=r*(1-m)+fn(r,c)*m; return x
+WX0,WX1,WZ0,WZ1=.62,1.72,.80,2.30; WM=(WX0+WX1)/2
+def fixwin(x,prj,which):
+    """where two window bars overlap the render left black squares: cover them with the bar running next to them"""
+    zs={'t':(WZ1-.05,WZ1),'b':(WZ0,WZ0+.05),'m':(WZ0+.9775,WZ0+1.0225)}; xs={'l':(WX0,WX0+.05),'c':(WM-.0225,WM+.0225),'r':(WX1-.05,WX1)}; H,W=x.shape[:2]
+    for h,v in which:
+        x0,x1=xs[h]; z0,z1=zs[v]; e=.0035; q=prj([(x0-e,.025,z1+e),(x1+e,.025,z1+e),(x1+e,.025,z0-e),(x0-e,.025,z0-e)]); a0,b0=np.floor(q.min(0)).astype(int)-4; a1,b1=np.ceil(q.max(0)).astype(int)+5; a0,b0,a1,b1=max(0,a0),max(0,b0),min(W,a1),min(H,b1)
+        if a1-a0<4 or b1-b0<4: continue
+        m=np.zeros((b1-b0,a1-a0),'u1'); cv2.fillPoly(m,[np.round((q-(a0,b0))*16).astype('i4')],255,cv2.LINE_AA,4); m=cv2.GaussianBlur(m.astype('f4')/255,(0,0),.8)[:,:,None]; w=int(round(abs(q[1,0]-q[0,0])))+3; s=[k for k in((w,) if h=='l' else (-w,) if h=='r' else (-w,w)) if a0+k>=0 and a1+k<=W]
+        if s: x[b0:b1,a0:a1]=x[b0:b1,a0:a1]*(1-m)+sum(x[b0:b1,a0+k:a1+k].copy() for k in s)/len(s)*m
+    return x
+def selwin(x,i):
+    """the same repair for the flood strip (its own low camera)"""
+    u=i/59.; p=np.array((.62-.10*u,-4.55+.12*u,.74)); d=np.array((.18,-.9,.70))-p; d/=np.linalg.norm(d); r=np.cross(d,(0,0,1.)); r/=np.linalg.norm(r); up=np.cross(r,d); H,W=x.shape[:2]; F=88/36*H
+    def prj(P): q=np.asarray(P,'f8')-p; z=q@d; return np.stack([W/2+F*(q@r)/z,H/2-F*(q@up)/z],-1).astype('f4')
+    return fixwin(np.array(x),prj,('lb','cb','rb'))
 def dress(x,t,T):
     f=min(int(t*24+.5),90)*76/90.; T_=_tex(); u=f/(N-1); L=.10+.27*u; tt=f/24.; x=x.copy()
+    x=fixwin(x,lambda P:proj(P,f),('lt','ct','lb','cb','cm'))
     q=proj([(-.90,-.039,1.83),(-.54,-.039,1.83),(-.54,-.039,1.61),(-.90,-.039,1.61)],f); x=_over(x,q,T_['art'],lambda r,c:r/np.array((.10,.12,.13),'f4')*c*.85)
     loc=np.array((.22-.12*u,-1.86-.12*u,L+.003+.004*math.sin(tt*2.6+2))); R=_rot(.03*math.sin(tt*2),.03*math.sin(tt*2.3+1),.5+.25*u); P=np.array([(-.0745,.1045,.0112),(.0745,.1045,.0112),(.0745,-.1045,.0112),(-.0745,-.1045,.0112)])@R.T+loc; q=proj(P,f)
     cu=proj([(.62-.10*u,-1.30-.16*u,L+.075)],f)[0]; a,b=int(cu[0]),int(cu[1]); c0=x[max(0,b-10):b+10,max(0,a-12):a+12].reshape(-1,3); lc=c0.mean(0) if len(c0) else np.ones(3,'f4'); lc=lc/max(lc[0],1e-5)

@@ -112,8 +112,9 @@ class Film:
 FILM=None
 def _w(i): return FILM.frame(i).tobytes()
 def run(film,out,audio=None,procs=4,crf=17,rng=None):
-    global FILM; FILM=film; t=time.time(); ids=range(film.N) if rng is None else rng
-    cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']+(['-i',audio] if audio else [])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate','10M','-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48']+(['-c:a','aac','-b:a','256k','-ar','48000','-shortest'] if audio else [])+['-movflags','+faststart',out]
+    global FILM; FILM=film; t=time.time(); mr='9M' if film.N>650 else '10M';     # the longest film stays under 32 MB
+    ids=range(film.N) if rng is None else rng
+    cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']+(['-i',audio] if audio else [])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',mr,'-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48']+(['-c:a','aac','-b:a','256k','-ar','48000','-shortest'] if audio else [])+['-movflags','+faststart',out]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     with Pool(procs) as pool:
         for b in pool.imap(_w,ids,chunksize=2): p.stdin.write(b)
