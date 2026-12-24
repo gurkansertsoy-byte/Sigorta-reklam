@@ -102,7 +102,7 @@ def houseshot(n,sky,yb,cam,on=1.,storm=0.,sky2=None,skymix=None,flash=None,raina
                 gs=gb(g,26)
             else: gs=g=np.full((H,W),float(on),'f4')
             l=luma(f)[:,:,None]; cold=(f*.35+l*.65)*np.array((.30,.36,.47),'f4')*(1-Hh[:,:,None]*.45); off=cold*(1-M[:,:,None]*.80); amb=np.clip(1-st,0,1); warm=Hh*gs; G=np.clip(np.maximum(M*g,warm*.75)+amb*(1-M)*(.35+.65*gs),0,1)[:,:,None]; f=off*(1-G)+f*G
-        if L: s=s*(1+1.6*L)+L*.10*np.array((.75,.85,1.1),'f4'); f=f*(1+1.1*L)+luma(f)[:,:,None]*L*.55*np.array((.7,.85,1.15),'f4')
+        if L: s=s*(1+.75*L)+luma(s)[:,:,None]*L*.62*np.array((1.02,.96,1.10),'f4'); f=f*(1+1.1*L)+luma(f)[:,:,None]*L*.55*np.array((.7,.85,1.15),'f4')
         o=(s*(1-a)+f*a)*val(exposure,t,T); y=int((yb-cy)*z+H/2)
         if y<H-4:
             gm=float(np.mean([on(t,T,i) for _,i in groups])) if callable(on) else float(on); sk=street.lin(s[:max(8,y-240):12,::12]).reshape(-1,3).mean(0); o=street.put(o,n,cx,cy,z,min(1.,gm),sk,L)

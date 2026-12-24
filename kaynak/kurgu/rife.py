@@ -26,6 +26,10 @@ def interp(A,B,a,b,t,fs=.5,scale=1,th=4):
     """A,B: list of full res float images (passes) ; a,b: display-referred guide images"""
     H,W=a.shape[:2]; sa=cv2.resize(a,None,fx=fs,fy=fs,interpolation=cv2.INTER_AREA); sb=cv2.resize(b,None,fx=fs,fy=fs,interpolation=cv2.INTER_AREA)
     fl,m=flow(sa,sb,t,scale,th); fl=cv2.resize(fl,(W,H),interpolation=cv2.INTER_CUBIC)/fs; m=cv2.resize(m,(W,H),interpolation=cv2.INTER_LINEAR)[:,:,None]
+    # content that enters or leaves at the picture edge exists in one key only: take it from that key instead of a smeared border
+    ca,cb=inside(fl[:,:,:2]),inside(fl[:,:,2:4]); wa,wb=m*(ca+1e-3),(1-m)*(cb+1e-3); m=wa/np.maximum(wa+wb,1e-6)
     return [warp2(x,fl[:,:,:2])*m+warp2(y,fl[:,:,2:4])*(1-m) for x,y in zip(A,B)]
+def inside(fl,soft=48.):
+    h,w=fl.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); X=X+fl[:,:,0]; Y=Y+fl[:,:,1]; d=np.minimum(np.minimum(X,w-1-X),np.minimum(Y,h-1-Y)); return np.clip((d-3)/soft,0,1)[:,:,None].astype('f4')
 def warp2(img,fl):
     h,w=fl.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); return cv2.remap(img,X+fl[:,:,0],Y+fl[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
