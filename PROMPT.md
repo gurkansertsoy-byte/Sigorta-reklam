@@ -59,14 +59,14 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | # | Film | Tek cümlelik fikir | Arabalar | Yer |
 |---|------|--------------------|----------|-----|
 | 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **sağdan**), antrasit ve beyaz yeni apartman, yeni mahalle |
-| 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), 5 katlı yeni apartmanın önü |
+| 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), yeni bir apartmanın önü |
 | 3 | Konut | Bir gecede her şey değişebilir | – | Yeni bir dairenin salonu, iki katlı beyaz bahçeli ev |
 | 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Yeni apartmanın altındaki market, kepenk |
 | 5 | Sağlık | Sağlık sigortası sadece çocuklar için değil | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
 | 6 | 27 şirket | 27 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
 | 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, sokak |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |
-| 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, 12 katlı yeni apartman, modern yemek odası |
+| 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, yeni ve yüksek bir apartman, modern yemek odası |
 | 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Bebek odası, genç bir çift |
 | 11 | Tüp bebek | Tüp bebek tedavisini sigorta karşılar mı? İstanbul'daki çiftler için "sizin için soralım" | – | Vapur, Boğaz, ev |
 | 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
