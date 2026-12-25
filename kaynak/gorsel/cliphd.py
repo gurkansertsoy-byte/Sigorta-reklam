@@ -36,7 +36,7 @@ def drift(F,M,w,h,band=.24):
         if ok.sum()>40: q,_=cv2.estimateAffinePartial2D(a[ok],(a+d)[ok],method=cv2.RANSAC,ransacReprojThreshold=.7)
         B.append(q if q is not None and abs(q[0,0]-1)<.25 else (B[-1] if B else np.float64([[1,0,0],[0,1,0]])))
     B=np.stack(B); k=np.exp(-.5*(np.arange(-4,5)/1.6)**2); k/=k.sum(); P=np.concatenate([B[:1].repeat(4,0),B,B[-1:].repeat(4,0)]); return np.stack([(P[i:i+9]*k[:,None,None]).sum(0) for i in range(len(B))])
-KEEP=dict(f11_sahil=(.865,0,1.,.345),f11_vapur=(.0,.38,.30,.455),f9_duzen=(0.,.918,.056,.982))      # places that always stay the photo (fractions of the plate)
+KEEP=dict(f11_sahil=(.865,0,1.,.345),f11_vapur=(.0,.38,.30,.455))      # places that always stay the photo (fractions of the plate)
 def hd(name,plate,sig=2.6,th=4,idx=None,log=True,y0=None):
     if y0 is None: y0=json.load(open(CL+name+'.json'))['y0'] if os.path.exists(CL+name+'.json') else -1.
     V=np.load(CL+name+'.npy').astype('f4')/255; n,h,w=V.shape[:3]; S,P,r0=photo(plate,w,h,y0); V=match(V,cv2.resize(S,(w,h),interpolation=cv2.INTER_AREA)); t=time.time(); F,M=track(V); t1=time.time(); hp=S-gb(S,sig); RH,RW=S.shape[:2]; X,Y=grid(RH,RW); idx=range(n) if idx is None else idx; o=[]; kx,ky=RW/w,RH/h

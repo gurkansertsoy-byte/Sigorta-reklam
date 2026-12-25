@@ -15,7 +15,7 @@
 | Acentelerin çoğu aynı şeyi yazıyor: "hemen teklif al" | Bizim farkımız öne çıktı: "Tek acente, tam 27 şirket" |
 | Faydalı bilgi kaydediliyor ve arkadaşa gönderiliyor | "Kaza anında 5 adım" filmi satış yapmıyor, bilgi veriyor |
 | Sonda tek bir çağrı olmalı | Her film telefon numarası ve "Hemen teklif alın" ile bitiyor |
-| Animasyon ve hazır şablon çok yaygın | Sokaktaki arabalar, sıradan apartmanlar ve gerçekçi insanlar sizi bunlardan ayırıyor |
+| Animasyon ve hazır şablon çok yaygın | Sokaktaki arabalar, bugünün apartmanları ve mahalleleri, gerçekçi insanlar sizi bunlardan ayırıyor |
 
 ## 2. Türkiye'deki sigorta şirketleri ne yapıyor?
 

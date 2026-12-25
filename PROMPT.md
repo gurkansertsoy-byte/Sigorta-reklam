@@ -1,6 +1,7 @@
-# PROMPT – Demirağ Sigorta Instagram Reklam Filmi Serisi (2. sürüm)
+# PROMPT – Demirağ Sigorta Instagram Reklam Filmi Serisi (3. sürüm)
 
-> Bu dosya, ilk serinin üzerinden konuştuğumuz değişikliklerin toparlanmış halidir. 12 filmin hepsi bu prompt'a göre yeniden üretiliyor.
+> Bu dosya, ilk serinin üzerinden konuştuğumuz değişikliklerin toparlanmış halidir. 12 filmin hepsi bu prompt'a göre üretildi.
+> 3. sürümde evler ve mahalleler, gönderdiğin örnek fotoğraflara göre yenilendi: yeni, bakımlı apartmanlar, bahçeli modern evler, geniş ve ağaçlı caddeler.
 > Seriyi ileride devam ettirmek istersen bu metni olduğu gibi tekrar kullanabilirsin.
 
 ## Rol
@@ -27,9 +28,23 @@ Hiçbir filmde lüks ya da uç bir görüntü olmayacak. Hedef kitle **orta sın
 - Kan, yaralı, ölüm görüntüsü yok.
 
 ### Evler
-- Süper lüks villa, penthouse, havuzlu ev **yok**.
-- Orta sınıf Türk evleri: **apartman daireleri** ve **müstakil bahçeli evler**. Her filmde başka bir ev.
-- Eşyalar da öyle: L koltuk, çay bardağı, halı, tül perde, mutfak masası.
+Orta sınıf bugün yeni ve bakımlı evlerde oturuyor. Ölçü, gönderilen örnek fotoğraflardır.
+- **Apartmanlar ve siteler:** son 10–15 yılda yapılmış, 5–14 katlı bloklar. Beyaz, gri, antrasit ya da kum rengi cephe; ahşap görünümlü ya da
+  hardal rengi bir şerit; büyük pencereler; **cam korkuluklu geniş balkonlar**; çim, budanmış çit, bahçe lambaları, temiz taş zemin.
+- **Müstakil bahçeli evler:** iki katlı, beyaz duvarlı, düz çatılı; üst katta cam korkuluklu balkon, bahçeye açılan **sürgülü cam kapılar**,
+  çim, zeytin ağacı, begonvil, taş yol.
+- **Evin içi:** pürüzsüz açık renk duvar, meşe görünümlü parke, açık gri köşe koltuk, beyaz kulpsuz mutfak dolabı, ince ayaklı lamba, tül perde.
+  Çay bardağı ve kahvaltı sofrası yerinde kalır; ev yeni, hayat bizden.
+- **Olmayacaklar:** dökülen sıva, lekeli duvar, kiremit çatılı eski ev, çanak anten, cephede çamaşır, eski vitrin, çizgili duvar kâğıdı, desenli eski halı.
+- Saray gibi villa ve penthouse da yok. Her filmde başka bir ev.
+
+### Mahalleler
+Örnek: Ankara'nın bugünkü caddeleri ve yeni konut bölgeleri.
+- **Cadde:** iki yanında yenilenmiş 5 katlı apartmanlar, zemin katta temiz dükkânlar, çınar ağaçları, düzgün kaldırım; uzakta ince minareler olabilir.
+- **Bulvar ve site çevresi:** ortasında çim ve küçük çamlar olan geniş yol, yüksek sokak lambaları, 10–12 katlı yeni bloklar, açık gökyüzü.
+- Yolda her gün görülen arabalar, temiz asfalt. Dar, dökük, tabela kalabalığı olan sokak yok.
+- Tabelalarda okunan yazı ya da gerçek bir işletme, site ya da sokak adı yok.
+- Örnek fotoğraflar yalnızca tarz içindir. Emlak ilanı ve sokak haritası görüntüleri başkasına aittir; filmde kullanılmaz, aynısı da yapılmaz.
 
 ### İnsanlar
 - Sağlık yalnızca çocuk demek değil. Yetişkin erkek, yetişkin kadın, karı koca, 3 kişilik aile, 4 kişilik aile; hepsi ayrı ayrı görünecek.
@@ -43,15 +58,15 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 
 | # | Film | Tek cümlelik fikir | Arabalar | Yer |
 |---|------|--------------------|----------|-----|
-| 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **sağdan**), 5 katlı apartman, mahalle |
-| 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), apartman önü |
-| 3 | Konut | Bir gecede her şey değişebilir | – | Apartman dairesinin salonu, müstakil bahçeli ev |
-| 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Mahalle dükkânı, kepenk |
+| 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **sağdan**), antrasit ve beyaz yeni apartman, yeni mahalle |
+| 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), 5 katlı yeni apartmanın önü |
+| 3 | Konut | Bir gecede her şey değişebilir | – | Yeni bir dairenin salonu, iki katlı beyaz bahçeli ev |
+| 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Yeni apartmanın altındaki market, kepenk |
 | 5 | Sağlık | Sağlık sigortası sadece çocuklar için değil | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
 | 6 | 27 şirket | 27 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
 | 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, sokak |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |
-| 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, başka bir apartman, başka bir salon |
+| 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, 12 katlı yeni apartman, modern yemek odası |
 | 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Bebek odası, genç bir çift |
 | 11 | Tüp bebek | Tüp bebek tedavisini sigorta karşılar mı? İstanbul'daki çiftler için "sizin için soralım" | – | Vapur, Boğaz, ev |
 | 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
@@ -98,7 +113,7 @@ Referans Sigorta.
 ## 7. Kalite kontrol
 Her film bittikten sonra baştan sona tekrar izlenecek. Şunlara tek tek bakılacak:
 - Aynı araba, aynı ev, aynı kaza, aynı kişi iki filmde geçiyor mu?
-- Lüks ya da uç duran bir görüntü var mı?
+- Eski, bakımsız bir bina, sokak ya da eşya kaldı mı? Lüks ya da uç duran bir görüntü var mı?
 - İnsanların elleri, yüzleri; arabaların tekerlekleri, farları doğal mı?
 - Yazım, telefon numarası, şirket adları doğru mu? 27 şirketin hepsi okunuyor mu?
 - Yazılar güvenli alanda mı, zemin üzerinde rahat okunuyor mu?

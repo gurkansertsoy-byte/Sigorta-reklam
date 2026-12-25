@@ -15,10 +15,10 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 
 | No | Film | Süre | Ne anlatıyor? |
 |---|---|---|---|
-| 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurda beyaz araba, kaza, elektriği giden apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
+| 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurda beyaz araba, kaza, elektriği giden yeni bir apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
 | 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda arkadan çarpma, çekici, full kasko teminatları |
-| 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen sıradan bir salon, dört afet, bahçeli evde akşam çayı |
-| 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": mahalle dükkânı, kıvılcım, sabah kepengi açan esnaf |
+| 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen modern bir salon, dört afet, bahçeli evin terasında akşam çayı |
+| 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": yeni bir apartmanın altındaki market, kıvılcım, sabah kepengi açan esnaf |
 | 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası sadece çocuklar için değil.": erkek, kadın, evli çift, 3 ve 4 kişilik aile |
 | 6 | `06-27-sirket.mp4` | 21 sn | "Teklif için 27 zile basmayın.": 27 şirket kapı zilinde tek tek geçiyor, sonunda tek kapı |
 | 7 | `07-police-yenileme.mp4` | 14,5 sn | "Poliçeniz ne zaman bitiyor?": koparmalı takvim 5'ten 0'a iniyor, "şimdi arayın" |
@@ -36,7 +36,7 @@ Teknik bilgi: 1080x1920, saniyede 24 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 |---|---|
 | Fütüristik spor araba 1, 2 ve 7. filmde aynıydı | Her filmde yoldan geçen, sıradan ve farklı bir araba |
 | Aynı kaza fotoğrafı 1, 2 ve 8. filmdeydi | Üç ayrı kaza: biri sağdan, biri soldan, biri önden ve yukarıdan |
-| Aynı villa 1 ve 3. filmdeydi, lükstü | Apartman, daire salonu ve müstakil bahçeli ev; hepsi orta halli |
+| Aynı villa 1 ve 3. filmdeydi, lükstü | Yeni apartman blokları, modern daireler ve iki katlı bahçeli ev; örnek fotoğraflarınızdaki tarzda, her filmde başka bir ev |
 | Aynı ofis 1 ve 4. filmdeydi | Berber dükkânı ve mahalle marketi |
 | Sağlık filmi yalnızca çocuklar içindi | Erkek, kadın, evli çift, 3 ve 4 kişilik aile |
 | 6. filmde kartvizitinizin fotoğrafı vardı | Kartvizit yok; 27 şirketin adı tek tek geçiyor, Referans Sigorta eklendi |

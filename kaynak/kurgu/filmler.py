@@ -22,8 +22,8 @@ def crash(n,k=(1.10,1.20),dx=(0,0),dy=(0,0),par=(14,0),fx=(),imp=1.):
         return np.ascontiguousarray(o.astype('f4'))
     return fn
 def F1():
-    e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_fire(),(.5,.52)),('SU BASKINI','f1_su2',s_water,(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
-    sh=[(0,2.5,live('f1_far',k=(1.0,1.20),par=(8,0),dol=.22,fx=(fx_rain(1.,1300,70,.4),TOP(.45)))),(2.5,5.,crash('f1_kaza3',k=(1.0,1.09),fx=(fx_smoke('f1k',lambda: ell(625,985,150,230,60),.34,lit=lambda t,T:(.60,.72,.86)),fx_rain(.8,1250,60,.35),fx_gain(1.14),TOP(.16))),('flash',.20)),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
+    e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_fire(),(.5,.60)),('SU BASKINI','f1_su2',s_water,(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
+    sh=[(0,2.5,live('f1_far',k=(1.0,1.20),par=(8,0),dol=.22,fx=(fx_rain(1.,1300,70,.4),TOP(.45)))),(2.5,5.,crash('f1_kaza3',k=(1.0,1.09),fx=(fx_smoke('f1k',lambda: ell(625,985,150,230,60),.34,lit=lambda t,T:(.60,.72,.86)),fx_rain(.8,1250,60,.35),fx_gain(1.10),TOP(.46,700))),('flash',.20)),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
         (12.5,15.,live('f1_berber',k=(1.02,1.09),par=(14,0),fx=(TOP(.42),))),(15.,17.5,live('f1_aile',k=(1.10,1.02),par=(12,0),dol=.16,fx=(SKY((.33,.31,.33),.62),)),('x',.25)),(17.5,20.,live('f1_araba',k=(1.02,1.10),dx=(-8,-76),par=(18,0),fx=(TOP(.42),)),('x',.25)),(20.,e,Z.wide(),('x',.25)),(e,28.75,endshot(),('x',.30))]
     tx=[AI(.0,20.),big(.30,2.44,400,('KAZALAR',200)),big(1.02,2.44,590,rb('HABERSİZ GELİR!',138),x=91),big(5.95,7.40,400,('YA EVİNİZ?',230)),
         Tag(10.25,12.4,65,432,'KONUT SİGORTASI'),big(10.35,12.4,475,('EVİNİZ GÜVENDE',165)),Tag(12.65,14.9,65,432,'İŞYERİ SİGORTASI'),big(12.75,14.9,475,('İŞYERİNİZ GÜVENDE',150)),
@@ -42,7 +42,7 @@ def salon(t0=1.42,fl=((2.42,.6),)): return ph('f3_salon',**SAL,mix=lambda t,T:(l
 def ev(t0=1.5): return ph('f3_ev',k=(1.0,1.07),par=(12,0),dol=.10,hand=.7,mix=lambda t,T:(lambda v,s:(('f3_ev',v*s),('f3_ev_off',1-v*s)))(flick(t,t0),.55+.45*easeio((t-t0)/1.4)),fx=(fx_flash(((.10,1.),),.5),fx_rain(lambda t,T:1-easeio((t-t0+.3)/1.3),1500,50,.3),TOP(.44)))
 IT3=['Deprem','Yangın','Sel / Su Baskını','Dolu, Fırtına, Kar','Cam Kırılması','Elektronik Cihaz']
 def F3():
-    e=14.25; st=strips((('DEPREM','f3_deprem',s_quake,(.5,.5),15),('SEL','f3_sel',s_water,(.5,.6)),('YANGIN','f3_yangin',s_fire(),(.44,.80)),('FIRTINA','f3_firtina',s_storm(),(.5,.5),7)),.75)
+    e=14.25; st=strips((('DEPREM','f3_deprem',s_quake,(.5,.5),15),('SEL','f3_sel',s_water,(.5,.6)),('YANGIN','f3_yangin',s_fire(),(.38,.76)),('FIRTINA','f3_firtina',s_storm(),(.5,.5),7)),.75)
     sh=[(0,3.75,salon()),(3.75,6.75,st,('black',.10)),(6.75,11.25,ev()),(11.25,e,live('f3_aile',k=(1.02,1.09),par=(14,0),fx=(TOP(.50,960),)),('x',.30)),(e,19.,endshot(),('x',.35))]
     tx=[AI(0,e),big(.15,2.05,400,('BİR GECEDE',120),('HER ŞEY DEĞİŞEBİLİR.',128)),big(2.25,3.68,400,('EVİNİZ HAZIR MI?',164)),big(8.55,14.15,400,('KONUT SİGORTASI İLE',84),((('EVİNİZ ',WHT),('GÜVENDE',WHT)),168,BC7)),Ticker(9.75,65,718,IT3,dt=.75,size=84,align='l')]+endcard(e,19.,['Konut Sigortası ile','Eviniz Güvende'])
     return Film('03-konut',19.,sh,tx,logo=[(.3,3.7,False),(8.3,14.2,False)])
@@ -53,14 +53,14 @@ def F4():
     e=12.5
     def sparks(o,t,T,v):
         L=min(1.2,lightning(t*1.,[(a,b) for a,b in SPK])); return o*(1+.35*L)+np.exp(-(((XX-W*.5)**2+(YY-H*.66)**2)/(2*330**2)))[:,:,None]*L*.20*np.array((1.,.55,.20),'f4')
-    sh=[(0,2.5,ph('f4_kivilcim',k=(1.0,1.12),par=(8,0),dol=.16,fx=(sparks,fx_embers((1100,1500),.55,40,300),TOP(.40)))),(2.5,5.,ph('f4_duman',k=(1.02,1.08),par=(8,0),fx=(fx_smoke('f4d',lambda: ell(CW*.5,CH*.62,330,360,70),.42,lit=lambda t,T:(.95,.62,.38)),TOP(.40))),('x',.20)),(5.,8.75,live('f4_kepenk',k=(1.08,1.0),par=(12,0),fx=(fx_sun(150,980,amt=.16),SKY((.17,.12,.08),.60,980))),('x',.25)),(8.75,e,live('f4_dukkan',k=(1.02,1.08),par=(14,0),fx=(TOP(.52,960),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
+    sh=[(0,2.5,ph('f4_kivilcim',k=(1.0,1.12),par=(8,0),dol=.16,fx=(sparks,fx_embers((1100,1500),.55,40,300),TOP(.40)))),(2.5,5.,ph('f4_duman',k=(1.02,1.08),par=(8,0),disp=d_flame('f4a',lambda: ell(955,1310,62,66,18),11.,46,300),fx=(fx_glow('f4g',lambda: ell(CW*.50,CH*.625,430,230,80),(1.,.42,.10),lambda t,T: .55+.25*math.sin(t*19)+.20*math.sin(t*31+1),.13),fx_smoke('f4d',lambda: ell(CW*.5,CH*.62,330,360,70),.42,lit=lambda t,T:(.95,.62,.38)),TOP(.40))),('x',.20)),(5.,8.75,live('f4_kepenk',k=(1.08,1.0),par=(12,0),fx=(fx_sun(150,980,amt=.16),SKY((.17,.12,.08),.60,980))),('x',.25)),(8.75,e,live('f4_dukkan',k=(1.02,1.08),par=(14,0),fx=(TOP(.52,960),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,400,('TEK BİR KIVILCIM',146)),big(.95,2.42,540,rb('HER ŞEYİ DEĞİŞTİREBİLİR.',96),x=91),big(2.75,4.9,400,('İŞİNİZ',150),('AYAKTA KALSIN.',150)),Tag(5.30,12.4,65,432,'İŞYERİ SİGORTASI'),big(5.42,12.4,475,('İŞYERİNİZ GÜVENDE',150)),Ticker(6.875,65,700,IT4,dt=.9375,size=84,align='l')]+endcard(e,17.5,['İşinizi güvence altına alın,','içiniz rahat çalışın!'],size=74)
     return Film('04-isyeri',17.5,sh,tx,logo=[(.3,12.4,False)])
 # ---------- 5 saglik
 IT5=['Doktor Muayeneleri','Tahlil ve Tetkikler','Yatarak Tedavi','Acil Sağlık Hizmetleri','İlaç ve Tıbbi Malzemeler']
 def F5():
     e=13.5; ts=(0,2.25,3.75,5.25,6.75,8.25,9.75); s=lambda n,a=.44,**k: live(n,**dict(dict(k=(1.02,1.08),par=(14,0),fx=(TOP(a),)),**k))
-    sh=[(0,2.25,s('f5_muayene',fx=(SKY((.15,.24,.18),.60),))),(ts[1],ts[2],s('f5_erkek',k=(1.0,1.07),fx=(SKY((.20,.26,.29),.66),)),('whip',.20)),(ts[2],ts[3],s('f5_kadin',k=(1.175,1.155),dy=(-90,-90),fx=(SKY((.44,.33,.27),.68),)),('whip',.20,-1)),(ts[3],ts[4],s('f5_cift',fx=(SKY((.25,.31,.37),.68),)),('whip',.20)),(ts[4],ts[5],s('f5_uc',k=(1.07,1.01),fx=(SKY((.24,.19,.15),.62,960),)),('whip',.20,-1)),(ts[5],ts[6],s('f5_dort'),('whip',.20)),(ts[6],e,s('f5_kontrol',k=(1.0,1.08),fx=(SKY((.24,.20,.18),.66,960),)),('x',.30)),(e,18.,endphoto('f5_dort'),('x',.35))]
+    sh=[(0,2.25,s('f5_muayene',fx=(SKY((.15,.24,.18),.60),))),(ts[1],ts[2],s('f5_erkek',k=(1.0,1.07),fx=(SKY((.20,.26,.29),.66),)),('whip',.20)),(ts[2],ts[3],s('f5_kadin',k=(1.175,1.155),dy=(-90,-90),fx=(SKY((.44,.33,.27),.68),)),('whip',.20,-1)),(ts[3],ts[4],s('f5_cift',fx=(SKY((.25,.31,.37),.68),)),('whip',.20)),(ts[4],ts[5],s('f5_uc',k=(1.07,1.01),fx=(SKY((.21,.17,.14),.76,990),)),('whip',.20,-1)),(ts[5],ts[6],s('f5_dort'),('whip',.20)),(ts[6],e,s('f5_kontrol',k=(1.0,1.08),fx=(SKY((.24,.20,.18),.66,960),)),('x',.30)),(e,18.,endphoto('f5_dort'),('x',.35))]
     tx=[AI(0,e),big(.12,2.16,400,('SAĞLIK SİGORTASI',140)),big(.72,2.16,540,rb('SADECE ÇOCUKLAR İÇİN DEĞİL.',84),x=91),big(2.42,5.17,400,('KENDİNİZ İÇİN',168)),big(5.42,6.67,400,('EŞİNİZ İÇİN',190)),big(6.92,8.17,400,('3 KİŞİLİK',150),('AİLENİZ İÇİN',150)),big(8.42,9.67,400,('4 KİŞİLİK',150),('AİLENİZ İÇİN',150)),Tag(9.95,13.4,65,432,'KAPSAMDA NELER OLABİLİR?'),Ticker(9.75+.375*0+.0,65,580,IT5,dt=.75,size=92,align='l'),small(10.6,13.4,652,'Aile indirimini sorun.',52,col=WHT)]+endlight(e,18.,['Herkesin sağlığı','güvencede olsun.'],size=84)
     return Film('05-saglik',18.,sh,tx,logo=[(.3,e-.05,False)],vig=.22)
 _ep={}
@@ -98,13 +98,20 @@ def F8():
     return Film('08-kaza-aninda',e+5.,sh,tx,logo=[(.3,2.4,False),(2.75,e-.05,False)])
 # ---------- 9 dask
 def F9():
-    e=12.5; sw=d_swing('f9',lambda: SWING(),SWP,2.6,.62,.4)
-    def quake(t,T,v): q=.4+.6*math.exp(-t/1.2); sx,sy,_=shake(t*2.2,9*q,3,3.); a,b=sw(t,T,v); return a+sx,b+sy
-    sh=[(0,2.5,ph('f9_avize',k=(1.04,1.12),par=(8,0),fx=(fx_band(1070,170,.45),fx_gain(1.18)),disp=quake)),(2.5,5.,ph('f9_bina',k=(1.0,1.07),par=(12,0),fx=(TOP(.42),)),('black',.14)),(5.,8.75,ph('f9_dagilmis',k=(1.0,1.09),par=(14,0),fx=(fx_dust(.20),TOP(.58))),('x',.25)),(8.75,e,live('f9_duzen',k=(1.02,1.09),par=(14,0),fx=(TOP(.52,980),)),('x',.30)),(e,17.5,endshot(),('x',.30))]
+    e=12.5
+    def quake(t,T,v): q=.4+.6*math.exp(-t/1.2); sx,sy,_=shake(t*2.2,9*q,3,3.); return sx,sy
+    sh=[(0,2.5,ph('f9_avize_bos',k=(1.04,1.12),par=(8,0),fx=(fx_avize(quake),fx_band(1070,170,.45),fx_gain(1.10)),disp=quake)),(2.5,5.,ph('f9_bina',k=(1.0,1.07),par=(12,0),fx=(TOP(.42),)),('black',.14)),(5.,8.75,ph('f9_dagilmis',k=(1.0,1.09),par=(14,0),fx=(fx_dust(.20),TOP(.58))),('x',.25)),(8.75,e,live('f9_duzen',k=(1.02,1.09),par=(14,0),fx=(TOP(.52,980),)),('x',.30)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,895,('DEPREM',210)),big(.80,2.42,1090,rb('HABER VERMEZ.',146),x=91),Tag(2.70,4.92,65,432,'ZORUNLU DEPREM SİGORTASI'),big(2.80,4.92,475,('DASK',150),('BİNANIZI KORUR.',150)),big(5.25,8.66,400,('PEKİ YA',130)),big(5.75,8.66,524,rb('EŞYALARINIZ?',150),x=91),small(6.75,8.66,696,'DASK, evin içindeki eşyayı kapsamaz.',52,col=WHT),big(8.95,12.42,400,('EŞYALARINIZ İÇİN',120)),big(9.45,12.42,514,('DEPREM TEMİNATLI',120),('KONUT SİGORTASI.',120))]+endcard(e,17.5,['Binanız da eşyanız da','güvencede olsun.'],size=80)
     return Film('09-dask',17.5,sh,tx,logo=[(.3,e-.05,False)])
-SWP=(583,322)
-def SWING(): return poly([(556,322),(610,322),(634,640),(872,680),(872,905),(705,1010),(372,985),(360,790),(532,690)],40)   # chain and lamp only
+SWP=(564,312)       # hook of the lamp in the plate
+def LAMP():
+    """outline of lamp and rod: where the room with the lamp differs from the empty room"""
+    a,b=(np.clip(sset(n),0,1).astype('f4') for n in('f9_avize','f9_avize_bos')); g=poly([(470,205),(660,205),(660,312),(590,330),(600,545),(812,600),(812,830),(660,930),(420,915),(296,800),(296,620),(520,545),(538,330),(470,312)],3); m=(np.clip((gb(np.abs(a-b).max(2),1.5)-.05)*14,0,1)*g>.5).astype('u1'); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),'u1')); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((7,7),'u1')); return gb(cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))).astype('f4'),2.5)
+def fx_avize(quake,ang=4.6,hz=.62,ph0=.4,decay=.16):
+    """the lamp is its own layer: it swings around its hook in front of the empty room, the lines of the room stay straight"""
+    def f(o,t,T,v):
+        sx,sy=quake(t,T,v); a=math.radians(ang)*math.sin(2*math.pi*hz*t+ph0)*math.exp(-decay*t); c,q=math.cos(a),math.sin(a); X=v.X+sx-SWP[0]; Y=v.Y+sy-SWP[1]; dX=(c*X+q*Y+SWP[0]-v.X).astype('f4'); dY=(c*Y-q*X+SWP[1]-v.Y).astype('f4'); m=np.clip(v.get(mask('lamp',LAMP),dX,dY),0,1)[:,:,None]; return o*(1-m)+np.clip(v.get(sset('f9_avize'),dX,dY),0,1)*m
+    return f
 # ---------- 10 dogum
 def F10():
     e=11.25; sh=[(0,3.,live('f10_ip',k=(1.0,1.07),par=(10,0),fx=(SKY((.20,.36,.55),.72,900),),disp=d_wave('f10',lambda: box(0,CH*.36,CW,CH*.80,120),6.))),(3.,6.,live('f10_cift',k=(1.02,1.08),par=(12,0),fx=(SKY((.15,.26,.22),.66,960),)),('x',.35)),(6.,9.,live('f10_hamile',k=(1.0,1.05),dy=(-58,-58),par=(12,0),fx=(TOP(.40),)),('x',.35)),(9.,e,live('f10_el',k=(1.02,1.10),par=(6,0),fx=(TOP(.42),)),('x',.35)),(e,16.,endphoto('f10_el'),('x',.40))]
