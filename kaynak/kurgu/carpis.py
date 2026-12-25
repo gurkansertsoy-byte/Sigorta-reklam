@@ -54,9 +54,11 @@ class Araba:
         for i,l in hasar or (): s.S.append(cut(i[k],l[k]))
         yol=full
         # what the car does to the road around it: soft shadow of an overcast sky (golge='gun'), or taken from the photo (wet road: shadow and mirror image; 'foto', diger = the other car's cut-out)
-        s.R=None; L_,B_,_=dim; K_=lambda gx,gy: np.array([(x*(L_/2+gx),y*(B_/2+gy),0) for x,y in((1,-1),(1,1),(-1,1),(-1,-1))]); fill=lambda P: cv2.fillConvexPoly(np.zeros(al.shape,'f4'),np.round(cam.pr(yer(P,pose))*16).astype('i4'),1.,cv2.LINE_AA,4); px=np.linalg.norm(cam.pr(yer(np.array([(.5,0,0.)]),pose))-cam.pr(yer(np.array([(-.5,0,0.)]),pose))); G=lambda q,m: cv2.GaussianBlur(q,(0,0),max(.6,px*m)); s.fp=K_(1.6,1.6)
+        s.R=None; s.isl=False; L_,B_,_=dim; K_=lambda gx,gy: np.array([(x*(L_/2+gx),y*(B_/2+gy),0) for x,y in((1,-1),(1,1),(-1,1),(-1,-1))]); fill=lambda P: cv2.fillConvexPoly(np.zeros(al.shape,'f4'),np.round(cam.pr(yer(P,pose))*16).astype('i4'),1.,cv2.LINE_AA,4); px=np.linalg.norm(cam.pr(yer(np.array([(.5,0,0.)]),pose))-cam.pr(yer(np.array([(-.5,0,0.)]),pose))); G=lambda q,m: cv2.GaussianBlur(q,(0,0),max(.6,px*m)); s.fp=K_(1.6,1.6)
         if golge=='gun' or golge is True:
             u=fill(K_(-.10,-.06)); v=fill(K_(-.30,-.22)); q=1-np.clip(.46*G(u,.055)+.26*G(u,.20)+.20*G(v,.42)*1.25,0,.90); s.R=np.dstack([q**1.03,q,q**.96]).astype('f4')
+        elif golge=='islak':      # wet road: only the dark place under the car ; the mirror image is drawn in ayna()
+            u=fill(K_(-.10,-.06)); v=fill(K_(-.26,-.18)); q=1-np.clip(.55*G(u,.05)+.22*G(u,.16)+.22*G(v,.30)*1.2,0,.94); s.R=np.dstack([q,q,q]).astype('f4'); s.isl=True
         elif golge=='foto':
             q=np.clip(lin(img)/np.maximum(lin(yol),.003),.03,6.); k=(al<.02).astype('f4'); 
             if diger is not None: k*=(cv2.dilate(diger,np.ones((9,9),'u1'))<.02)
@@ -93,6 +95,13 @@ class Araba:
         cx,cy,z=vw; a=s.cam.pr(yer(s.fp,s.pose0))-s.ro; b=(s.cam.pr(yer(s.fp,pose))-np.array([cx,cy]))*z+np.array([W/2,H/2]); x0,y0=np.maximum(np.floor(b.min(0)).astype(int),0); x1,y1=np.minimum(np.ceil(b.max(0)).astype(int),(W,H))
         if x1-x0<3 or y1-y0<3: return o
         M=cv2.getPerspectiveTransform(a.astype('f4'),(b-np.array([x0,y0])).astype('f4')); q=cv2.warpPerspective(s.R,M,(int(x1-x0),int(y1-y0)),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT,borderValue=(1,1,1)); r=o[y0:y1,x0:x1]; r*=1+(q-1)*k; return o
+def _ayna(s,o,vw,pose,dip,crush,mix,tex,light=1.,guc=.24,sak=.66,q=4):
+    """mirror image of the car on the wet road: hides what the road mirrored there before (shop windows, sky) and shows the car upside down, broken up by the rough surface. Worked out in a quarter of the size"""
+    cx,cy,z=vw; w,h=W//q,H//q; f=lambda P,d=(0,0,0): (s.cam.pr(yer(P,pose,d))-np.array([cx,cy]))*z/q+np.array([w/2,h/2]); P=s.P+s.ezik(s.P,crush); D=yer(P,pose,dip); D[:,1]*=-1; dst=(s.cam.pr(D)-np.array([cx,cy]))*z/q+np.array([w/2,h/2]); m=14; x0,y0=np.floor(dst.min(0)-m).astype(int); x1,y1=np.ceil(dst.max(0)+m).astype(int); x0,y0,x1,y1=max(0,x0),max(0,y0),min(w,x1),min(h,y1)
+    if x1-x0<4 or y1-y0<4: return o
+    mx,my=warp(s.src,dst,x0,y0,x1,y1,4); S=s.S[min(len(s.S)-1,int(round(min(1.,mix)*(len(s.S)-1))))]; k=cv2.remap(cv2.GaussianBlur(S,(0,0),max(.5,1.1*q/z/2.2)),mx-s.o[0],my-s.o[1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT,borderValue=0); px=s.cam.f/max(1.,math.hypot(pose[0],pose[1]))*z/q; u=np.zeros(k.shape[:2],'f4'); cv2.fillConvexPoly(u,np.round((cv2.convexHull(dst.astype('f4'))[:,0]-np.array([x0,y0]))*16).astype('i4'),1.,cv2.LINE_AA,4); k=k*u[:,:,None]; k=cv2.GaussianBlur(np.pad(k,((0,24),(0,0),(0,0))),(0,0),sigmaX=max(.6,.035*px),sigmaY=max(1.,.15*px)); y1=min(h,y1+24); k=k[:y1-y0]; k*=np.clip(1.12-.75*(np.arange(k.shape[0],dtype='f4')/max(1,k.shape[0])),0,1)[:,None,None]; K=np.zeros((h,w,4),'f4'); K[y0:y1,x0:x1]=np.clip(k,0,None); K=cv2.resize(K,(W,H),interpolation=cv2.INTER_LINEAR); a=np.clip(K[:,:,3:],0,1); X0,Y0,X1,Y1=x0*q,max(0,y0*q-q),x1*q,min(H,y1*q+q)
+    r=o[Y0:Y1,X0:X1]; t=1. if tex is None else np.clip(tex[Y0:Y1,X0:X1],.15,2.6)[:,:,None]**.55; r[:]=r*(1-sak*a[Y0:Y1,X0:X1])+K[Y0:Y1,X0:X1,:3]*light*guc*t; return o
+Araba.ayna=_ayna
 def asamalar(key,img,al,img_h,al_h,box,K=7):
     """stages between the sound and the damaged photo: the sheet metal really moves from one to the other (motion between the two pictures, src/ara.py) -> list of (img,al), the last one is the damaged photo"""
     f=f'/opt/ad/img/{key}_asama.npz'; x0,y0,x1,y1=box; src=[os.path.getmtime(f'/opt/ad/img/{key}{e}') for e in('.png','_h.png','_al.npy','_h_al.npy') if os.path.exists(f'/opt/ad/img/{key}{e}')]
@@ -235,11 +244,19 @@ class Kaza:
             if not hasattr(s,'gr'): r=np.random.default_rng(2); s.gr=np.clip(.72+.28*cv2.GaussianBlur(r.normal(size=(H,W)).astype('f4'),(0,0),1.3)*2.4,.2,1.1).astype('f4')
             m=cv2.GaussianBlur(m,(0,0),1.1)*s.gr; o*=(1-(.52 if not s.wet else .18)*np.clip(m,0,1))[:,:,None]
         return o
+    def doku(s,vw):
+        """roughness of the wet road as the film camera sees it (kept for one picture)"""
+        if s.glow is None: return None
+        if getattr(s,'_dk',None)!=vw: cx,cy,z=vw; s._dk=vw; s._dt=cv2.warpAffine(s.glow.T,np.array([[1/z,0,cx-W/2/z],[0,1/z,cy-H/2/z]],'f4'),(W,H),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT_101)
+        return s._dt
     def kare(s,t):
         """one film picture, linear light"""
         vw=s.win(t); cx,cy,z=vw; M=np.array([[1/z,0,cx-W/2/z],[0,1/z,cy-H/2/z]],'f4'); bg=np.clip(cv2.warpAffine(s.bg,M,(W,H),flags=(cv2.INTER_CUBIC if z>.72 else cv2.INTER_AREA)|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT_101),0,1); bg=s.izler(bg,vw,s.tau(t)); acc=np.zeros_like(bg); n=s.sub
         for i in range(n):
             ta=s.tau(t+(i+.5)/n*s.sh/60); o=bg.copy(); P=[s.pose(j,ta) for j in(0,1)]; cr=float(np.interp(max(ta,0),s.t,s.cr)) if ta>0 else 0.
+            mi=min(1.,max(0.,(cr-.06)/.90))
+            for j in(0,1):
+                if s.c[j].isl: s.c[j].ayna(o,vw,P[j][0],s.dip(j,ta),cr,mi,s.doku(vw),s.light if not hasattr(s.light,'__len__') else 1.)
             for j in(0,1): s.c[j].golge(o,vw,P[j][0])
             if ta>0: hid=s.par.gizli(s.cam,ta,[(P[j][0],s.c[j].g.L,s.c[j].g.B,s.c[j].g.H) for j in(0,1)]); s.par.ciz(o,s.cam,vw,ta,False,s.light,hid=hid)
             od=s.order or sorted((0,1),key=lambda j: -P[j][0][1])

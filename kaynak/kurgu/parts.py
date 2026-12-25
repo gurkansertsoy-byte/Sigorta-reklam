@@ -93,6 +93,7 @@ def endcard(t0,t1,slogan,size=86,cta='HEMEN TEKLİF ALIN',y=752,legal=None):
     a=t0+.55; sl=[(l if not isinstance(l,str) else ((l,WHT),),size) for l in slogan]; T1=Text(a,t1+9,W/2,y,sl,align='c',anim='rise',maxw=930); yb=T1.bottom
     return [T1,Text(a+.40,t1+9,W/2,yb+44,[(((PHONE,WHT),),160,BC7,2)],align='c',anim='punch',maxw=950),Text(a+.72,t1+9,W/2,yb+212,[(((cta,WHT),),60,BC7,2,RED)],align='c',anim='fade',shadow=0),Text(a+.95,t1+9,W/2,yb+306,[((('Yeşim Sertsoy',WHT),(', Uzman',SOFT)),42,B5),((('Demirağ Sigorta Acenteliği',SOFT),),36,B5)],align='c',anim='fade'),Text(a+1.15,t1+9,W/2,yb+306+112,small_print(legal,DIM),align='c',anim='fade',shadow=0)]
 _em=None
+LOGO_N=52      # sahne/shot_logo.py: every second one of 104 pictures ; what lies between is worked out along the motion
 def endshot(rate=1.,exp=.72):
     def lin(x,t,T):
         global _em
@@ -101,5 +102,10 @@ def endshot(rate=1.,exp=.72):
     def post(o,t,T):
         # AgX rolls the white enamel off to light grey: lift only the bright neutral parts so the logo reads as white
         mn=o.min(2,keepdims=True); st=1-mn/np.maximum(o.max(2,keepdims=True),1e-4); a=np.clip((mn-.40)/.26,0,1); b=np.clip((st-.10)/.22,0,1); return o+.175*(a*a*(3-2*a))*(1-b*b*(3-2*b))
-    return cg('logo',exp=exp,bl=.06,rate=rate,lin=lin,post=post,src=104/5)      # 104 pictures for the 5 seconds
+    g=cg('logo',exp=exp,bl=.06,rate=rate,lin=lin,post=post,src=LOGO_N/5)      # LOGO_N pictures for the 5 seconds
+    def fn(t,T):      # the same for all films: every picture is worked out once and kept (16 bit)
+        i=int(round(t*FPS)); f=f'/opt/ad/conf/bitis/{i:04d}.png'
+        if not os.path.exists(f): os.makedirs(os.path.dirname(f),exist_ok=True); q=f+f'.{os.getpid()}.png'; cv2.imwrite(q,(np.clip(g(i/FPS,T),0,1)[:,:,::-1]*65535+.5).astype('u2'),[cv2.IMWRITE_PNG_COMPRESSION,1]); os.replace(q,f)
+        return cv2.imread(f,-1)[:,:,::-1].astype('f4')/65535
+    return fn
 def topshade(fn,a=.45,y0=240,y1=860,col=(0,0,0)): return lambda t,T: shade(fn(t,T),y0,y1,a,col)

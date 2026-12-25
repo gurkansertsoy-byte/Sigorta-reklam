@@ -9,7 +9,9 @@ def soften(x,b,s):
 if __name__=='__main__':
     n,pat=sys.argv[1:3]; F=sorted(glob.glob(pat)); bt='between' in sys.argv; N=len(F)*2-1 if bt else len(F); o=np.lib.format.open_memmap(f'/opt/ad/conf/{n}.npy','w+','f2',(N,1920,1080,3)); prev=None
     for i,f in enumerate(F):
-        y=enc(exr.read(f)[:,:,:3].astype('f4'))
+        r=exr.read(f)[:,:,:3].astype('f4')
+        if r.shape[:2]==(1920,1080): o[i]=np.clip(r,0,60); continue      # rendered in full size: nothing to enlarge
+        y=enc(r)
         if n.startswith('takvim'): y=soften(y,(.69,.895,.905,.965),1.3)
         u=sr.up(y,1080,1920); l=cv2.resize(y,(1080,1920),interpolation=cv2.INTER_CUBIC); u=np.clip(u*.8+l*.2,0,1); x=dec(u); j=i*2 if bt else i; o[j]=np.clip(x,0,60)
         if bt and i:
