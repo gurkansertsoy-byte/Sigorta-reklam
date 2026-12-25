@@ -84,8 +84,8 @@ def days():
     def cam(t,T): return (1+.035*t/T+(.04*math.exp(-(t-2.90)/.14) if t>2.90 else 0),0,0,0)
     return cg('takvim',exp=.0,bl=.03,cam=cam)
 def F7():
-    a,b,e=7*B7,12*B7,18*B7; sh=[(0,a,days()),(a,b,live('f7_araba',k=(1.0,1.10),par=(10,0),dol=.14,fx=(TOP(.42),)),('x',.2)),(b,e,live('f7_telefon',k=(1.02,1.08),par=(14,0),fx=(TOP(.45),)),('x',.25)),(e,e+9*B7,endshot(),('x',.30))]
-    tx=[AI(a,e),big(.10,a-.10,400,('POLİÇENİZ',130),('NE ZAMAN BİTİYOR?',130)),big(a+.25,b-.06,650,('SÜRE BİTERSE',150)),big(a+.85,b-.06,795,rb('GÜVENCE DE BİTER.',124),x=91),big(b+.25,e-.08,400,('SON GÜNE BIRAKMAYIN,',108)),big(b+.80,e-.08,508,rb('ŞİMDİ ARAYIN.',128),x=91)]+endcard(e,e+9*B7,['Yenilemeden Önce','27 Şirketi Karşılaştırın'],size=78)
+    a,b,e=7*B7,12*B7,18*B7; sh=[(0,a,days()),(a,b,live('f7_araba',k=(1.225,1.25),dy=(80,80),par=(10,0),dol=.14,fx=(TOP(.42),)),('x',.2)),(b,e,live('f7_telefon',k=(1.02,1.08),par=(14,0),fx=(TOP(.45),)),('x',.25)),(e,e+9*B7,endshot(),('x',.30))]
+    tx=[AI(a,e),big(.10,a-.10,400,('POLİÇENİZ',130),('NE ZAMAN BİTİYOR?',130)),big(a+.25,b-.06,676,('SÜRE BİTERSE',138)),big(a+.85,b-.06,808,rb('GÜVENCE DE BİTER.',116),x=91),big(b+.25,e-.08,400,('SON GÜNE BIRAKMAYIN,',108)),big(b+.80,e-.08,508,rb('ŞİMDİ ARAYIN.',128),x=91)]+endcard(e,e+9*B7,['Yenilemeden Önce','27 Şirketi Karşılaştırın'],size=78)
     return Film('07-police-yenileme',e+9*B7,sh,tx,logo=[(.3,e-.05,False)])
 # ---------- 8 kaza aninda
 def F8():
@@ -100,7 +100,7 @@ def F8():
 def F9():
     e=12.5
     def quake(t,T,v): q=.4+.6*math.exp(-t/1.2); sx,sy,_=shake(t*2.2,9*q,3,3.); return sx,sy
-    sh=[(0,2.5,ph('f9_avize_bos',k=(1.04,1.12),par=(8,0),fx=(fx_avize(quake),fx_band(1070,170,.45),fx_gain(1.10)),disp=quake)),(2.5,5.,ph('f9_bina',k=(1.0,1.07),par=(12,0),fx=(TOP(.42),)),('black',.14)),(5.,8.75,ph('f9_dagilmis',k=(1.0,1.09),par=(14,0),fx=(fx_dust(.20),TOP(.58))),('x',.25)),(8.75,e,live('f9_duzen',k=(1.02,1.09),par=(14,0),fx=(TOP(.52,980),)),('x',.30)),(e,17.5,endshot(),('x',.30))]
+    sh=[(0,2.5,ph('f9_avize_bos',k=(1.04,1.12),par=(8,0),fx=(fx_avize(quake),fx_band(1070,170,.45),fx_gain(1.10)),disp=quake)),(2.5,5.,ph('f9_bina',k=(1.0,1.07),par=(12,0),fx=(TOP(.42),)),('black',.14)),(5.,8.75,ph('f9_dagilmis',k=(1.0,1.09),par=(14,0),fx=(fx_dust(.20),TOP(.60,1080))),('x',.25)),(8.75,e,live('f9_duzen',k=(1.02,1.09),par=(14,0),fx=(TOP(.52,980),)),('x',.30)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,895,('DEPREM',210)),big(.80,2.42,1090,rb('HABER VERMEZ.',146),x=91),Tag(2.70,4.92,65,432,'ZORUNLU DEPREM SİGORTASI'),big(2.80,4.92,475,('DASK',150),('BİNANIZI KORUR.',150)),big(5.25,8.66,400,('PEKİ YA',130)),big(5.75,8.66,524,rb('EŞYALARINIZ?',150),x=91),small(6.75,8.66,696,'DASK, evin içindeki eşyayı kapsamaz.',52,col=WHT),big(8.95,12.42,400,('EŞYALARINIZ İÇİN',120)),big(9.45,12.42,514,('DEPREM TEMİNATLI',120),('KONUT SİGORTASI.',120))]+endcard(e,17.5,['Binanız da eşyanız da','güvencede olsun.'],size=80)
     return Film('09-dask',17.5,sh,tx,logo=[(.3,e-.05,False)])
 SWP=(564,312)       # hook of the lamp in the plate
