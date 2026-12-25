@@ -62,14 +62,14 @@ PX=45.; DD=45.; HX,CYF=468.,1098.6; WIN=(96,640,768,928); UP=1.25      # film pi
 T0,T1=.55,1.52; CEK=(2.65,3.45); FD='/opt/ad/out/fold/'                  # unfolding from..to ; moments of the two photos
 def phi(t): u=min(1,max(0,(t-T0)/(T1-T0))); u=.35*u+.65*u*u*(3-2*u) if u<1 else 1.; return 180.*(1-u)
 def iz(X,Y,Z): f=PX*DD; tx=(HX-540)/PX; ty=(CYF-960)/PX; return 540+f*(X+tx)/(DD-Z),960+f*(-Y+ty)/(DD-Z)      # phone (cm) -> film picture
-NF=int(round(1.7*60))
+NF=int(round((T1+.02)*60)); N0=int(T0*60)      # pictures 0..N0-1: still closed (one picture is enough) ; from NF on: open, the screen is put in as a flat picture
 def gorus(t,big=False):
     """what the camera of the phone sees: sharp crash, moves a little with the hand"""
     if 'g' not in _s: a=rd(I_+('y8_arka_11_x2.png' if os.path.exists(I_+'y8_arka_11_x2.png') else 'y8_arka_11.png')); _s['g']=a
     a=_s['g']; h,w=a.shape[:2]; q=GOR[2]*w; sx,sy=salla(t*1.15,.0035*w,5); s_=q/TL.IW; X,Y=np.meshgrid(np.arange(TL.IW,dtype='f4'),np.arange(TL.IH,dtype='f4')); X=(X-TL.IW/2)*s_+GOR[0]*w+sx; Y=(Y-TL.IH/2)*s_+GOR[1]*h+sy
     if s_>1.2: a=_s.setdefault('gb',G(a,(0,0),.42*s_))
     return np.clip(cv2.remap(a,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101),0,1)
-GOR=[.46,.56,.92]      # middle (x,y) and width of the seen part, as fractions of the photo
+GOR=[.53,.585,.94]      # middle (x,y) and width of the seen part, as fractions of the photo
 def ekran(t):
     pr=max([math.exp(-((t-c)/.050)**2) for c in CEK]); f=float(ss(1.75,1.95,t)*(1-ss(2.45,2.6,t))); th=None
     for c in CEK:
@@ -100,7 +100,7 @@ class Telefon:
     def tel(s,t):
         """phone, premultiplied, linear light, in the rendered window"""
         i=int(round(t*60))
-        if i<NF: return s.yuk(i)
+        if i<NF: return s.yuk(i if i>=N0 else 0)
         o=s.off.copy(); u=cv2.warpPerspective(lin(ekran(t)).astype('f4'),s.SH,(o.shape[1],o.shape[0]),flags=cv2.INTER_AREA if 0 else cv2.INTER_LINEAR); o[:,:,:3]+=u*s.tr; return o
     def el_(s,n,A,thumb=0.):
         """hand layer (whole hand, thumb) placed in the film picture; A: photo pixel (x2) -> film ; thumb: how far the thumb is bent to the button"""

@@ -20,6 +20,15 @@ while True:
         time.sleep(3); continue
     if not j: continue
     if j=='DUR': print('DUR',flush=True); break      # give the memory back (another model has its turn, see yonet.sh)
+    if j[:2]=='B ' or j[:5]=='PREP ':      # "B plate file": base photo with its first repairs (fix0.json) -> b_<plate>.png, the picture the new neighbourhood is painted into ; "PREP plate": finished photo -> film plate
+        try:
+            import prep,json; importlib.reload(prep); a=j.split(); t=time.time()
+            if a[0]=='B':
+                if not os.path.exists(f'/opt/ad/img/b_{a[1]}.png'): prep.FIX=json.load(open('/opt/ad/src/fix0.json')); prep.PICK={a[1]:a[2]}; q=prep.load(a[1]); cv2.imwrite(f'/opt/ad/img/b_{a[1]}.png',(q[:,:,::-1]*255+.5).astype('u1'))
+            elif not os.path.exists(f'/opt/ad/sets/{a[1]}.npy') or os.path.getmtime(f'/opt/ad/sets/{a[1]}.npy')<os.path.getmtime(prep.src(a[1])): prep.make(a[1])
+            print('OK',j,'%.0fs'%(time.time()-t),flush=True)
+        except (Exception,SystemExit): print('ERR',j,traceback.format_exc()[-400:],flush=True)
+        continue
     if j.startswith('EDIT '):      # "EDIT job.json": a change to an existing photo (see duzelt.py)
         try: import duzelt; importlib.reload(duzelt); duzelt.run(K,j.split()[1])
         except Exception: print('ERR',j,traceback.format_exc()[-600:],flush=True)

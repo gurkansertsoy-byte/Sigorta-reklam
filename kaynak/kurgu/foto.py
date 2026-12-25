@@ -208,8 +208,8 @@ class Bolge:
     def __init__(s,n):
         q=json.load(open(f'/opt/ad/clip/{n}_60.json')); s.a=np.load(f'/opt/ad/clip/{n}_60.npy',mmap_mode='r'); s.n=len(s.a); s.x,s.y,s.w,s.h=q['x'],q['y'],q['w'],q['h']      # x,y,w,h: whole pixels of the plate
         m=np.load(f'/opt/ad/clip/{n}_60m.npy').astype('f4') if os.path.exists(f'/opt/ad/clip/{n}_60m.npy') else None
-        if m is None:      # soft edge, except where the cut-out touches the edge of the plate
-            f=q.get('feather',46); X=np.arange(s.w,dtype='f4')+.5; Y=np.arange(s.h,dtype='f4')+.5; u=np.ones_like(X); v=np.ones_like(Y)
+        if m is None:      # soft edge inside the border that stayed still (halka in src/bolge.py), except where the cut-out touches the edge of the plate
+            f=q.get('feather',34); X=np.arange(s.w,dtype='f4')+.5; Y=np.arange(s.h,dtype='f4')+.5; u=np.ones_like(X); v=np.ones_like(Y)
             if s.x>2: u=np.minimum(u,X/f)
             if s.x+s.w<CW-2: u=np.minimum(u,(s.w-X)/f)
             if s.y>2: v=np.minimum(v,Y/f)

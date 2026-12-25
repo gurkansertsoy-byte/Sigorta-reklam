@@ -36,7 +36,7 @@ P=dict(
  f11_masaa=_p('f11_masa',60,860,384,480,89,(1.0,1.09)),
  f11_masab=_p('f11_masa',640,840,384,448,89,(1.0,1.09)),
  f11_sahil=_p('f11_sahil',0,0,640,1136,73,(1.10,1.16),(-40,-40),end=0,s=1188/640),
- f12_bisiklet=_p('f12_bisiklet',60,700,928,1184,65,(1.0,1.09),(-14,14),end=0),
+ f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,seed=11,st=6,txt=None,end=0),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=_p('f12_cizgi',400,830,672,864,65,(1.02,1.08)),
  f12_sofra=_p('f12_sofra',20,880,1024,448,105,(1.0,1.10)),
 )

@@ -42,7 +42,7 @@ def inner(view,clicks=(),t=0.,press=0.,foc=None,thumb=None):
     if thumb is not None: m=np.zeros((80,80),'f4'); cv2.circle(m,(40*16,40*16),34*16,1.,-1,cv2.LINE_AA,4); q=im[690-40:690+40,x-40:x+40]; q[:]=q*(1-m[:,:,None])+cv2.resize(thumb,(80,80),interpolation=cv2.INTER_AREA)*m[:,:,None]
     for k in clicks:
         d=t-k
-        if 0<=d<.20: w=IW-196; im[:,:w]*=1-.94*(1. if d<.055 else math.exp(-(d-.055)/.045))
+        if 0<=d<.24: w=IW-196; im[:,:w]*=1-.58*min(1.,d/.012+.35)*(1. if d<.035 else math.exp(-(d-.035)/.055))      # short dark blink, the picture stays visible
     return np.clip(im,0,1).astype('f4')
 if __name__=='__main__':
     v=cv2.resize(cv2.imread('/opt/ad/img/k8_bos_11.png')[400:1200,0:720,::-1].astype('f4')/255,(IW,IH)); a=inner(v,press=1.,foc=(400,560,1.),thumb=v[200:700,200:700]); c=cv2.resize(cover(),(468,1092)); cv2.imwrite('/opt/ad/out/w.jpg',(np.hstack([c,a])[:,:,::-1]*255).astype('u1'),[1,92])

@@ -120,8 +120,8 @@ def A8():      # the crash is seen coming: engines, tyres, bang at 1.25 ; the ph
     m.ch('pno',20.625,1.2,(48,60,64,67),70,0)
     for k in range(6): t=3.75+k*b; f.add(relay(True),t+.01,.55).add(relay(False),t+.32,.38)
     f.add(clack(9,.8),5.35,.5).add(ringback(.9),8.60,.38).add(ringback(.6),9.97,.36)
-    P=ts[2]; f.add(whoosh(.55,500,2600,71,.35),P+.62,.20).add(clack(12,.7),P+1.36,.42).add(click(1900,.03,77,700),P+1.40,.30).add(shutter(),P+2.55,.85).add(shutter(),P+3.35,.70)
-    Q=ts[3]; [f.add(pen(l,44+k),Q+a,.95) for k,(a,l) in enumerate(((.55,.7),(1.35,.8),(2.25,.7),(3.05,.55)))]
+    P=ts[2]; f.add(whoosh(.7,500,2600,71,.35),P+.70,.20).add(clack(12,.7),P+1.49,.42).add(click(1900,.03,77,700),P+1.53,.30).add(shutter(),P+2.65,.85).add(shutter(),P+3.45,.70)      # the same moments as T1 and CEK in kurgu/sahne8.py
+    Q=ts[3]; [f.add(pen(l,44+k),Q+a,.95) for k,(a,l) in enumerate(((.33,.24),(.62,.80),(1.50,.26),(1.81,.32),(2.20,.44),(2.70,.15),(2.90,.15),(3.09,.62)))]      # the strokes of the pen in kurgu/sahne8.py
     f.add(ringback(1.),ts[4]+.98,.38).add(birds(3.,83,1.6),ts[4]+.08,.4).add(riser(.9,16),ts[5]-.95,.24)
     end(m,f,ts[5],D,'D'); return finish('08-kaza-aninda',m,f,1.,1.,[(0.,1.,.3)])
 def A9():

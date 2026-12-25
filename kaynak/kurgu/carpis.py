@@ -66,7 +66,7 @@ class Araba:
         for w in s.tek: s._rim(w)
     def _disk(s,w):
         """homography: unit circle of the rim -> photo"""
-        a,b,c,q=w['a'],w['b'],w.get('c',s.r),w['rim']; t=np.linspace(0,2*np.pi,16,endpoint=False); C=np.stack([np.cos(t),np.sin(t)],1); P=np.stack([a+q*C[:,0],np.full(16,b),c+q*C[:,1]],1); off=np.array(w['uv'],float)-s.cam.pr(yer(np.array([[a,b,c]]),s.pose0))[0] if 'uv' in w else np.zeros(2); M,_=cv2.findHomography(C,s.cam.pr(yer(P,s.pose0))+off,0); return M      # uv: where the middle of the rim really is in the photo
+        a,b,c,q=w['a'],w['b'],w.get('c',s.r),w['rim']; t=np.linspace(0,2*np.pi,16,endpoint=False); C=np.stack([np.cos(t),np.sin(t)],1); st=w.get('st',0.); P=np.stack([a+q*C[:,0]*math.cos(st),b+q*C[:,0]*math.sin(st),c+q*C[:,1]],1); off=np.array(w['uv'],float)-s.cam.pr(yer(np.array([[a,b,c]]),s.pose0))[0] if 'uv' in w else np.zeros(2); M,_=cv2.findHomography(C,s.cam.pr(yer(P,s.pose0))+off,0); return M      # uv: where the middle of the rim really is in the photo ; st: how far the wheel is steered
     def _rim(s,w):
         """light that stays while the rim turns"""
         w['M']=s._disk(w); w['Mi']=np.linalg.inv(w['M']); n=64; X,Y=np.meshgrid(np.linspace(-1,1,n),np.linspace(-1,1,n)); q=np.stack([X.ravel(),Y.ravel(),np.ones(n*n)],1)@w['M'].T; m=(q[:,:2]/q[:,2:]-s.o).astype('f4').reshape(n,n,2); L=cv2.remap(s.S[0][:,:,:3].mean(2),m[:,:,0],m[:,:,1],cv2.INTER_LINEAR); R=np.hypot(X,Y); k=R<.95; b=(R*12).astype(int); A=np.zeros_like(L)

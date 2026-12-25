@@ -58,7 +58,7 @@ def kaza2(hit=2.5,**kw):
     def win(t):
         u=ease((t-.2)/(hit-.1)); z=.757*(1.20**u); z*=1+.05*ease((t-hit)/2.4); sx,sy=titret(t,hit,16); w=t*.9; cx=790-u*70+5*math.sin(w*1.3); cy=1240+u*170+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return min(max(cx,hw),1440-hw)+sx/z*(1 if hw<700 else .3),min(max(cy,hh),2560-hh)+sy/z,z
     s=Kaza(c,yol,A,B,((-dA[0]/2,.05),(dB[0]/2,-.05)),(0,0),(3.0,12.5),hit,win,cols=[(.02,.02,.022),(.05,.05,.055),(.02,.03,.08),(.30,.31,.33),(.10,.10,.11)],mu=.55,wet=True,glow=L,light=(.50,.42,.34),smoke=(.36,.30,.25),fren=((6.0,1.70),(7.0,.45)),yer0=pos,buhar=[Buhar(1,(1.75,.0,1.05),.12,11.,k=.085)],**kw); _k[('2',hit)]=s; return s
-TEK2=[(),()]
+TEK2=[(),(dict(a=1.31,b=.86,c=.36,rim=.256,uv=(1032.2,1808.6),st=.05),dict(a=-1.37,b=.86,c=.36,rim=.255,uv=(1292,1524.4)))]
 def carp(n,hit,fx=(),t0=0.):
     """crash scene n as a film shot"""
     def fn(t,T):

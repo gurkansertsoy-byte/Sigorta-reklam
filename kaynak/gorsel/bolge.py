@@ -1,6 +1,7 @@
 # parts of a photo that come to life: the face (or hand, or branch) is cut out of the film plate in the size it has in the film and only that part becomes a clip.
 #   bolge.py enc|dit|dec     jobs in /opt/ad/bq.txt: "name plate x0,y0,w WxHxPICTURES seed steps pictures-per-second text-key [end]"   (x0,y0,w: pixels of the 1188 px wide plate)
 # three separate passes so that the big parts are never in memory together ; end 1: the clip comes back to the photo at its end
+# the border of the cut-out (one latent cell = 32 pixels, not where the photo itself ends) is given to the model as known and still in every picture: shoulders, walls and trees stay joined to the photo around them
 import sys; sys.path.insert(0,'/opt/ad/src'); from lrun import *
 BQ='/opt/ad/bq.txt'
 def bjobs():
@@ -18,10 +19,23 @@ def cut(j):
 def enc(c,crf=23):
     m={}
     for j in bjobs():
-        if os.path.exists(f(j,'_z0.npy')): continue
+        if os.path.exists(f(j,'_z0.npy')) or not os.path.exists(f'/opt/ad/sets/{j["k"]}.npy'): continue
         q=(j['H'],j['W'])
-        if q not in m: m.clear(); gc.collect(); m[q]=c.compile_model(venc(q[0]//4,q[1]//4,1),'CPU',CFG()); KEEP.clear(); gc.collect()
-        t=time.time(); a=cut(j); cv2.imwrite(f(j,'_0.png'),(a[:,:,::-1]*255+.5).astype('u1')); z=m[q]([patch(h264(a,crf)[None])])[0]; np.save(f(j,'_z0.npy'),z.astype('f4')); print('enc',j['n'],z.shape,'std %.2f'%z.std(),'%.1fs'%(time.time()-t),flush=True)
+        if q not in m: m.clear(); gc.collect(); m[q]=[c.compile_model(venc(q[0]//4,q[1]//4,n),'CPU',CFG()) for n in(1,9)]; KEEP.clear(); gc.collect()
+        t=time.time(); a=cut(j); cv2.imwrite(f(j,'_0.png'),(a[:,:,::-1]*255+.5).astype('u1')); b=h264(a,crf); z=m[q][0]([patch(b[None])])[0]; zs=m[q][1]([patch(np.repeat(b[None],9,0))])[0][:,:,1:]; np.save(f(j,'_zs.npy'),zs.astype('f4')); np.save(f(j,'_z0.npy'),z.astype('f4')); print('enc',j['n'],z.shape,'std %.2f %.2f'%(z.std(),zs.std()),'%.1fs'%(time.time()-t),flush=True)
+def halka(j,h,w,n=1):
+    """latent cells of the border that stay as they are in the photo"""
+    r=np.zeros((h,w),bool); PW,PH=1188,2112; ww,hh=j['w'],j['w']*j['H']/j['W']
+    if j['x']>2: r[:,:n]=True
+    if j['x']+ww<PW-2: r[:,-n:]=True
+    if j['y']>2: r[:n]=True
+    if j['y']+hh<PH-6: r[-n:]=True
+    return r
+def sabitle(l,j):
+    """known cells: clean, time step 0, never changed"""
+    _,_,T,h,w=l['shape']; r=halka(j,h,w).reshape(-1); zs=np.load(f(j,'_zs.npy'))[0,:,-1].reshape(128,-1).T; l['fr']=np.ones(l['n'],bool); l['fr'][:l['n0']]=False
+    for t in range(1,T): k=t*h*w+np.where(r)[0]; l['x'][0,k]=zs[r]; l['idx'][k]=0; l['fr'][k]=False
+    return l
 def dit(c,batch=6,tok=16000):
     D_=Dit(c); ck=CL+'bstep.npz'
     while True:
@@ -32,7 +46,7 @@ def dit(c,batch=6,tok=16000):
             q=j['W']*j['H']//1024*((j['T']-1)//8+1)
             if B and (n+q>tok or len(B)>=batch): break
             B.append(j); n+=q
-        sg=sig(B[0]['st']); t0=time.time(); k0=0; L=[clip(np.load(f(j,'_z0.npy')),np.load(f'/opt/ad/cond/ltx_{j["txt"]}.npy').astype('f4')[None],(j['T']-1)//8+1,j['seed'],j['fps'],j['end']) for j in B]; tags=' '.join(f"{j['n']}_{j['W']}x{j['H']}x{j['T']}_{j['seed']}_{j['st']}" for j in B)
+        sg=sig(B[0]['st']); t0=time.time(); k0=0; L=[sabitle(clip(np.load(f(j,'_z0.npy')),np.load(f'/opt/ad/cond/ltx_{j["txt"]}.npy').astype('f4')[None],(j['T']-1)//8+1,j['seed'],j['fps'],j['end']),j) for j in B]; tags=' '.join(f"{j['n']}_{j['W']}x{j['H']}x{j['T']}_{j['seed']}_{j['st']}" for j in B)
         if os.path.exists(ck):                    # an interrupted batch goes on where it was
             q=np.load(ck)
             if str(q['tags'])==tags:
@@ -42,7 +56,7 @@ def dit(c,batch=6,tok=16000):
         for i,(a,b) in enumerate(zip(sg,sg[1:])):
             if i<k0: continue
             t=time.time(); V=D_.v(L,a)
-            for l,v in zip(L,V): l['x'][:,l['n0']:l['n']]+=(b-a)*v[:,l['n0']:l['n']]
+            for l,v in zip(L,V): k=np.where(l['fr'])[0]; l['x'][0,k]+=(b-a)*v[0,k]
             print('  step %d sigma %.3f %.0fs  mem %.1f'%(i,a,time.time()-t,mem()),flush=True); V=None; np.savez(ck+'.tmp.npz',tags=tags,i=i,**{f'x{q}':l['x'] for q,l in enumerate(L)}); os.replace(ck+'.tmp.npz',ck)
         for j,l in zip(B,L): np.save(f(j,'_z.npy'),l['x'][0,:l['n']].T.reshape(l['shape']))
         print('DIT',tags,'%.0fs'%(time.time()-t0),flush=True); os.remove(ck)
