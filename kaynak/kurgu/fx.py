@@ -47,14 +47,18 @@ def rain(t,amt=1.,layers=(0,1,2)):
         s,n,ln,wd,bl,v,a=RAIN[i]; L=_rainlayer(s,n,ln,wd,bl); dy=int(t*v)%H; dx=int(t*v*.10)%W; o+=a*np.roll(L,(dy,dx),(0,1)) if amt else 0
     return o*amt
 def splashes(img,t,y0,y1,n=70,amt=.5,seed=5,fps=24):
-    f=int(round(t*fps)); base=img; img=np.zeros_like(base)   # rings are light added on top, never darker than the road
-    for age in range(4):
-        r=np.random.default_rng(seed*100003+(f-age)); 
+    """drops hitting the road: new ones fps times a second, every ring grows without steps"""
+    u=t*fps; f=int(math.floor(u)); base=img; img=np.zeros_like(base); S=8   # rings are light added on top, never darker than the road ; positions in 1/8 pixel
+    for j in range(5):
+        age=u-(f-j); fade=min(1,age/.6)*max(0,1-age/4.4)
+        if fade<=0: continue
+        r=np.random.default_rng(seed*100003+(f-j)+1000)
         for _ in range(n//4):
-            y=y0+(y1-y0)*r.random()**.7; x=r.uniform(0,W); sc=.35+.9*(y-y0)/(y1-y0+1); v=amt*(1-age/4)*r.uniform(.4,1); R=(3+age*5)*sc
-            cv2.ellipse(img,(int(x),int(y)),(int(R*1.6)+1,int(R*.5)+1),0,0,360,(v*.5,)*3,1,cv2.LINE_AA)
-            if age<2: 
-                for k in range(3): cv2.circle(img,(int(x+r.normal(0,5*sc)),int(y-r.uniform(3,13)*sc*(age+1))),max(1,int(1.3*sc)),(v,)*3,-1,cv2.LINE_AA)
+            y=y0+(y1-y0)*r.random()**.7; x=r.uniform(0,W); sc=.35+.9*(y-y0)/(y1-y0+1); v=amt*fade*r.uniform(.4,1); R=(3+age*5)*sc
+            cv2.ellipse(img,(int(x*S),int(y*S)),(int((R*1.6+1)*S),int((R*.5+1)*S)),0,0,360,(v*.5,)*3,1,cv2.LINE_AA,3)
+            for k in range(3):
+                a=r.normal(0,5*sc); b=r.uniform(3,13)*sc
+                if age<2: h=b*(age+1)*(1.35-.35*age); cv2.circle(img,(int((x+a*(1+.25*age))*S),int((y-h)*S)),max(S,int(1.3*sc*S)),(v,)*3,-1,cv2.LINE_AA,3)
     return base+img*np.clip(1.15-base,.25,1)
 def embers(img,t,n=120,amt=1.,seed=9,col=(1.,.42,.10),box=(0,H),up=230):
     r=np.random.default_rng(seed); x=r.uniform(-60,W+60,n); y=r.uniform(0,1,n); s=r.uniform(.8,3.2,n); v=r.uniform(.5,1.4,n)*up; ph=r.uniform(0,6.28,n); h=box[1]-box[0]; L=np.zeros((H//2,W//2,3),'f4')

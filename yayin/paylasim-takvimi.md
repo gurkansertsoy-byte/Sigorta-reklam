@@ -123,12 +123,12 @@ Görüntüler yapay zekâ ile oluşturulmuştur.
 ## 5. Sağlık: `05-saglik.mp4`
 
 ```
-Sağlık sigortası sadece çocuklar için değil. ❤️
+Sağlık sigortası hepiniz için. ❤️
 
-👤 Kendiniz için
-👫 Eşiniz için
-👨‍👩‍👧 3 kişilik aileniz için
-👨‍👩‍👧‍👦 4 kişilik aileniz için
+👤 Kendiniz için de
+👫 Eşiniz için de
+👶 Çocuklarınız için de
+👨‍👩‍👧‍👦 Aileniz için de
 
 Kapsamda neler olabilir?
 ✔️ Doktor muayeneleri

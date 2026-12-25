@@ -102,7 +102,8 @@ Reklam aracı satan sitelerin verdiği bilgiler (sayılar bağımsız olarak do�
 | Soru | "Poliçeniz ne zaman bitiyor?" | 7, 10, 11 |
 | Karşılaştırma ve benzetme | "Teklif için 27 zile basmayın." | 6 |
 | Bilgi verme | "Kaza yaptınız. İlk ne yapmalısınız?" | 8 |
-| Yanlış bilineni düzeltme | "Sağlık sigortası sadece çocuklar için değil." | 5, 9 |
+| Yanlış bilineni düzeltme | "DASK, evin içindeki eşyayı kapsamaz." | 9 |
+| Herkese seslenme | "Sağlık sigortası hepiniz için." | 5 |
 | Sevgi | "Bugün onu siz tutuyorsunuz." | 12 |
 
 **Yapmayın**

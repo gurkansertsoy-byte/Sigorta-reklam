@@ -1,6 +1,6 @@
 import numpy as np, PyOpenColorIO as O, cv2, os, glob
 os.environ['OPENCV_IO_ENABLE_OPENEXR']='1'
-CFG=glob.glob('/opt/ad/venv/lib/python3*/site-packages/bpy/*/datafiles/colormanagement/config.ocio')[0]
+CFG=glob.glob('/opt/ad/*venv/lib/python3*/site-packages/bpy/*/datafiles/colormanagement/config.ocio')[0]
 _p={}
 def proc(look='AgX - Medium High Contrast'):
     if look not in _p:

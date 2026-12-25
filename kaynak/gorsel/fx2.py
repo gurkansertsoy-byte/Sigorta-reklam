@@ -141,9 +141,5 @@ class Klein:
         return im
 def text(prompt,key):
     p=f'/opt/ad/cond/{key}.npy'
-    if not os.path.exists(p):
-        import subprocess; os.makedirs('/opt/ad/cond',exist_ok=True); q=p+'.txt'; open(q,'w').write(prompt); r=p+'.raw'
-        o=subprocess.run(['/opt/ad/../sdbuild/bin/sd-cli','--diffusion-model',M+'flux2-klein-4b-Q8_0.gguf','--vae',M+'flux2_vae.safetensors','--llm',M+'Qwen3-4B-Q8_0.gguf','--mmap','--disable-prefetch','--cfg-scale','1.0','--prompt-file',q,'-t','4','-W','256','-H','256','-o','/opt/ad/cond/x.png'],env=dict(os.environ,SD_DUMP_COND=r),capture_output=True,text=True)
-        if not os.path.exists(r): raise RuntimeError(o.stdout[-500:]+o.stderr[-500:])
-        a=np.fromfile(r,'f4').reshape(1,-1,7680); np.save(p,a.astype('f2')); os.remove(r); os.remove(q)
+    if not os.path.exists(p): os.makedirs('/opt/ad/cond',exist_ok=True); import metin; np.save(p,metin.flux([prompt])[0].astype('f2')); trim()
     return np.load(p)

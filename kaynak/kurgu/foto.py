@@ -9,7 +9,7 @@ class V:
     def __init__(s,n,cx,cy,k,par=(0,0),dol=0.,rot=0.):
         z=k*K0; X=(XX-W/2)/z; Y=(YY-H/2)/z
         if rot: a=math.radians(rot); X,Y=X*math.cos(a)-Y*math.sin(a),X*math.sin(a)+Y*math.cos(a)
-        d=sset(n+'_d') if n else None
+        d=sset(n+'_d') if n and os.path.exists(f'/opt/ad/sets/{n}_d.npy') else None
         if d is not None and (par[0] or par[1] or dol):
             q=cv2.remap(d,X+cx,Y+cy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)-.5
             if dol: f=1-dol*q; X=X*f; Y=Y*f
@@ -119,7 +119,7 @@ def strips(items,dt=.625,size=120):
             if tl<0: continue
             c=sset(it[1]); h=y1-y0-(6 if i<3 else 0); zf=max(W/c.shape[1],h/c.shape[0]); z=zf*(1.045+.05*min(1.6,tl)); hw,hh=W/2/z,h/2/z; cx=min(max(it[3][0]*c.shape[1],hw+1),c.shape[1]-hw-1); cy=min(max(it[3][1]*c.shape[0],hh+1),c.shape[0]-hh-1); sx=sy=0.; S=it[4] if len(it)>4 else 0
             if S: q=max(0,1-tl/2.4); sx,sy,_=shake(tl*2.4,S*q+1.5,3,3.2)
-            X=((XX[:h]-W/2)/z+cx+sx/z).astype('f4'); Y=((YY[:h]-h/2)/z+cy+sy/z).astype('f4'); p=it[2](c,X,Y,tl,h).astype('f4'); e=ease(tl/.26,3.6); e2=ease((tl+1/48)/.26,3.6); dx=(1-e)*(W*1.02)*(1 if i%2 else -1)
+            X=((XX[:h]-W/2)/z+cx+sx/z).astype('f4'); Y=((YY[:h]-h/2)/z+cy+sy/z).astype('f4'); p=it[2](c,X,Y,tl,h).astype('f4'); e=ease(tl/.26,3.6); e2=ease((tl+1/90)/.26,3.6); dx=(1-e)*(W*1.02)*(1 if i%2 else -1)
             if tl<.12: p=p+(1-tl/.12)*.40*(.25+luma(p)[:,:,None])
             if abs(dx)>.5:
                 b=int(abs(e2-e)*W*1.02); p=cv2.warpAffine(p,np.array([[1,0,dx],[0,1,0]],'f4'),(W,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT,borderValue=(.010,.010,.010))
@@ -199,3 +199,37 @@ def live(n,sp=None,t0=None,tail=.30,vfx=None,skip=2,**k):
     if vfx is not None: q['fx']=vfx
     kk=tuple(1+(x-1)*.6 for x in k.get('k',(1.,1.06)))
     return lambda t,T: vid(n,sp or min(1.,(LAST.get(n,len(clip_(n))-1)-skip)/24/(T+tail)),skip/24 if t0 is None else t0,k=kk,hand=.5*k.get('hand',1.),**q)(t,T)
+
+# ---------- second version: the photo itself stays as sharp as it is, only cut-outs of it move (src/bolge.py -> src/bolge60.py: 60 pictures a second in film size)
+_b={}
+class Bolge:
+    """one moving cut-out: clip/<name>_60.npy (uint8), its place on the plate in clip/<name>_60.json"""
+    def __init__(s,n):
+        q=json.load(open(f'/opt/ad/clip/{n}_60.json')); s.a=np.load(f'/opt/ad/clip/{n}_60.npy',mmap_mode='r'); s.n=len(s.a); s.x,s.y,s.w,s.h=q['x'],q['y'],q['w'],q['h']      # x,y,w,h: whole pixels of the plate
+        m=np.load(f'/opt/ad/clip/{n}_60m.npy').astype('f4') if os.path.exists(f'/opt/ad/clip/{n}_60m.npy') else None
+        if m is None:      # soft edge, except where the cut-out touches the edge of the plate
+            f=q.get('feather',46); X=np.arange(s.w,dtype='f4')+.5; Y=np.arange(s.h,dtype='f4')+.5; u=np.ones_like(X); v=np.ones_like(Y)
+            if s.x>2: u=np.minimum(u,X/f)
+            if s.x+s.w<CW-2: u=np.minimum(u,(s.w-X)/f)
+            if s.y>2: v=np.minimum(v,Y/f)
+            if s.y+s.h<CH-6: v=np.minimum(v,(s.h-Y)/f)
+            q_=lambda z: (lambda c: c*c*(3-2*c))(np.clip(z,0,1)); m=q_(u)[None]*q_(v)[:,None]
+        s.m=m[:,:,None].astype('f4')
+    def put(s,a,i):
+        c=np.asarray(s.a[min(max(0,i),s.n-1)],'f4')/255; r=a[s.y:s.y+s.h,s.x:s.x+s.w]
+        if c.shape[:2]!=(s.h,s.w): c=cv2.resize(c,(s.w,s.h),interpolation=cv2.INTER_CUBIC)
+        r[:]=r*(1-s.m)+c*s.m
+def bolge(n):
+    if n not in _b: _b[n]=Bolge(n)
+    return _b[n]
+def canli(n,parts,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.5,fx=(),seed=1,sp=1.,t0=0.,par=None,dol=0.):
+    """photo n with moving cut-outs; parts: names or (name,start second)"""
+    parts=[(p,t0) if isinstance(p,str) else p for p in parts]
+    def fn(t,T):
+        u=min(1,t/T); kk=k[0]*(k[1]/k[0])**u; sx,sy,_=shake(t+seed*7.3,2.6*hand,seed,.42); a=np.array(sset(n)[:CH],'f4'); h=a.shape[0]
+        for p,s0 in parts: USED.add('b_'+p); bolge(p).put(a,int(round((t*sp+s0)*60)))
+        z=kk*K0; hw,hh=W/2/z+2,H/2/z+2; cx=min(max(CX+dx[0]+(dx[1]-dx[0])*u+sx,hw),CW-hw) if hw*2<CW else CX; cy=min(max(h/2+dy[0]+(dy[1]-dy[0])*u+sy,hh),h-hh) if hh*2<h else h/2
+        v=V(None,cx,cy,kk); o=np.clip(v.get(a),0,1)
+        for g in fx: o=g(o,t,T,v)
+        return np.ascontiguousarray(o.astype('f4'))
+    return fn

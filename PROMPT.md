@@ -47,7 +47,7 @@ Orta sınıf bugün yeni ve bakımlı evlerde oturuyor. Ölçü, gönderilen ör
 - Örnek fotoğraflar yalnızca tarz içindir. Emlak ilanı ve sokak haritası görüntüleri başkasına aittir; filmde kullanılmaz, aynısı da yapılmaz.
 
 ### İnsanlar
-- Sağlık yalnızca çocuk demek değil. Yetişkin erkek, yetişkin kadın, karı koca, 3 kişilik aile, 4 kişilik aile; hepsi ayrı ayrı görünecek.
+- Sağlık sigortası çocuklar için de, kendiniz için de, aileniz için de. Yetişkin erkek, yetişkin kadın, karı koca, 3 kişilik aile, 4 kişilik aile; hepsi ayrı ayrı görünecek.
 - Her filmde başka insanlar. Doğal, poz vermeyen, günlük kıyafetli.
 - Kişiler yapay zekâ ile üretilmiştir; gerçek bir kişiye benzetilmez, ağızlarından müşteri yorumu verilmez.
 
@@ -62,7 +62,7 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), yeni bir apartmanın önü |
 | 3 | Konut | Bir gecede her şey değişebilir | – | Yeni bir dairenin salonu, iki katlı beyaz bahçeli ev |
 | 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Yeni apartmanın altındaki market, kepenk |
-| 5 | Sağlık | Sağlık sigortası sadece çocuklar için değil | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
+| 5 | Sağlık | Sağlık sigortası hepiniz için: kendiniz, eşiniz, çocuklarınız ve aileniz için de | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
 | 6 | 27 şirket | 27 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
 | 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, sokak |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |

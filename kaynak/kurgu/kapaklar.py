@@ -10,7 +10,7 @@ C={
 '02-kasko':(lambda: pic('f2_cam',1.08,fx=(fx_rain(.4),)),.8,[tag('FULL KASKO SİGORTASI'),hd(('BAZEN',190)),hd(rb('FREN YETMEZ.',156),y=664,x=91)],1),
 '03-konut':(lambda: pic('f3_salon'),.8,[tag('KONUT SİGORTASI'),hd(('BİR GECEDE',170)),hd(rb('HER ŞEY DEĞİŞEBİLİR.',106),y=650,x=91)],1),
 '04-isyeri':(lambda: pic('f4_kepenk',fx=(fx_sun(150,980,amt=.16),)),.8,[tag('İŞYERİ SİGORTASI'),hd(('İŞİNİZ',180)),hd(rb('AYAKTA KALSIN.',140),y=655,x=91)],1),
-'05-saglik':(lambda: pic('f5_erkek',1.08,dy=-68,sky=(.20,.26,.29)),.8,[tag('SAĞLIK SİGORTASI'),hd(('SADECE ÇOCUKLAR',132)),hd(rb('İÇİN DEĞİL.',150),y=608,x=91)],1),
+'05-saglik':(lambda: pic('f5_erkek',1.08,dy=-68,sky=(.20,.26,.29)),.8,[tag('SAĞLIK SİGORTASI'),hd(('KENDİNİZ İÇİN DE,',142)),hd(rb('AİLENİZ İÇİN DE.',134),y=618,x=91)],1),
 '06-27-sirket':(lambda: Z.wide(),2.35,[big(*A,392,('TEK ACENTE,',116),rb('TAM 27 ŞİRKET',128),x=W/2,align='c',gap=1.12)],0),
 '07-police-yenileme':(lambda: days(),1.55,[tag('TRAFİK VE KASKO'),hd(('POLİÇENİZ',160)),hd(rb('NE ZAMAN BİTİYOR?',118),y=640,x=91)],0),
 '08-kaza-aninda':(lambda: pic('f8_ucgen',dy=-34),.8,[tag('KAYDEDİN, LAZIM OLUR'),hd(('KAZA ANINDA',170)),hd(rb('YAPMANIZ GEREKEN 5 ŞEY',94),y=650,x=91)],1),

@@ -14,5 +14,5 @@ for m in(E,foto,parts,zilsahne,filmler):
     if hasattr(m,'sset'): m.sset=sset
     if hasattr(m,'conf'): m.conf=conf
 if __name__=='__main__':
-    zilsahne._z.setdefault('c',np.zeros_like(zilsahne.P('a')[:8],'f2')) if not os.path.exists('/opt/ad/conf/zil_c.npy') else None
+    zilsahne._z.setdefault('c',np.zeros_like(zilsahne.P('a')[:8],'f2')) if os.path.exists('/opt/ad/conf/zil_a.npy') and not os.path.exists('/opt/ad/conf/zil_c.npy') else None
     f=filmler.ALL[sys.argv[2]](); E.sheet(f,[float(x) for x in sys.argv[3].split(',')],sys.argv[1],cols=int(sys.argv[4]),w=int(sys.argv[5]))

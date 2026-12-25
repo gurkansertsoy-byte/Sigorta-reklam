@@ -19,7 +19,7 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 | 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda arkadan çarpma, çekici, full kasko teminatları |
 | 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen modern bir salon, dört afet, bahçeli evin terasında akşam çayı |
 | 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": yeni bir apartmanın altındaki market, kıvılcım, sabah kepengi açan esnaf |
-| 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası sadece çocuklar için değil.": erkek, kadın, evli çift, 3 ve 4 kişilik aile |
+| 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası hepiniz için.": kendiniz için de, eşiniz için de, çocuklarınız için de, aileniz için de |
 | 6 | `06-27-sirket.mp4` | 21 sn | "Teklif için 27 zile basmayın.": 27 şirket kapı zilinde tek tek geçiyor, sonunda tek kapı |
 | 7 | `07-police-yenileme.mp4` | 14,5 sn | "Poliçeniz ne zaman bitiyor?": koparmalı takvim 5'ten 0'a iniyor, "şimdi arayın" |
 | 8 | `08-kaza-aninda.mp4` | 24 sn | "Kaza yaptınız. İlk ne yapmalısınız?": 5 adımlık bilgi filmi |

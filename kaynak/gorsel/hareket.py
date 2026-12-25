@@ -39,8 +39,13 @@ M={
 'f12_cizgi':'A little girl in a yellow t-shirt stands at the white door frame with one arm stretched up and giggles. Her mother in the green jumper leans over her, slowly draws a short pencil line on the door frame, looks down at her and laughs proudly. Mother and daughter stay close together, nobody leaves their place. The father at the edge of the picture watches them and laughs.',
 'f12_sofra':'A family sit close together at the dinner table and everyone stays in their place. The father says something and everyone laughs, the grandmother nods and smiles at the girl, the girl giggles and looks up at her mother, the mother laughs and leans a little closer to her. Steam rises from the soup. The framing is locked, the table top fills the lower part of the picture from edge to edge all the time.',
 }
+# ---------- second version: every face is made at the size it has in the film (cut out of the photo), so the descriptions are close-ups
+YAK=" The camera stands completely still on a tripod and the framing does not change. Sharp high-resolution footage at sixty frames per second, natural light, natural skin, small calm natural movements. The faces keep exactly the same shape, eyes, nose and teeth all the time."
+Y={
+'f5_erkek':"Close-up of a man of about fifty with short grey hair and a trimmed grey beard in a dark green sweatshirt, standing in a misty park. He looks up at the sky with a broad happy smile, breathes calmly, blinks once and turns his head very slightly.",
+}
 WALKS=('f1_aile','f5_kadin','f12_bisiklet','f11_sahil')
-def text(k): return M[k]+(WALK if k in WALKS else CAM)
+def text(k): return Y[k[2:]]+YAK if k.startswith('y_') else M[k]+(WALK if k in WALKS else CAM)
 def write(path='/opt/ad/ltx_list.txt'):
     import os; L=[f'/opt/ad/cond/ltx_{k}.raw\t{text(k)}' for k,v in M.items() if not os.path.exists(f'/opt/ad/cond/ltx_{k}.npy')]; open(path,'w').write('\n'.join(L)+'\n'); return len(L)
 def collect():
