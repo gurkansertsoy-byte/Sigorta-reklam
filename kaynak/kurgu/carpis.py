@@ -192,13 +192,14 @@ class Duman:
 # ---------- the whole scene
 class Kaza:
     """A,B: cars (Araba) ; co: touching corners in car coordinates ; adv: how far each car still drives from its photo position to the first touch ; v: speeds at the touch (m/s) ; hit: moment of the touch in the film shot"""
-    def __init__(s,cam,yol,A,B,co,adv,v,hit,win,mu=.80,slow=((0,.21),(.20,.25),(.55,.72),(1.,.95)),fren=(6.5,.52),yon=(None,None),iz=True,puddle=None,seed=3,cols=None,wet=False,smoke=(.62,.63,.65),light=(1.,1.,1.),glow=None,sub=7,shutter=.5,order=None,debris=150,k=5.2e5,buhar=()):
-        s.cam,s.c,s.hit,s.win,s.sub,s.sh,s.wet,s.glow,s.light,s.smk=cam,(A,B),hit,win,sub,shutter,wet,glow,light,smoke; s.bg=lin(yol).astype('f4'); s.iz=iz; s.order=order; s.fren=fren
+    def __init__(s,cam,yol,A,B,co,adv,v,hit,win,mu=.80,slow=((0,.21),(.20,.25),(.55,.72),(1.,.95)),fren=(6.5,.52),yon=(None,None),iz=True,puddle=None,seed=3,cols=None,wet=False,smoke=(.62,.63,.65),light=(1.,1.,1.),glow=None,sub=7,shutter=.5,order=None,debris=150,k=5.2e5,buhar=(),yer0=None):
+        s.cam,s.c,s.hit,s.win,s.sub,s.sh,s.wet,s.glow,s.light,s.smk=cam,(A,B),hit,win,sub,shutter,wet,glow,light,smoke; s.bg=lin(yol).astype('f4'); s.iz=iz; s.order=order; s.fren=list(fren) if isinstance(fren[0],(tuple,list)) else [fren,fren]
         hd=lambda y: np.array([math.sin(y),math.cos(y)]); s.p0=[]
         for c,a in zip(s.c,adv): h=hd(c.pose0[2])*a; s.p0.append((c.pose0[0]+h[0],c.pose0[1]+h[1],c.pose0[2]))
+        if yer0: s.p0=[tuple(p) for p in yer0]      # places at the first touch given directly
         s.dt=1/1920; s.t,pa,pb,s.cr,s.dm=fizik(s.p0[0],s.p0[1],v[0],v[1],co[0],co[1],mu=mu,T=3.2,k=k); s.post=[pa,pb]; n=int(3.2/s.dt); s.pre=[]; s.dist=[]
         for j in(0,1):      # the way to the crash, worked out backwards
-            tb=np.arange(n)*s.dt; vv=v[j]+fren[0]*np.minimum(tb,fren[1]); d=np.cumsum(vv)*s.dt; yo=yon[j]; y=s.p0[j][2]+(np.array([yo(x) for x in -tb[::16]]).repeat(16)[:n] if yo else np.zeros(n)); x=s.p0[j][0]-np.cumsum(np.sin(y)*vv)*s.dt; z=s.p0[j][1]-np.cumsum(np.cos(y)*vv)*s.dt; s.pre.append(np.stack([x,z,y],1)); s.dist.append(d)
+            tb=np.arange(n)*s.dt; vv=v[j]+s.fren[j][0]*np.minimum(tb,s.fren[j][1]); d=np.cumsum(vv)*s.dt; yo=yon[j]; y=s.p0[j][2]+(np.array([yo(x) for x in -tb[::16]]).repeat(16)[:n] if yo else np.zeros(n)); x=s.p0[j][0]-np.cumsum(np.sin(y)*vv)*s.dt; z=s.p0[j][1]-np.cumsum(np.cos(y)*vv)*s.dt; s.pre.append(np.stack([x,z,y],1)); s.dist.append(d)
         s.post_d=[np.cumsum((np.diff(p[:,:2],axis=0,prepend=p[:1,:2])*np.stack([np.sin(p[:,2]),np.cos(p[:,2])],1)).sum(1)) for p in s.post]
         q=np.arange(0,8,1/960); sl=np.interp(q,[a for a,_ in slow],[b for _,b in slow]); s.sq=q; s.st=np.cumsum(sl)/960
         c=[np.array(s.p0[j][:2])+hd(s.p0[j][2])*co[j][0]+np.array([-math.cos(s.p0[j][2]),math.sin(s.p0[j][2])])*co[j][1] for j in(0,1)]; s.at=(c[0]+c[1])/2; vm=(hd(s.p0[0][2])*v[0]+hd(s.p0[1][2])*v[1])/2
@@ -213,14 +214,15 @@ class Kaza:
     def dip(s,j,ta):
         """body on its springs: nose down while braking, thrown forward by the impact, then swings out"""
         b=s.co[j][1]
-        if ta<0: return (math.radians(1.15)*float(ss(-s.fren[1],-s.fren[1]+.16,ta)),0.,0.)
+        if ta<0: return (math.radians(1.15)*float(ss(-s.fren[j][1],-s.fren[j][1]+.16,ta)),0.,0.)
         e=math.exp(-ta*3.4); f=2*math.pi*1.55*ta; p=1.15*math.exp(-ta*6)*math.cos(f)+2.7*e*math.sin(f); r=1.9*e*math.sin(f*.92)*(1 if b>0 else -1); return (math.radians(p),math.radians(r),.035*e*math.sin(f))
     def izler(s,o,vw,ta):
         """rubber on the road: grows while the tyres are locked"""
         if not s.iz: return o
-        cx,cy,z=vw; m=np.zeros((H,W),'f4'); T0=-s.fren[1]*.92
-        if ta<=T0: return o
+        cx,cy,z=vw; m=np.zeros((H,W),'f4')
         for j in(0,1):
+            T0=-s.fren[j][1]*.92
+            if ta<=T0: continue
             c=s.c[j]; L_,B_=c.g.L,c.g.B; q=np.arange(T0,min(ta,1.6),.012); q=np.r_[q,min(ta,1.6)]; pz=np.array([s.pose(j,float(x))[0] for x in q])
             for a,al in((.30*L_,1.),(-.33*L_,.6)):
                 for b in(-.44*B_,.44*B_):
@@ -251,6 +253,11 @@ def ezik(L,B,Hh,sg,d,r=(.62,.55)):
     """crushed corner: sg = side (+1 left, -1 right), d = depth in metres"""
     def f(P,k):
         a,b,c=P[:,0],P[:,1]*sg,P[:,2]; w=np.exp(-((a-L/2)/r[0])**2)*(.30+.70*ss(-.55*B,.42*B,b)); o=np.zeros_like(P); o[:,0]=-d*k*w; o[:,1]=-sg*d*.22*k*w*ss(0,.5*B,b); o[:,2]=d*.30*k*np.exp(-((a-L*.36)/.34)**2)*ss(.6,.85,c)*(.35+.65*ss(-.5*B,.4*B,b)); return o
+    return f
+def ezik_duz(L,B,Hh,d,uc=1,r=.55,yan=0.):
+    """crushed over the whole width: uc=1 front, uc=-1 tail ; yan: a little more on one side"""
+    def f(P,k):
+        a,b,c=P[:,0]*uc,P[:,1],P[:,2]; w=np.exp(-((a-L/2)/r)**2)*(1+yan*b/B*2); o=np.zeros_like(P); o[:,0]=-uc*d*k*w; o[:,2]=d*.34*k*np.exp(-((a-L*.36)/.34)**2)*ss(.6,.9,c); return o
     return f
 def titret(t,t0,amp=16,seed=4):
     """camera shaken by the bang"""

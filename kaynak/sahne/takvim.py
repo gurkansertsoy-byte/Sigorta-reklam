@@ -1,10 +1,11 @@
 import sys; sys.path.insert(0,'/opt/ad/scenes')
 from lib import *
 import bmesh, numpy as np
-# tear-off calendar on a kitchen wall. takvim.py W H SPP outdir frames [prev]   units: 1 = 10 cm
+# tear-off calendar on a kitchen wall. takvim.py W H SPP outdir frames [prev]   units: 1 = 10 cm ; frames count 60 a second (KARE=60, default) while the movement itself is written in 24ths of a second
 W_,H_,SPP=map(int,sys.argv[1:4]); outdir=sys.argv[4]; rng=sys.argv[5]; prev=len(sys.argv)>6; os.makedirs(outdir,exist_ok=True)
 s=reset(); setup(s,W_,H_,SPP,thr=.03,bounces=6,exposure=0); L=lambda nt,a,b: nt.links.new(a,b)
 if not prev: s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_mode='RGB'; s.render.image_settings.color_depth='16'; s.render.image_settings.exr_codec='ZIP'
+KARE=float(os.environ.get('KARE','60')); Q=24/KARE
 PW,PH=1.50,2.05; TOPZ=0.; FD=13; STEP=13       # one page every 13 frames (0.54 s)
 FLIPS=[(12+STEP*i,5-i) for i in range(5)]; DUR=12
 # ---- materials
@@ -95,7 +96,7 @@ fly.shape_key_add(name='B'); K1=fly.shape_key_add(name='p'); K2=fly.shape_key_ad
 def setf(f):
     cur,fl=state(f); base.data.materials[0]=PG[cur]
     if fl:
-        fly.hide_render=False; fly.data.materials[0]=PG[fl[0]]; A,B,C=curl((f-.5-(FLIPS[5-fl[0]][0]))/DUR),curl(fl[1]),curl((f+.5-(FLIPS[5-fl[0]][0]))/DUR)
+        fly.hide_render=False; fly.data.materials[0]=PG[fl[0]]; A,B,C=curl((f-.5*Q-(FLIPS[5-fl[0]][0]))/DUR),curl(fl[1]),curl((f+.5*Q-(FLIPS[5-fl[0]][0]))/DUR)
         for kb,P in((fly.data.shape_keys.key_blocks['B'],B),(K1,A),(K2,C)): kb.data.foreach_set('co',P.astype('f4').ravel())
         fly.data.vertices.foreach_set('co',B.astype('f4').ravel())
         for kb,vals in((K1,(1,0,0)),(K2,(0,0,1))):
@@ -109,4 +110,4 @@ for part in rng.split(','):
 for f in fr:
     p=f'{outdir}/tak_a_{f:04d}.{"png" if prev else "exr"}'
     if not prev and os.path.exists(p): continue
-    camf(f); setf(f); render(p)
+    camf(f*Q); setf(f*Q); render(p)
