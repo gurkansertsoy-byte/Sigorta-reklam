@@ -82,6 +82,9 @@ Referans Sigorta.
 ## 3. Görsel dil
 - **Gerçekçi olacak.** Gerçek kamerayla, gerçek ışıkta çekilmiş gibi. Çizgi film, oyuncak ev, düz renk fon, baloncuk ikon **yok**.
 - Görüntü **hareketli** olacak: yağmur yağar, dörtlü yanıp söner, insanlar hareket eder. Duran fotoğrafa yazı bindirmek yetmez.
+- **Hiçbir şey kaymayacak:** göz, burun, diş ve yüz konuşurken ve dönerken bütün kalır; tekerlekler yuvarlak döner; arabalar şeklini korur. Hareket eden şey de net görünür.
+- **Kaza sahnesi gerçek bir kaza gibi akar:** arabalar gelir, fren yapar, birbirine çarpar, sac ezilir, parçalar düşer. Önce sağlam arabayı, sonra birden kaza fotoğrafını göstermek yok.
+- 8. filmde kazayı çeken telefon katlanır (Galaxy Z Fold 7 ölçüsünde): önce açılır, sonra çeker. Tutanak, "Maddi Hasarlı Trafik Kazası Tespit Tutanağı" formunun kendisidir; içindeki bilgiler uydurmadır.
 - Marka renkleri: kırmızı, siyah, beyaz. Tüm filmlerde aynı kapanış, aynı yazı dili.
 - Afet sahnelerinde saygılı ol: yıkılmış bina, enkaz, kurban görüntüsü yok.
 
@@ -99,7 +102,7 @@ Referans Sigorta.
 - İletişim: **0541 198 02 98** – Yeşim Sertsoy, Uzman – Demirağ Sigorta Acenteliği
 
 ## 5. Teknik
-- 1080×1920 dikey (9:16), saniyede 24 kare, 10–30 saniye. Reels, Hikâye, TikTok ve YouTube Shorts uyumlu.
+- 1080×1920 dikey (9:16), saniyede 60 kare, 10–30 saniye. Reels, Hikâye, TikTok ve YouTube Shorts uyumlu.
 - Yazılar Instagram düğmelerinin altında kalmayacak: üstten %14, alttan %35 boş.
 - Sessiz izlenince de anlaşılacak; sesli izlenince müzik ve efektlerle güçlenecek. Ses seviyesi yaklaşık -14,5 LUFS.
 - İlk 1–2 saniyede dikkat çekecek bir açılış.
@@ -114,7 +117,7 @@ Referans Sigorta.
 Her film bittikten sonra baştan sona tekrar izlenecek. Şunlara tek tek bakılacak:
 - Aynı araba, aynı ev, aynı kaza, aynı kişi iki filmde geçiyor mu?
 - Eski, bakımsız bir bina, sokak ya da eşya kaldı mı? Lüks ya da uç duran bir görüntü var mı?
-- İnsanların elleri, yüzleri; arabaların tekerlekleri, farları doğal mı?
+- İnsanların elleri, yüzleri; arabaların tekerlekleri, farları doğal mı? Hareket ederken kayan, eriyen ya da yer değiştiren bir şey var mı?
 - Yazım, telefon numarası, şirket adları doğru mu? 27 şirketin hepsi okunuyor mu?
 - Yazılar güvenli alanda mı, zemin üzerinde rahat okunuyor mu?
 - Ses patlaması, kesilme, sessiz boşluk var mı?

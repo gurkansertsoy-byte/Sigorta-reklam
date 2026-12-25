@@ -6,7 +6,7 @@ def q(f):
     e=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',f,'-filter_complex','[0:v]scale=270:480,freezedetect=n=0.0006:d=0.35[v];[0:a]ebur128=peak=true,silencedetect=n=-55dB:d=0.4[a]','-map','[v]','-map','[a]','-f','null','-'],capture_output=True,text=True).stderr
     I=re.findall(r'I:\s+(-?[\d.]+) LUFS',e)[-1]; P=re.findall(r'Peak:\s+(-?[\d.]+) dBFS',e)[-1]; fr=re.findall(r'freeze_start: ([\d.]+)',e); fd=re.findall(r'freeze_duration: ([\d.]+)',e); si=re.findall(r'silence_start: ([\d.]+)',e)
     bad=[]
-    if (v['width'],v['height'],v['r_frame_rate'],v['codec_name'],v['pix_fmt'])!=(1080,1920,'24/1','h264','yuv420p'): bad.append('format')
+    if (v['width'],v['height'],v['r_frame_rate'],v['codec_name'],v['pix_fmt'])!=(1080,1920,'60/1','h264','yuv420p'): bad.append('format')
     if not a or a[0]['codec_name']!='aac' or a[0]['sample_rate']!='48000': bad.append('audio')
     d=float(v['duration']); da=float(a[0]['duration']) if a else 0
     if not 10<=d<=30: bad.append('length')

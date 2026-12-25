@@ -38,9 +38,9 @@ def kaza1(hit=2.5,**kw):
     B=Araba(c,'hatch',dB,pB,im,al[1],yol,[dict(a=1.146,b=.79,c=.30,rim=.205,uv=(1087,1560)),dict(a=-1.321,b=.79,c=.30,rim=.205,uv=(1293,1481.4))],.30,has[1],ezik(*dB,-1,.32),golge='foto',diger=al[0])
     L=Farlar(c,(2560,1440),[[(2.05,-.70,.70,1.,False),(2.05,.70,.70,1.,True)],[(1.72,-.60,.68,.9,True),(1.72,.60,.68,.9,False)]],col=((1.,.80,.47),(1.,.80,.50)),ufuk=1110)
     def win(t):
-        u=ease(t/(hit+.1)); z=.757*(1.30**(u**1.6)); z*=1+.045*ease((t-hit)/2.4); sx,sy=titret(t,hit,17); w=t*.9; cx=720-u*62+5*math.sin(w*1.3); cy=1280+u*140+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return min(max(cx,hw),1440-hw)+sx/z*(1 if hw<700 else .3),min(max(cy,hh),2560-hh)+sy/z,z
-    turn=lambda x: math.radians(30.7)*(1-float(ss(-1.05,.10,x)))
-    s=Kaza(c,yol,A,B,((dA[0]/2,.86),(dB[0]/2,-.74)),(-1.20,1.34),(8.6,8.8),hit,win,cols=[(.02,.02,.022),(.05,.05,.055),(.72,.72,.74),(.42,.03,.035),(.34,.34,.35)],mu=.60,yon=(turn,None),wet=True,glow=L,light=(.55,.52,.50),smoke=(.36,.34,.33),fren=(4.6,.42),buhar=[Buhar(0,(1.7,.35,.95),.12,10.,k=.085)],**kw); _k[('1',hit)]=s; return s
+        u=ease(t/(hit+.1)); z=.757*(1.30**(u**1.6)); z*=1+.045*ease((t-hit)/2.4); sx,sy=titret(t,hit,17); w=t*.9; cx=720-u*112+5*math.sin(w*1.3); cy=1280+u*140+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return min(max(cx,hw),1440-hw)+sx/z*(1 if hw<700 else .3),min(max(cy,hh),2560-hh)+sy/z,z
+    turn=lambda x: math.radians(13.)*(1-float(ss(-1.35,.10,x)))
+    s=Kaza(c,yol,A,B,((dA[0]/2-.10,.70),(dB[0]/2-.10,-.30)),(-1.20,1.34),(5.9,6.6),hit,win,cols=[(.02,.02,.022),(.05,.05,.055),(.72,.72,.74),(.42,.03,.035),(.34,.34,.35)],mu=1.0,I=(9000.,4600.),yon=(turn,None),wet=True,glow=L,light=(.55,.52,.50),smoke=(.36,.34,.33),fren=(6.2,.45),buhar=[Buhar(0,(1.7,.35,.95),.12,10.,k=.085)],**kw); _k[('1',hit)]=s; return s
 def kaza2(hit=2.5,**kw):
     """wet ring road at night: the navy car has to brake, the grey one behind it cannot stop in time"""
     if ('2',hit) in _k: return _k[('2',hit)]

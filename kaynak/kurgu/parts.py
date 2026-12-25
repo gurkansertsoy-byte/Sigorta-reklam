@@ -101,5 +101,5 @@ def endshot(rate=1.,exp=.72):
     def post(o,t,T):
         # AgX rolls the white enamel off to light grey: lift only the bright neutral parts so the logo reads as white
         mn=o.min(2,keepdims=True); st=1-mn/np.maximum(o.max(2,keepdims=True),1e-4); a=np.clip((mn-.40)/.26,0,1); b=np.clip((st-.10)/.22,0,1); return o+.175*(a*a*(3-2*a))*(1-b*b*(3-2*b))
-    return cg('logo',exp=exp,bl=.06,rate=rate,lin=lin,post=post)
+    return cg('logo',exp=exp,bl=.06,rate=rate,lin=lin,post=post,src=104/5)      # 104 pictures for the 5 seconds
 def topshade(fn,a=.45,y0=240,y1=860,col=(0,0,0)): return lambda t,T: shade(fn(t,T),y0,y1,a,col)

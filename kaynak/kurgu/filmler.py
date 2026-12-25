@@ -15,17 +15,9 @@ APT=dict(k=(1.03,1.09),par=(10,0),dol=.05,hand=.8)
 def apt_off(t0=.95,fl=((.10,1.),(1.62,.85))):   # storm, then the power fails
     return ph('f1_apartman',**APT,mix=lambda t,T:(lambda v:(('f1_apartman',v),('f1_apt_off',1-v)))(flickoff(t,t0)),fx=(fx_flash(fl,.55),fx_rain(1.,1500,60,.35),TOP(.52)))
 def apt_on(t0=.12): return ph('f1_apartman',**dict(APT,k=(1.09,1.03)),mix=lambda t,T:(lambda v:(('f1_apt_ok',v),('f1_apt_off',(1-v)*.8)))(flick(t,t0)),fx=(TOP(.42),))
-def crash(n,k=(1.10,1.20),dx=(0,0),dy=(0,0),par=(14,0),fx=(),imp=1.):
-    base=ph(n,k=k,dx=dx,dy=dy,par=par,dol=.10,hand=1.2,fx=fx)
-    def fn(t,T):
-        q=math.exp(-t/.20)*imp; sx,sy,r=shake(t,40*q,4,3.); o=base(t,T)
-        if q>.03: o=xform(o,1+.05*math.exp(-t/.11)*imp,sx,sy,r*6*q)
-        if q>.14: k_=.006*q; o=np.dstack([xform(o[:,:,0],1+k_),o[:,:,1],xform(o[:,:,2],1-k_)])
-        return np.ascontiguousarray(o.astype('f4'))
-    return fn
 def F1():
     e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_fire(),(.5,.60)),('SU BASKINI','f1_su2',s_water,(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
-    sh=[(0,2.5,live('f1_far',k=(1.0,1.20),par=(8,0),dol=.22,fx=(fx_rain(1.,1300,70,.4),TOP(.45)))),(2.5,5.,crash('f1_kaza3',k=(1.0,1.09),fx=(fx_smoke('f1k',lambda: ell(625,985,150,230,60),.34,lit=lambda t,T:(.60,.72,.86)),fx_rain(.8,1250,60,.35),fx_gain(1.10),TOP(.46,700))),('flash',.20)),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
+    sh=[(0,5.,carp('1',2.5,fx=(fx_rain(.85,base=.03),TOP(.40,820)))),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
         (12.5,15.,live('f1_berber',k=(1.02,1.09),par=(14,0),fx=(TOP(.42),))),(15.,17.5,live('f1_aile',k=(1.10,1.02),par=(12,0),dol=.16,fx=(SKY((.22,.33,.47),.70),)),('x',.25)),(17.5,20.,live('f1_araba',k=(1.02,1.10),dx=(-8,-76),par=(18,0),fx=(TOP(.42),)),('x',.25)),(20.,e,Z.wide(),('x',.25)),(e,28.75,endshot(),('x',.30))]
     tx=[AI(.0,20.),big(.30,2.44,400,('KAZALAR',200)),big(1.02,2.44,590,rb('HABERSİZ GELİR!',138),x=91),big(5.95,7.40,400,('YA EVİNİZ?',230)),
         Tag(10.25,12.4,65,432,'KONUT SİGORTASI'),big(10.35,12.4,475,('EVİNİZ GÜVENDE',165)),Tag(12.65,14.9,65,432,'İŞYERİ SİGORTASI'),big(12.75,14.9,475,('İŞYERİNİZ GÜVENDE',150)),
@@ -35,7 +27,7 @@ def F1():
 # ---------- 2 kasko
 IT2=['Çarpma – Çarpışma','Hırsızlık ve Anahtar Kaybı','Dolu, Sel, Fırtına, Deprem','Limitsiz İMM','Cam Kırılması ve Mini Onarım','7/24 Yol Yardım ve Çekici','15 Güne Kadar İkame Araç']
 def F2():
-    e=12.5; sh=[(0,2.5,live('f2_cam',k=(1.02,1.24),par=(6,0),dol=.30,hand=2.2,fx=(fx_rain(.45),TOP(.45)))),(2.5,5.,crash('f2_kaza2',dx=(14,-14),fx=(fx_smoke('f2k',lambda: ell(840,770,250,190,70),.40,lit=lambda t,T:(1.,.70,.50)),TOP(.40))),('flash',.20)),(5.,7.5,live('f2_cekici',k=(1.02,1.08),dx=(16,-16),fx=(SKY((.12,.19,.28),.66,860),)),('black',.12)),(7.5,e,ph('f2_park',k=(1.0,1.07),dx=(-24,24),par=(22,0),fx=(fx_shade(.58,560,1240),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
+    e=12.5; sh=[(0,5.,carp('2',2.5,fx=(fx_rain(.55,base=.02),TOP(.42,820)))),(5.,7.5,live('f2_cekici',k=(1.02,1.08),dx=(16,-16),fx=(SKY((.12,.19,.28),.66,860),)),('black',.12)),(7.5,e,ph('f2_park',k=(1.0,1.07),dx=(-24,24),par=(22,0),fx=(fx_shade(.58,560,1240),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.44,400,('BAZEN',200)),big(.86,2.44,590,rb('FREN YETMEZ.',156),x=91),big(3.12,4.94,400,('KAZA ANINDA DEĞİL,',118)),big(3.70,4.94,530,rb('ÖNCEDEN GÜVENCEDE OLUN!',88),x=91),Tag(5.20,7.42,65,432,'FULL KASKO SİGORTASI'),big(5.32,7.42,475,('ARACINIZI VE',124),('BÜTÇENİZİ KORUYUN.',124)),big(7.62,12.42,400,('FULL KASKO',150)),Items(8.05,12.42,65,596,IT2,size=54,row=59,dt=.5)]+endcard(e,17.5,['Kaza Anında Değil,','Önceden Güvencede Olun!'])
     return Film('02-kasko',17.5,sh,tx,logo=[(.3,2.45,False),(2.7,12.5,False)])
 # ---------- 3 konut

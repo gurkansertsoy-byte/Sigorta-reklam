@@ -15,20 +15,20 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 
 | No | Film | Süre | Ne anlatıyor? |
 |---|---|---|---|
-| 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurda beyaz araba, kaza, elektriği giden yeni bir apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
-| 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda arkadan çarpma, çekici, full kasko teminatları |
+| 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurlu akşamda iki araba kavşakta gözümüzün önünde çarpışıyor, elektriği giden yeni bir apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
+| 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda öndeki araba fren yapıyor, arkadaki duramayıp çarpıyor; çekici, full kasko teminatları |
 | 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen modern bir salon, dört afet, bahçeli evin terasında akşam çayı |
 | 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": yeni bir apartmanın altındaki market, kıvılcım, sabah kepengi açan esnaf |
 | 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası hepiniz için.": kendiniz için de, eşiniz için de, çocuklarınız için de, aileniz için de |
 | 6 | `06-27-sirket.mp4` | 21 sn | "Teklif için 27 zile basmayın.": 27 şirket kapı zilinde tek tek geçiyor, sonunda tek kapı |
 | 7 | `07-police-yenileme.mp4` | 14,5 sn | "Poliçeniz ne zaman bitiyor?": koparmalı takvim 5'ten 0'a iniyor, "şimdi arayın" |
-| 8 | `08-kaza-aninda.mp4` | 24 sn | "Kaza yaptınız. İlk ne yapmalısınız?": 5 adımlık bilgi filmi |
+| 8 | `08-kaza-aninda.mp4` | 27 sn | "Kaza yaptınız. İlk ne yapmalısınız?": çarpışma baştan sona görünüyor, sonra 5 adım; katlanır telefon açılıp fotoğraf çekiyor, sizin gönderdiğiniz tutanak gerçekten dolduruluyor |
 | 9 | `09-dask.mp4` | 17,5 sn | "Deprem haber vermez.": DASK binayı korur, eşya için konut sigortası gerekir |
 | 10 | `10-dogum.mp4` | 16 sn | "Doğum teminatı ne zaman alınır?": hamilelikten önce konuşalım |
 | 11 | `11-tup-bebek.mp4` | 16 sn | "Tüp bebek tedavisini sigorta karşılar mı?": İstanbul'da bir çift, "sizin için soralım" |
 | 12 | `12-hayat.mp4` | 16,5 sn | "Bugün onu siz tutuyorsunuz.": baba ve kızı, hayat sigortası |
 
-Teknik bilgi: 1080x1920, saniyede 24 kare, H.264, AAC ses, -14,5 LUFS ses seviyesi. Müzik ve efektler bu filmler için üretildi; dışarıdan alınmış şarkı yok.
+Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviyesi. Müzik ve efektler bu filmler için üretildi; dışarıdan alınmış şarkı yok.
 
 ## Eski 8 filmde neyi değiştirdim?
 
@@ -56,9 +56,9 @@ Teknik bilgi: 1080x1920, saniyede 24 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 |---|---|---|
 | Fotoğraf gibi görüntüler | [FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Black Forest Labs | Apache 2.0 |
 | Görüntülerin hareketi | [LTX-2.3](https://huggingface.co/Lightricks/LTX-2.3), Lightricks | LTX-2 Community License (yıllık geliri 10 milyon doların altındaki işletmelere ücretsiz ticari kullanım; yapay zekâ olduğu belirtilmeli) |
-| Derinlik ve kamera hareketi | [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) | Apache 2.0 |
+| Ara kareler (60 kare) | [RIFE](https://github.com/hzwer/ECCV2022-RIFE) | MIT |
 | Büyütme | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD 3-Clause |
-| Logo, zil paneli ve takvim (3 boyutlu) | [Blender](https://www.blender.org) Cycles | GPL (yalnızca program için, filmleri kapsamaz) |
+| Logo, zil paneli, takvim ve katlanır telefon (3 boyutlu) | [Blender](https://www.blender.org) Cycles | GPL (yalnızca program için, filmleri kapsamaz) |
 | Yazı tipleri | Barlow ve Barlow Condensed, The Barlow Project Authors | SIL Open Font License |
 | Enstrüman sesleri | MuseScore General; S. Christian Collins, Frank Wen ve katkıda bulunanlar | MIT, bazı bölümler CC0 ve kamu malı |
 

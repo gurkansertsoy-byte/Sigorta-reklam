@@ -192,12 +192,12 @@ class Duman:
 # ---------- the whole scene
 class Kaza:
     """A,B: cars (Araba) ; co: touching corners in car coordinates ; adv: how far each car still drives from its photo position to the first touch ; v: speeds at the touch (m/s) ; hit: moment of the touch in the film shot"""
-    def __init__(s,cam,yol,A,B,co,adv,v,hit,win,mu=.80,slow=((0,.21),(.20,.25),(.55,.72),(1.,.95)),fren=(6.5,.52),yon=(None,None),iz=True,puddle=None,seed=3,cols=None,wet=False,smoke=(.62,.63,.65),light=(1.,1.,1.),glow=None,sub=7,shutter=.5,order=None,debris=150,k=5.2e5,buhar=(),yer0=None):
+    def __init__(s,cam,yol,A,B,co,adv,v,hit,win,mu=.80,slow=((0,.21),(.20,.25),(.55,.72),(1.,.95)),fren=(6.5,.52),yon=(None,None),iz=True,puddle=None,seed=3,cols=None,wet=False,smoke=(.62,.63,.65),light=(1.,1.,1.),glow=None,sub=7,shutter=.5,order=None,debris=150,k=5.2e5,buhar=(),yer0=None,I=(1750.,1900.)):
         s.cam,s.c,s.hit,s.win,s.sub,s.sh,s.wet,s.glow,s.light,s.smk=cam,(A,B),hit,win,sub,shutter,wet,glow,light,smoke; s.bg=lin(yol).astype('f4'); s.iz=iz; s.order=order; s.fren=list(fren) if isinstance(fren[0],(tuple,list)) else [fren,fren]
         hd=lambda y: np.array([math.sin(y),math.cos(y)]); s.p0=[]
         for c,a in zip(s.c,adv): h=hd(c.pose0[2])*a; s.p0.append((c.pose0[0]+h[0],c.pose0[1]+h[1],c.pose0[2]))
         if yer0: s.p0=[tuple(p) for p in yer0]      # places at the first touch given directly
-        s.dt=1/1920; s.t,pa,pb,s.cr,s.dm=fizik(s.p0[0],s.p0[1],v[0],v[1],co[0],co[1],mu=mu,T=3.2,k=k); s.post=[pa,pb]; n=int(3.2/s.dt); s.pre=[]; s.dist=[]
+        s.dt=1/1920; s.t,pa,pb,s.cr,s.dm=fizik(s.p0[0],s.p0[1],v[0],v[1],co[0],co[1],mu=mu,T=3.2,k=k,I=I); s.post=[pa,pb]; n=int(3.2/s.dt); s.pre=[]; s.dist=[]
         for j in(0,1):      # the way to the crash, worked out backwards
             tb=np.arange(n)*s.dt; vv=v[j]+s.fren[j][0]*np.minimum(tb,s.fren[j][1]); d=np.cumsum(vv)*s.dt; yo=yon[j]; y=s.p0[j][2]+(np.array([yo(x) for x in -tb[::16]]).repeat(16)[:n] if yo else np.zeros(n)); x=s.p0[j][0]-np.cumsum(np.sin(y)*vv)*s.dt; z=s.p0[j][1]-np.cumsum(np.cos(y)*vv)*s.dt; s.pre.append(np.stack([x,z,y],1)); s.dist.append(d)
         s.post_d=[np.cumsum((np.diff(p[:,:2],axis=0,prepend=p[:1,:2])*np.stack([np.sin(p[:,2]),np.cos(p[:,2])],1)).sum(1)) for p in s.post]
@@ -285,7 +285,7 @@ class Farlar:
                 p=yer(np.array([[a,b,h]]),pose,K.dip(j,ta))[0]; dist=math.hypot(p[0],p[2]); u,v=to(s.cam.pr(p)); 
                 if not(-400<u<W+400 and -400<v<H+400): continue
                 k=on*max(0.,(fc-.35)/.65)**2.2; col=s.col[j]; pxm=s.cam.f/dist*z
-                for R,I in((.10*pxm+2.6*z,2.6),(.34*pxm+9*z,.34),(1.0*pxm+46*z,.050),(3.0*pxm+150*z,.010)):
+                for R,I in((.10*pxm+2.6*z,2.6),(.34*pxm+9*z,.34),(1.0*pxm+46*z,.038),(3.0*pxm+150*z,.0045)):
                     x0,y0,x1,y1=max(0,int(u-3*R)),max(0,int(v-3*R)),min(W,int(u+3*R)+1),min(H,int(v+3*R)+1)
                     if x1<=x0 or y1<=y0: continue
                     q=np.exp(-((np.arange(x0,x1)-u)/R)**2)[None]*np.exp(-((np.arange(y0,y1)-v)/R)**2)[:,None]; o[y0:y1,x0:x1]+=(q*I*k*s.fl)[:,:,None].astype('f4')*col

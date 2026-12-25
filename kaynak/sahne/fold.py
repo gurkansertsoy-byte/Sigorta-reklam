@@ -64,10 +64,13 @@ if __name__=='__main__':
     try: s.view_settings.look='None'
     except Exception: pass
     root,sp,(ti,bi),(tc,bc)=build(); set_cam(q,W,H); world_color(s,(.55,.58,.62),.55); top=area((0,22,26),(0,0,0),26,5200,color=(.93,.96,1.),size_y=14); area((-26,4,16),(0,0,0),14,900,size_y=22,color=(.95,.97,1.)); area((20,-14,10),(0,0,0),10,260,color=(1.,.96,.92))
+    for j,v in enumerate(q['phi']):      # the whole movement as key frames, so that the quick part gets real motion blur
+        fold(root,sp,v); root.keyframe_insert('rotation_euler',frame=j+1); sp.keyframe_insert('rotation_euler',frame=j+1)
+    s.render.use_motion_blur=True; s.render.motion_blur_shutter=q.get('shutter',.5)
     for i in range(int(a),int(b or a)+1):
         p=f'{out}/{i:04d}.png'
         if os.path.exists(p): continue
-        fold(root,sp,q['phi'][min(i,len(q['phi'])-1)])
+        s.frame_set(min(i,len(q['phi'])-1)+1)
         for t,b_,n in((ti,bi,'inner'),(tc,bc,'cover')):
             f=q['tex']%(n,i) if q.get('tex') else ''
             if f and os.path.exists(f): im=bpy.data.images.load(f,check_existing=True); im.colorspace_settings.name='sRGB'; t.image=im; b_.inputs['Emission Strength'].default_value=q.get('glow',1.)

@@ -190,15 +190,16 @@ def vid(n,sp=1.,t0=0.,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.5,fx=(),seed=1):
         for g in fx: o=g(o,t,T,v)
         return np.ascontiguousarray(o.astype('f4'))
     return fn
-import json
-LAST=json.load(open('/opt/ad/src/last.json'))      # clips that are only good up to this picture
-def live(n,sp=None,t0=None,tail=.30,vfx=None,skip=2,**k):
-    """the clip when it exists (slowed down just enough to fill the shot; its first two pictures still stand and are left out), otherwise the photo with the depth camera"""
-    if not has(n): return ph(n,**k)
+import json,sys
+sys.path.append('/opt/ad/src')
+def live(n,tail=.30,vfx=None,hiz=1.,**k):
+    """photo whose people (or wheels, hands ...) really move: the moving cut-outs of src/parca.py, played just slowly enough to fill the shot ; as long as they are missing: the photo with the depth camera"""
+    import parca; L=[a for a,q in parca.P.items() if q['k']==n]
+    if not L or not all(os.path.exists(f'/opt/ad/clip/{a}_60.npy') for a in L): return ph(n,**k)
     q={a:b for a,b in k.items() if a in('dx','dy','fx')}
     if vfx is not None: q['fx']=vfx
     kk=tuple(1+(x-1)*.6 for x in k.get('k',(1.,1.06)))
-    return lambda t,T: vid(n,sp or min(1.,(LAST.get(n,len(clip_(n))-1)-skip)/24/(T+tail)),skip/24 if t0 is None else t0,k=kk,hand=.5*k.get('hand',1.),**q)(t,T)
+    return lambda t,T: canli(n,L,k=kk,hand=.5*k.get('hand',1.),sp=min(hiz,min((bolge(a).n-1)/60 for a in L)/(T+tail)),**q)(t,T)
 
 # ---------- second version: the photo itself stays as sharp as it is, only cut-outs of it move (src/bolge.py -> src/bolge60.py: 60 pictures a second in film size)
 _b={}
