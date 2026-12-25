@@ -19,6 +19,7 @@ while True:
         if os.path.exists('/opt/ad/kstop'): break
         time.sleep(3); continue
     if not j: continue
+    open('/opt/ad/kq.now','w').write(j if j!='DUR' else '')      # film.sh puts an unfinished job back into the queue
     if j=='DUR': print('DUR',flush=True); break      # give the memory back (another model has its turn, see yonet.sh)
     if j[:2]=='B ' or j[:5]=='PREP ':      # "B plate file": base photo with its first repairs (fix0.json) -> b_<plate>.png, the picture the new neighbourhood is painted into ; "PREP plate": finished photo -> film plate
         try:

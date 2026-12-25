@@ -124,8 +124,8 @@ def _code(film):
     if len(E)!=len(film.shots): E=[g]*len(film.shots)
     for x in E: g=g.replace(x,'')
     h.update(g.encode())
-    for p in sorted(glob.glob('/opt/ad/conf/*.npy')):      # 3D pictures: the calendar belongs to film 7, the bell panel to film 6, the logo to all
-        if dict(takvim='07',zil='06').get(os.path.basename(p).split('_')[0],film.name[:2])==film.name[:2]: q=os.stat(p); h.update(f'{p}{q.st_mtime_ns}{q.st_size}'.encode())
+    for p in sorted(glob.glob('/opt/ad/conf/*.npy')):      # 3D pictures: the calendar belongs to film 7, the bell panel to films 1 and 6, the logo to all
+        if film.name[:2] in dict(takvim='07',zil='01 06').get(os.path.basename(p).split('_')[0],film.name): q=os.stat(p); h.update(f'{p}{q.st_mtime_ns}{q.st_size}'.encode())
     # crash, phone and report scenes: their own code and pictures count only for the shots that use them
     def dosya(*L):
         q=hashlib.sha1()

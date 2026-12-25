@@ -20,7 +20,7 @@ def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None,t
         cx,cy,k=cam(t,T); a=val(amb,t,T); x=win('a',cx,cy,k)*np.array((.86,.94,1.08),'f4')*a; w=weights(on(t,T),cy,k)[:,None,None]; x=x+win('b',cx,cy,k)*w; s=val(sheen,t,T)
         if s: x=x+win('c',cx,cy,k)*s
         if mb:
-            v=abs(cam(t+1/120,T)[1]-cam(t-1/120,T)[1])*k*mb*1.6
+            v=abs(cam(t+1/120,T)[1]-cam(t-1/120,T)[1])*k*mb*1.1      # exposure a good half of one picture: the names stay as sharp as such a fast move allows
             if v>2: x=cv2.blur(x,(1,int(v)|1),borderType=cv2.BORDER_REPLICATE)
         if blur:
             d=np.clip((np.abs(np.arange(H,dtype='f4')-focus)-250)/620,0,1)[:,None,None]*blur; b1=gb(x,5); b2=gb(x,14); x=np.where(d<.5,x*(1-d*2)+b1*d*2,b1*(2-2*d)+b2*(2*d-1))
