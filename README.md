@@ -1,7 +1,5 @@
 # Demirağ Sigorta Acenteliği reklam filmleri
 
-> **Durum (25 Aralık 2026):** 12 filmin hepsi hazır ve kullanılabilir. 2 ve 8 dışındaki filmlerde insanlar gerçekten hareket ediyor; bu iki filmin hareketli son sürümü de geliyor.
-
 Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi sesli ve yazılı; ses kapalıyken de anlaşılıyor.
 
 ## Nereden başlamalı?

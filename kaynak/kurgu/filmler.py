@@ -92,7 +92,7 @@ def F8():
     ts=[2.5,6.25,9.375,12.5,15.625,18.75]; e=ts[-1]; s=lambda n,a=.55,**k: live(n,**dict(dict(k=(1.02,1.09),par=(14,0),fx=(TOP(a,960),)),**k)); sh_t=1.5625
     def shot3(t,T):
         o=s('f8_foto',k=(1.0,1.08))(t,T); d=t-sh_t; return o*(1-.75*math.exp(-abs(d)/.022))+(.55*math.exp(-d/.07) if d>0 else 0)
-    sh=[(0,2.5,crash('f8_kaza',k=(1.0,1.08),fx=(TOP(.42),),imp=.7),('flash',.16)),(2.5,ts[1],s('f8_ucgen'),('whip',.22)),(ts[1],ts[2],s('f8_ara112',k=(1.04,1.08),dx=(-20,-72)),('whip',.22)),(ts[2],ts[3],shot3,('whip',.22)),(ts[3],ts[4],s('f8_tutanak2',k=(1.0,1.07)),('whip',.22)),(ts[4],e,s('f8_acente'),('whip',.22)),(e,e+5.,endshot(),('x',.30))]
+    sh=[(0,2.5,crash('f8_kaza',k=(1.0,1.08),fx=(TOP(.42),),imp=.7),('flash',.16)),(2.5,ts[1],s('f8_ucgen'),('whip',.22)),(ts[1],ts[2],s('f8_ara112',k=(1.04,1.08),dx=(-20,-72),fx=(SKY((.17,.18,.19),.93,640),TOP(.45,900))),('whip',.22)),(ts[2],ts[3],shot3,('whip',.22)),(ts[3],ts[4],s('f8_tutanak2',k=(1.0,1.07)),('whip',.22)),(ts[4],e,s('f8_acente'),('whip',.22)),(e,e+5.,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.38,400,('KAZA YAPTINIZ.',150)),big(.82,2.38,545,rb('İLK NE YAPMALISINIZ?',112),x=91),Steps(2.6,e-.05,ts,y=256),
         Step(2.72,ts[1]-.12,1,['DÖRTLÜLERİ YAKIN,','REFLEKTÖRÜ KOYUN.'],'Önce kendi güvenliğiniz.',size=100),Step(ts[1]+.2,ts[2]-.12,2,['YARALI VARSA','HEMEN 112’Yİ ARAYIN.'],size=100),Step(ts[2]+.2,ts[3]-.12,3,['ARAÇLARI ÇEKMEDEN','FOTOĞRAF ÇEKİN.'],size=100),Step(ts[3]+.2,ts[4]-.12,4,['TUTANAĞI DOLDURUN,','İKİ TARAF DA İMZALASIN.'],size=100),Step(ts[4]+.2,e-.12,5,['SİGORTA ACENTENİZİ','ARAYIN.'],size=100)]+endcard(e,e+5.,['Kaydedin, Lazım Olur.'],cta='7/24 DESTEK')
     return Film('08-kaza-aninda',e+5.,sh,tx,logo=[(.3,2.4,False),(2.75,e-.05,False)])
