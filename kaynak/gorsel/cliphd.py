@@ -49,7 +49,7 @@ def hd(name,plate,sig=2.6,th=4,idx=None,log=True,y0=None):
         u=sr.up(V[i],RW,RH,th=th); lo=gb(u,sig); f=cv2.resize(F[i],(RW,RH),interpolation=cv2.INTER_CUBIC); m=np.clip(gb(cv2.resize(M[i],(RW,RH),interpolation=cv2.INTER_LINEAR),3),0,1)[:,:,None]; d=cv2.remap(hp,X+f[:,:,0]*kx,Y+f[:,:,1]*ky,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); a=np.clip(lo+d*m+(u-lo)*(1-m)*1.15,0,1)
         if y0>=0:
             b=B[i].copy(); q=np.float64([[b[0,0],b[0,1]*kx/ky,b[0,2]*kx],[b[1,0]*ky/kx,b[1,1],b[1,2]*ky]]); q[0,2]-=q[0,1]*r0; q[1,2]+=r0-q[1,1]*r0         # small region coordinates -> whole plate
-            bg=cv2.warpAffine(P,q,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE); z=slice(r0+e//4,r0+e); g=np.clip((a[e//4:e].reshape(-1,3).mean(0)+.02)/(bg[z].reshape(-1,3).mean(0)+.02),.8,1.25); g0=g if g0 is None else g0*.6+g*.4; out=np.clip(bg*g0,0,1); out[r0:r0+RH]=out[r0:r0+RH]*(1-R)+a*R; a=out
+            bg=cv2.warpAffine(P,q,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT_101); z=slice(r0+e//4,r0+e); g=np.clip((a[e//4:e].reshape(-1,3).mean(0)+.02)/(bg[z].reshape(-1,3).mean(0)+.02),.8,1.25); g0=g if g0 is None else g0*.6+g*.4; out=np.clip(bg*g0,0,1); out[r0:r0+RH]=out[r0:r0+RH]*(1-R)+a*R; a=out
         o.append(cv2.imencode('.jpg',(np.clip(a,0,1)*255+.5).astype('u1')[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,97,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])[1].reshape(-1))
     pack(CL+name+'_hd.npy',o)
     if log: print('HD',name,'motion tracked for %.0f %% of the picture'%(100*M.mean()),'track %.1fs, pictures %.1fs'%(t1-t,time.time()-t1),('camera moved %.1f px'%np.abs(B[:,:,2]).max()) if y0>=0 else '',flush=True)
