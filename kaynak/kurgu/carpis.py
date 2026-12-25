@@ -128,14 +128,16 @@ def ayarla(obs,cars,f0,th0,h0,cx,cy,w_f=.2,ufuk=None):
     for (x,z,y) in cars: p0+=[x,z,y,0,0,0]
     s=least_squares(res,p0,loss='soft_l1',f_scale=4.,max_nfev=4000); k,q=un(s.x); e=np.array(res(s.x)); return k,[tuple(c[:3]) for c in q],[np.exp(c[3:]) for c in q],e
 # ---------- the crash itself: two bodies, corners made of tin, tyres that rub
-def fizik(A,B,vA,vB,cA,cB,k=5.2e5,mu=.72,T=2.2,dt=1/1920,m=(1230.,1280.),I=(1750.,1900.),fr=.25,R=.36):
-    """A,B: pose x,z,heading at first touch ; v: speed (m/s, forward) ; c: touching corner (a,b) in car coordinates -> arrays t, pose A, pose B, crush 0..1 (first index = moment of touch)"""
+def fizik(A,B,vA,vB,cA,cB,k=5.2e5,mu=.72,T=2.2,dt=1/1920,m=(1230.,1280.),I=(1750.,1900.),fr=.25,R=.36,sert=False):
+    """A,B: pose x,z,heading at first touch ; v: speed (m/s, forward) ; c: touching corner (a,b) in car coordinates ; sert: the bent metal stays bent, a second push meets full resistance (one car behind the other) -> arrays t, pose A, pose B, crush 0..1 (first index = moment of touch)"""
     P=[np.array(A,float),np.array(B,float)]; hd=lambda y: np.array([math.sin(y),math.cos(y)]); lf=lambda y: np.array([-math.cos(y),math.sin(y)]); V=[hd(A[2])*vA,hd(B[2])*vB]; w=[0.,0.]; c=[(q[0]-R*.7*np.sign(q[0]),q[1]-(R*.7*np.sign(q[1]) if abs(q[1])>R*.7 else 0)) for q in(cA,cB)]; n=int(T/dt); O=[[],[],[]]; dm=0.; D0=None
     for i in range(n):
         r=[hd(P[j][2])*c[j][0]+lf(P[j][2])*c[j][1] for j in(0,1)]; X=[P[j][:2]+r[j] for j in(0,1)]; d=X[1]-X[0]; l=np.linalg.norm(d)+1e-9; u=d/l
+        if sert: u=-hd(P[0][2]); l=float(d@u)      # flat tail against flat front: they push along the first car and cannot slip past each other
         if D0 is None: D0=l
         pen=max(0.,D0-l); vr=[V[j]+w[j]*np.array([r[j][1],-r[j][0]]) for j in(0,1)]; rel=vr[1]-vr[0]; cl=-(rel@u); F=0.
         if pen>0: F=k*pen if cl>0 and pen>=dm*.995 else k*pen*.10*(pen/max(dm,1e-6))**2
+        if sert and pen<dm*.995: q=(pen/max(dm,1e-6)-.90)/.10; F=k*dm*max(0.,q)*(1. if cl>0 else .35)
         dm=max(dm,pen); t_=np.array([-u[1],u[0]]); vt=rel@t_; ft=-fr*F*math.tanh(vt/.3); f=[-u*F-t_*ft,u*F+t_*ft]
         for j in(0,1):
             acc=f[j]/m[j]; tq=r[j][1]*f[j][0]-r[j][0]*f[j][1]; al=tq/I[j]
@@ -201,12 +203,12 @@ class Duman:
 # ---------- the whole scene
 class Kaza:
     """A,B: cars (Araba) ; co: touching corners in car coordinates ; adv: how far each car still drives from its photo position to the first touch ; v: speeds at the touch (m/s) ; hit: moment of the touch in the film shot"""
-    def __init__(s,cam,yol,A,B,co,adv,v,hit,win,mu=.80,slow=((0,.21),(.20,.25),(.55,.72),(1.,.95)),fren=(6.5,.52),yon=(None,None),iz=True,puddle=None,seed=3,cols=None,wet=False,smoke=(.62,.63,.65),light=(1.,1.,1.),glow=None,sub=7,shutter=.5,order=None,debris=150,k=5.2e5,buhar=(),yer0=None,I=(1750.,1900.)):
+    def __init__(s,cam,yol,A,B,co,adv,v,hit,win,mu=.80,slow=((0,.21),(.20,.25),(.55,.72),(1.,.95)),fren=(6.5,.52),yon=(None,None),iz=True,puddle=None,seed=3,cols=None,wet=False,smoke=(.62,.63,.65),light=(1.,1.,1.),glow=None,sub=7,shutter=.5,order=None,debris=150,k=5.2e5,buhar=(),yer0=None,I=(1750.,1900.),toz_arka=False,sert=False):
         s.cam,s.c,s.hit,s.win,s.sub,s.sh,s.wet,s.glow,s.light,s.smk=cam,(A,B),hit,win,sub,shutter,wet,glow,light,smoke; s.bg=lin(yol).astype('f4'); s.iz=iz; s.order=order; s.fren=list(fren) if isinstance(fren[0],(tuple,list)) else [fren,fren]
         hd=lambda y: np.array([math.sin(y),math.cos(y)]); s.p0=[]
         for c,a in zip(s.c,adv): h=hd(c.pose0[2])*a; s.p0.append((c.pose0[0]+h[0],c.pose0[1]+h[1],c.pose0[2]))
         if yer0: s.p0=[tuple(p) for p in yer0]      # places at the first touch given directly
-        s.dt=1/1920; s.t,pa,pb,s.cr,s.dm=fizik(s.p0[0],s.p0[1],v[0],v[1],co[0],co[1],mu=mu,T=3.2,k=k,I=I); s.post=[pa,pb]; n=int(3.2/s.dt); s.pre=[]; s.dist=[]
+        s.dt=1/1920; s.t,pa,pb,s.cr,s.dm=fizik(s.p0[0],s.p0[1],v[0],v[1],co[0],co[1],mu=mu,T=3.2,k=k,I=I,sert=sert); s.post=[pa,pb]; n=int(3.2/s.dt); s.pre=[]; s.dist=[]
         for j in(0,1):      # the way to the crash, worked out backwards
             tb=np.arange(n)*s.dt; vv=v[j]+s.fren[j][0]*np.minimum(tb,s.fren[j][1]); d=np.cumsum(vv)*s.dt; yo=yon[j]; y=s.p0[j][2]+(np.array([yo(x) for x in -tb[::16]]).repeat(16)[:n] if yo else np.zeros(n)); x=s.p0[j][0]-np.cumsum(np.sin(y)*vv)*s.dt; z=s.p0[j][1]-np.cumsum(np.cos(y)*vv)*s.dt; s.pre.append(np.stack([x,z,y],1)); s.dist.append(d)
         s.post_d=[np.cumsum((np.diff(p[:,:2],axis=0,prepend=p[:1,:2])*np.stack([np.sin(p[:,2]),np.cos(p[:,2])],1)).sum(1)) for p in s.post]
@@ -215,7 +217,7 @@ class Kaza:
         s.par=Parcalar(s.at,vm*.8,cols or [(.02,.02,.022),(.05,.05,.055),(.30,.30,.31)],debris,seed,wet=wet)
         r=np.random.default_rng(seed); Q=[]
         for i in range(16): a=r.uniform(0,6.28); sp=r.uniform(.5,2.2); Q.append((r.uniform(0,.05),s.at[0]+r.normal()*.2,.35+r.random()*.3,s.at[1]+r.normal()*.2,math.cos(a)*sp,r.uniform(.2,1.),math.sin(a)*sp,.16,.55,r.uniform(.7,1.5),r.uniform(.10,.26)))
-        s.du=Duman(Q,seed); s.co=co; s.v=v; s.buhar=list(buhar)
+        s.du=Duman(Q,seed); s.co=co; s.v=v; s.buhar=list(buhar); s.toz_arka=toz_arka
     def tau(s,t): d=t-s.hit; return d if d<0 else float(np.interp(d,s.sq,s.st))
     def pose(s,j,ta):
         if ta<0: i=min(int(-ta/s.dt),len(s.pre[j])-1); return s.pre[j][i],-s.dist[j][i]
@@ -260,10 +262,16 @@ class Kaza:
             for j in(0,1): s.c[j].golge(o,vw,P[j][0])
             if ta>0: hid=s.par.gizli(s.cam,ta,[(P[j][0],s.c[j].g.L,s.c[j].g.B,s.c[j].g.H) for j in(0,1)]); s.par.ciz(o,s.cam,vw,ta,False,s.light,hid=hid)
             od=s.order or sorted((0,1),key=lambda j: -P[j][0][1])
-            for j in od: s.c[j].ciz(o,vw,P[j][0],s.dip(j,ta),P[j][1]/s.c[j].r,cr,min(1.,max(0.,(cr-.06)/.90)))
+            for j in od:
+                s.c[j].ciz(o,vw,P[j][0],s.dip(j,ta),P[j][1]/s.c[j].r,cr,min(1.,max(0.,(cr-.06)/.90)))
+                for b in s.buhar:
+                    if b.arka and b.j==j: b.ciz(s,o,vw,ta,s.smk)
+                if ta>0 and s.toz_arka and j==od[0]: s.du.ciz(o,s.cam,vw,ta,s.smk)
             if s.glow: o=s.glow(s,o,vw,P,ta)
-            if ta>0: s.par.ciz(o,s.cam,vw,ta,True,s.light,hid=hid); s.du.ciz(o,s.cam,vw,ta,s.smk)
-            for b in s.buhar: b.ciz(s,o,vw,ta,s.smk)
+            if ta>0: s.par.ciz(o,s.cam,vw,ta,True,s.light,hid=hid)
+            if ta>0 and not s.toz_arka: s.du.ciz(o,s.cam,vw,ta,s.smk)
+            for b in s.buhar:
+                if not b.arka: b.ciz(s,o,vw,ta,s.smk)
             acc+=o
         return acc/n
 def ezik(L,B,Hh,sg,d,r=(.62,.55)):
@@ -282,6 +290,12 @@ def titret(t,t0,amp=16,seed=4):
     if d<0: return 0.,0.
     q=amp*math.exp(-d/.16); return q*(math.sin(d*61+seed)*.7+math.sin(d*37+1.3)*.5),q*(math.sin(d*53+2.1)*.7+math.sin(d*43+seed*2)*.5)
 # ---------- night: head lamps, their glare and their mirror image on the wet road
+def acik(cam,P,pose,g,ay=False):
+    """share of the points P (world) that the camera sees past another car (body and cabin as two boxes ; ay: also past its mirror image in the wet road)"""
+    C=np.array([0,cam.h,0.]); x,z,y=pose; q=lambda Q: np.stack([(Q[:,0]-x)*math.sin(y)+(Q[:,2]-z)*math.cos(y),-(Q[:,0]-x)*math.cos(y)+(Q[:,2]-z)*math.sin(y),Q[:,1]],1); a=q(C[None])[0]; d=q(P)-a; d=np.where(np.abs(d)<1e-9,1e-9,d); h=np.zeros(len(P),bool); B=[((-.47*g.L,-.45*g.B,.05),(.47*g.L,.45*g.B,.60*g.H)),((-.46*g.L,-.38*g.B,.5*g.H),(.18*g.L,.38*g.B,.95*g.H))]
+    if ay: B+=[((l[0],l[1],-u[2]),(u[0],u[1],-l[2])) for l,u in B]
+    for l,u in B: t0=(np.array(l)-a)/d; t1=(np.array(u)-a)/d; n=np.minimum(t0,t1).max(1); f=np.maximum(t0,t1).min(1); h|=(n<f)&(n<.985)&(f>0)
+    return 1-h.mean()
 class Farlar:
     """lamps: per car a list of (a,b,c,power,breaks) ; ufuk: height of the horizon in plate pixels ; col: colour of the light"""
     def __init__(s,cam,shape,lamps,col=((1.,.80,.50),(1.,.80,.50)),ufuk=1100,flare=1.,wet=1.,seed=8,dark=.10):
@@ -299,22 +313,23 @@ class Farlar:
                 on=pw
                 if br and ta>0: on*=max(0.,1-ta/.03) if ta<.03 else 0. if ta>.17 else (.42 if .055<ta<.075 else .22 if .11<ta<.122 else .04)*(1-ta/.17)      # breaks, flickers twice weakly, dark
                 if on<=0: continue
-                p=yer(np.array([[a,b,h]]),pose,K.dip(j,ta))[0]; dist=math.hypot(p[0],p[2]); u,v=to(s.cam.pr(p)); 
+                p=yer(np.array([[a,b,h]]),pose,K.dip(j,ta))[0]; dist=math.hypot(p[0],p[2]); u,v=to(s.cam.pr(p)); dg=np.array([[i*.09*-math.cos(pose[2]),k_*.06,i*.09*math.sin(pose[2])] for i in(-1,0,1) for k_ in(-1,0,1)]); ot=K.c[1-j].g; op=P[1-j][0]; v1=acik(s.cam,p+dg,op,ot); v2=acik(s.cam,(p+dg)*np.array([1,-1,1]),op,ot,True)      # hidden behind the other car?
+
                 if not(-400<u<W+400 and -400<v<H+400): continue
                 k=on*max(0.,(fc-.35)/.65)**2.2; col=s.col[j]; pxm=s.cam.f/dist*z
                 for R,I in((.10*pxm+2.6*z,2.6),(.34*pxm+9*z,.34),(1.0*pxm+46*z,.038),(3.0*pxm+150*z,.0045)):
                     x0,y0,x1,y1=max(0,int(u-3*R)),max(0,int(v-3*R)),min(W,int(u+3*R)+1),min(H,int(v+3*R)+1)
                     if x1<=x0 or y1<=y0: continue
-                    q=np.exp(-((np.arange(x0,x1)-u)/R)**2)[None]*np.exp(-((np.arange(y0,y1)-v)/R)**2)[:,None]; o[y0:y1,x0:x1]+=(q*I*k*s.fl)[:,:,None].astype('f4')*col
+                    q=np.exp(-((np.arange(x0,x1)-u)/R)**2)[None]*np.exp(-((np.arange(y0,y1)-v)/R)**2)[:,None]; o[y0:y1,x0:x1]+=(q*I*k*s.fl*(v1 if I>.02 else max(v1,.3)))[:,:,None].astype('f4')*col
                 if s.wet:      # mirror image: under the lamp, drawn out towards the camera
                     m=to(s.cam.pr(np.array([p[0],-p[1],p[2]]))); g=to(s.cam.pr(np.array([p[0],0,p[2]]))); Ry=max(6.,(m[1]-g[1])*1.25+20*z); cyv=m[1]+Ry*.25; Rx=.135*pxm+4*z; x0,y0,x1,y1=max(0,int(u-3.2*Rx)),max(0,int(g[1])),min(W,int(u+3.2*Rx)+1),min(H,int(cyv+2.6*Ry)+1)
                     if x1<=x0 or y1<=y0: continue
                     xs=np.arange(x0,x1); ys=np.arange(y0,y1); wd=Rx*(.72+.55*np.clip((ys-g[1])/(3*Ry),0,1.4)); e=np.exp(-((xs[None]-u)/wd[:,None])**2)*np.exp(-((ys-cyv)/Ry)**2)[:,None]*np.clip((ys-g[1])/(.25*Ry),0,1)[:,None]
-                    M=np.array([[1/z,0,X0+x0/z],[0,1/z,Y0+y0/z]],'f4'); t=cv2.warpAffine(s.T,M,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT_101); o[y0:y1,x0:x1]+=((e*t*.46*k*s.wet)[:,:,None]*col).astype('f4')
+                    M=np.array([[1/z,0,X0+x0/z],[0,1/z,Y0+y0/z]],'f4'); t=cv2.warpAffine(s.T,M,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT_101); o[y0:y1,x0:x1]+=((e*t*.46*k*s.wet*v2)[:,:,None]*col).astype('f4')
         return o
 class Buhar:
-    """steam from a broken radiator / dust: puffs that leave a point of a car (index j, car coordinates) from t0 on"""
-    def __init__(s,j,at,t0=.10,rate=9.,T=4.,k=.10,seed=5,vy=.75,size=.16,grow=.55): r=np.random.default_rng(seed); n=int(T*rate); s.j=j; s.at=np.array(at,float); s.q=[(t0+i/rate+r.uniform(0,.6/rate),r.normal()*.18,r.normal()*.10,vy*r.uniform(.7,1.25),r.normal()*.14,r.normal()*.10,size*r.uniform(.7,1.4),grow*r.uniform(.8,1.3),r.uniform(1.1,1.9),k*r.uniform(.6,1.3)) for i in range(n)]; s.seed=seed
+    """steam from a broken radiator / dust: puffs that leave a point of a car (index j, car coordinates) from t0 on ; arka: rises behind the car that is drawn after this one"""
+    def __init__(s,j,at,t0=.10,rate=9.,T=4.,k=.10,seed=5,vy=.75,size=.16,grow=.55,arka=False): r=np.random.default_rng(seed); n=int(T*rate); s.j=j; s.arka=arka; s.at=np.array(at,float); s.q=[(t0+i/rate+r.uniform(0,.6/rate),r.normal()*.18,r.normal()*.10,vy*r.uniform(.7,1.25),r.normal()*.14,r.normal()*.10,size*r.uniform(.7,1.4),grow*r.uniform(.8,1.3),r.uniform(1.1,1.9),k*r.uniform(.6,1.3)) for i in range(n)]; s.seed=seed
     def ciz(s,K,o,vw,ta,col):
         if ta<=0: return o
         L=[]
