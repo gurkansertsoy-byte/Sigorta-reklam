@@ -15,6 +15,8 @@ def load(k):
     for r in FIX.get(k,[]):
         if r[0]=='poly':      # ('poly',[[x,y],...],s): made-up lettering on a sign becomes an unreadable, softly blurred sign
             pt=np.array([[x*w,y*h] for x,y in r[1]]); m=np.zeros((h,w),'u1'); cv2.fillPoly(m,[np.round(pt).astype('i4')],1); m=m.astype('f4'); s_=r[2]; f=a.astype('f4'); n=cv2.GaussianBlur(f*m[:,:,None],(0,0),s_); d=cv2.GaussianBlur(m,(0,0),s_)[:,:,None]; b=n/np.maximum(d,1e-3); e=cv2.GaussianBlur(m,(0,0),1.)[:,:,None]; a=(f*(1-e)+b*e+.5).clip(0,255).astype('u1'); continue
+        if r[0]=='darkpoly':     # [[points],brightness,feather,colour kept 0..1]: an outline goes dark and loses its warm colour (a lit window or a light strip during a power cut)
+            pt=np.round(np.array([[x*w,y*h] for x,y in r[1]])).astype('i4'); m=np.zeros((h,w),'u1'); cv2.fillPoly(m,[pt],1); m=cv2.GaussianBlur(m.astype('f4'),(0,0),r[3])[:,:,None]; f=a.astype('f4'); g=f.mean(2,keepdims=True)*np.array((1.14,1.,.86),'f4'); c=r[4] if len(r)>4 else .2; a=(f*(1-m)+(f*c+g*(1-c))*r[2]*m+.5).clip(0,255).astype('u1'); continue
         if r[0]=='head':         # more room above the heads: the plain wall or sky above row ya is stretched by f, everything below moves down
             ya,f_=r[1]*h,r[2]*h; Y=np.arange(h,dtype='f4'); Y=np.where(Y<ya+f_,Y*ya/(ya+f_),Y-f_); X,Y=np.meshgrid(np.arange(w,dtype='f4'),Y.astype('f4')); a=cv2.remap(a,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); continue
         if r[0]=='polyclone':    # [[points],dx,dy,shade at the top,shade at the bottom,feather,shade at the left]: an outline is covered with the same cloth from next to it
