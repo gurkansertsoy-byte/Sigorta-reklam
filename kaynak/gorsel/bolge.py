@@ -1,7 +1,7 @@
 # parts of a photo that come to life: the face (or hand, or branch) is cut out of the film plate in the size it has in the film and only that part becomes a clip.
-#   bolge.py enc|dit|dec     jobs in /opt/ad/bq.txt: "name plate x0,y0,w WxHxPICTURES seed steps pictures-per-second text-key [end [height]]"   (x0,y0,w: pixels of the 1188 px wide plate)
+#   bolge.py enc|dit|dec     jobs in /opt/ad/bq.txt: "name plate x0,y0,w WxHxPICTURES seed steps pictures-per-second text-key [end [left/right/top]]"   (x0,y0,w: pixels of the 1188 px wide plate)
 # three separate passes so that the big parts are never in memory together ; end 1: the clip comes back to the photo at its end
-# the border of the cut-out (one latent cell = 32 pixels, not where the photo itself ends) is given to the model as known and still in every picture: shoulders, walls and trees stay joined to the photo around them
+# the background at the border of the cut-out (one latent cell = 32 pixels) is given to the model as known and still in every picture (halka): the camera stands still, walls and trees stay joined to the photo
 import sys; sys.path.insert(0,'/opt/ad/src'); from lrun import *
 BQ='/opt/ad/bq.txt'
 def bjobs():
@@ -9,7 +9,7 @@ def bjobs():
     for l in open(BQ):
         a=l.split()
         if not a or a[0][0]=='#': continue
-        W,H,T=map(int,a[3].split('x')); x,y,w=map(float,a[2].split(',')); r.append(dict(n=a[0],k=a[1],x=x,y=y,w=w,W=W,H=H,T=T,seed=int(a[4]),st=int(a[5]),fps=float(a[6]),txt=a[7],end=int(a[8]) if len(a)>8 else 0,kb=float(a[9]) if len(a)>9 else 1.))
+        W,H,T=map(int,a[3].split('x')); x,y,w=map(float,a[2].split(',')); r.append(dict(n=a[0],k=a[1],x=x,y=y,w=w,W=W,H=H,T=T,seed=int(a[4]),st=int(a[5]),fps=float(a[6]),txt=a[7],end=int(a[8]) if len(a)>8 else 0,kb=[float(v) for v in a[9].split('/')] if len(a)>9 else [1.,1.,1.]))
     return r
 f=lambda j,e: CL+j['n']+e
 def cut(j):
@@ -24,13 +24,13 @@ def enc(c,crf=23):
         if q not in m: m.clear(); gc.collect(); m[q]=[c.compile_model(venc(q[0]//4,q[1]//4,n),'CPU',CFG()) for n in(1,9)]; KEEP.clear(); gc.collect()
         t=time.time(); a=cut(j); cv2.imwrite(f(j,'_0.png'),(a[:,:,::-1]*255+.5).astype('u1')); b=h264(a,crf); z=m[q][0]([patch(b[None])])[0]; zs=m[q][1]([patch(np.repeat(b[None],9,0))])[0][:,:,1:]; np.save(f(j,'_zs.npy'),zs.astype('f4')); np.save(f(j,'_z0.npy'),z.astype('f4')); print('enc',j['n'],z.shape,'std %.2f %.2f'%(z.std(),zs.std()),'%.1fs'%(time.time()-t),flush=True)
 def halka(j,h,w,n=1):
-    """latent cells of the border that stay as they are in the photo"""
-    r=np.zeros((h,w),bool); PW,PH=1188,2112; ww,hh=j['w'],j['w']*j['H']/j['W']
-    if j['x']>2: r[:,:n]=True
-    if j['x']+ww<PW-2: r[:,-n:]=True
-    if j['y']>2: r[:n]=True
-    if j['y']+hh<PH-6: r[-n:]=True
-    if j['kb']<1: r[int(round(h*j['kb'])):]=False      # below this height people reach over the border: free, bolge60.py joins them to the photo
+    """latent cells of the border that stay as they are in the photo: the background. Where people reach over the border it is free (bolge60.py joins them to the photo): a border that is closed all round, or a fixed last picture, freezes everybody.
+    kb = left/right/top: down to which part of the height the left and the right side are fixed ; top 1 or 0 ; the lower side only if both sides are fixed all the way"""
+    r=np.zeros((h,w),bool); PW,PH=1188,2112; ww,hh=j['w'],j['w']*j['H']/j['W']; l,q,t=(list(j['kb'])+[1.])[:3]
+    if j['x']>2: r[:int(round(h*l)),:n]=True
+    if j['x']+ww<PW-2: r[:int(round(h*q)),-n:]=True
+    if j['y']>2 and t: r[:n]=True
+    if j['y']+hh<PH-6 and l>=1 and q>=1: r[-n:]=True
     return r
 def sabitle(l,j):
     """known cells: clean, time step 0, never changed"""

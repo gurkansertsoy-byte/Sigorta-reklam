@@ -96,7 +96,7 @@ import json,hashlib,re,glob
 FC='/opt/ad/fcache/'; CODE=''
 def _st(n):
     o=[]
-    for p in ((f'/opt/ad/clip/{n[2:]}_60.npy',f'/opt/ad/clip/{n[2:]}_60.json') if n.startswith('b_') else (f'/opt/ad/sets/{n}.npy',f'/opt/ad/clip/{n}_hd.npy')):
+    for p in ((f'/opt/ad/clip/{n[2:]}_60.npy',f'/opt/ad/clip/{n[2:]}_60.json',f'/opt/ad/clip/{n[2:]}_60f.npy') if n.startswith('b_') else (f'/opt/ad/sets/{n}.npy',f'/opt/ad/clip/{n}_hd.npy')):
         try: q=os.stat(p); o+=[q.st_mtime_ns,q.st_size]
         except OSError: o+=[0,0]
     return o
@@ -130,7 +130,7 @@ def _code(film):
         q=hashlib.sha1()
         for p in L: q.update(open(p,'rb').read() if p.endswith(('.py','.json')) else str((os.stat(p).st_mtime_ns,os.stat(p).st_size)).encode() if os.path.exists(p) else b'-')
         return q.hexdigest()
-    C='/opt/ad/comp/'; I='/opt/ad/img/'; ek={'carp(':lambda: dosya(C+'carpis.py',C+'kazalar.py',*sorted(glob.glob(I+'k[128]_*'))),'fold(':lambda: dosya(C+'sahne8.py',C+'telefon.py',*sorted(glob.glob(I+'y8_*')+glob.glob('/opt/ad/out/fold/*.png'))),'tutanak(':lambda: dosya(C+'sahne8.py',C+'yazi.py',I+'tutanak.json',*sorted(glob.glob(I+'y8_form*')))}
+    C='/opt/ad/comp/'; I='/opt/ad/img/'; ek={'carp(':lambda: dosya(C+'carpis.py',C+'kazalar.py',*sorted(glob.glob(I+'k[128]_*'))),'fold(':lambda: dosya(C+'sahne8.py',C+'telefon.py',*sorted(glob.glob(I+'y8_*')+glob.glob('/opt/ad/out/fold/*.png'))),'tutanak(':lambda: dosya(C+'sahne8.py',C+'yazi.py',C+'tutanak.json',*sorted(glob.glob(I+'y8_form*')))}
     return h.hexdigest(),[hashlib.sha1((x+''.join(f() for k,f in ek.items() if k in x)).encode()).hexdigest()[:12] for x in E]
 def _key(i):
     t=i/FPS; S=FILM.shots; n=[k for k,h in enumerate(S) if h[0]<=t+1e-6][-1]; return CODE[0]+''.join(CODE[1][k] for k in range(max(0,n-1),min(len(S),n+2)) if k==n or (k<n and t-S[n][0]<.5) or (k>n and S[k][0]-t<.5))
