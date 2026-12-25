@@ -5,9 +5,12 @@ A=(-9,99)
 def hd(*l,y=475,**k): return big(*A,y,*l,**k)
 def tag(s): return Tag(*A,65,428,s)
 def pic(n,k=1.06,dy=0,dx=0,a=.50,y1=900,fx=(),sky=None): return ph(n,k=(k,k),dx=(dx,dx),dy=(dy,dy),par=(0,0),dol=0,hand=0,fx=tuple(fx)+((SKY(sky,.72,y1+40) if sky else TOP(a,y1)),))
+def dur(fn,t0):
+    """one moment of a moving shot, held still"""
+    return lambda t,T: fn(t0,5.)
 C={
-'01-tanitim':(lambda: pic('f1_kaza3',1.0,fx=(fx_rain(.9,1300,60,.35),)),.8,[tag('DEMİRAĞ SİGORTA ACENTELİĞİ'),hd(('KAZALAR',190)),hd(rb('HABERSİZ GELİR!',138),y=664,x=91)],1),
-'02-kasko':(lambda: pic('f2_cam',1.08,fx=(fx_rain(.4),)),.8,[tag('FULL KASKO SİGORTASI'),hd(('BAZEN',190)),hd(rb('FREN YETMEZ.',156),y=664,x=91)],1),
+'01-tanitim':(lambda: dur(carp('1',2.5,fx=(fx_rain(.85,base=.03),TOP(.50,900))),2.62),.8,[tag('DEMİRAĞ SİGORTA ACENTELİĞİ'),hd(('KAZALAR',190)),hd(rb('HABERSİZ GELİR!',138),y=664,x=91)],1),
+'02-kasko':(lambda: dur(carp('2',2.5,fx=(TOP(.40,900),)),2.62),.8,[tag('FULL KASKO SİGORTASI'),hd(('BAZEN',190)),hd(rb('FREN YETMEZ.',156),y=664,x=91)],1),
 '03-konut':(lambda: pic('f3_salon'),.8,[tag('KONUT SİGORTASI'),hd(('BİR GECEDE',170)),hd(rb('HER ŞEY DEĞİŞEBİLİR.',106),y=650,x=91)],1),
 '04-isyeri':(lambda: pic('f4_kepenk',fx=(fx_sun(150,980,amt=.16),)),.8,[tag('İŞYERİ SİGORTASI'),hd(('İŞİNİZ',180)),hd(rb('AYAKTA KALSIN.',140),y=655,x=91)],1),
 '05-saglik':(lambda: pic('f5_erkek',1.08,dy=-68,sky=(.20,.26,.29)),.8,[tag('SAĞLIK SİGORTASI'),hd(('KENDİNİZ İÇİN DE,',142)),hd(rb('AİLENİZ İÇİN DE.',134),y=618,x=91)],1),

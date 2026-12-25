@@ -37,14 +37,14 @@ def kaza1(hit=2.5,**kw):
     dA,dB=(4.43,1.92,1.59),(3.85,1.62,1.47); has=[None,None]; pA,pB=(-1.691,7.547,2.606),(2.327,8.766,3.993); al=[_al('k1_beyaz'),_al('k1_kirmizi')]
     for j,(n,x0,y0) in enumerate((('k1_beyaz_h',144,1264),('k1_kirmizi_h',784,1248))):
         if os.path.exists(I_+n+'.png') and os.path.exists(I_+n+'_al.npy'): J=rd(I_+n+'.png'); has[j]=asamalar(n[:-2],im,al[j],yerine(im,J,x0,y0),_al(n),(x0,y0,x0+J.shape[1],y0+J.shape[0]))
-    A=Araba(c,'sedan',dA,pA,im,al[0],yol,[dict(a=1.32,b=-.94,c=.33,rim=.215,uv=(302,1659.4)),dict(a=-1.262,b=-.94,c=.33,rim=.215,uv=(191,1507))],.33,has[0],ezik(*dA,1,.34),golge='islak')
-    B=Araba(c,'hatch',dB,pB,im,al[1],yol,[dict(a=1.146,b=.79,c=.30,rim=.205,uv=(1087,1560)),dict(a=-1.321,b=.79,c=.30,rim=.205,uv=(1293,1481.4))],.30,has[1],ezik(*dB,-1,.32),golge='islak')
+    A=Araba(c,'sedan',dA,pA,im,al[0],yol,[dict(a=1.32,b=-.94,c=.33,rim=.215,uv=(302,1659.4)),dict(a=-1.262,b=-.94,c=.33,rim=.215,uv=(191,1507))],.33,has[0],ezik(*dA,1,.17),golge='islak')
+    B=Araba(c,'hatch',dB,pB,im,al[1],yol,[dict(a=1.146,b=.79,c=.30,rim=.205,uv=(1087,1560)),dict(a=-1.321,b=.79,c=.30,rim=.205,uv=(1293,1481.4))],.30,has[1],ezik(*dB,-1,.16),golge='islak')
     L=Farlar(c,(2560,1440),[[(2.05,-.70,.70,1.,False),(2.05,.70,.70,1.,True)],[(1.72,-.60,.68,.9,True),(1.72,.60,.68,.9,False)]],col=((1.,.80,.47),(1.,.80,.50)),ufuk=1110)
     def win(t):
         u=ease((t-1.0)/(hit-.85)); z=.80*(1.42**u); z*=1+.045*ease((t-hit)/2.4); sx,sy=titret(t,hit,17); w=t*.9; cx=676+u*96+5*math.sin(w*1.3)*u; cy=1230+u*150+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return min(max(cx,hw),1440-hw)+sx/z*(1 if hw<700 else .3),min(max(cy,hh),2560-hh)+sy/z,z
     turn=lambda x: math.radians(-4.)*(1-float(ss(-1.5,.10,x)))      # comes out of the side street on the left and turns towards us; like this the camera sees it all the time from the side it was photographed
     co=((dA[0]/2-.10,.70),(dB[0]/2-.10,-.30)); yer0=ucuca(pA,pB,(-1.20,1.34),co,math.radians(-6.),(1.10,1.42))
-    s=Kaza(c,yol,A,B,co,(0,0),(5.6,6.6),hit,win,yer0=yer0,cols=[(.02,.02,.022),(.05,.05,.055),(.72,.72,.74),(.42,.03,.035),(.34,.34,.35)],mu=1.0,I=(15000.,4600.),yon=(turn,None),wet=True,glow=L,light=(.55,.52,.50),smoke=(.36,.34,.33),fren=((5.6,.45),(6.2,.45)),buhar=[Buhar(0,(1.7,.35,.95),.12,10.,k=.085)],**kw); _k[('1',hit)]=s; return s
+    s=Kaza(c,yol,A,B,co,(0,0),(5.6,6.6),hit,win,yer0=yer0,cols=[(.02,.02,.022),(.05,.05,.055),(.72,.72,.74),(.42,.03,.035),(.34,.34,.35)],mu=1.0,k=2.6e5,I=(15000.,4600.),yon=(turn,None),wet=True,glow=L,light=(.55,.52,.50),smoke=(.36,.34,.33),fren=((4.7,.60),(6.2,.45)),buhar=[Buhar(0,(1.7,.35,.95),.12,10.,k=.085)],**kw); _k[('1',hit)]=s; return s
 def kaza2(hit=2.5,**kw):
     """wet ring road at night: the navy car is almost standing in the queue, the grey one behind it cannot stop in time"""
     if ('2',hit) in _k: return _k[('2',hit)]
@@ -61,7 +61,7 @@ def kaza2(hit=2.5,**kw):
     yo=math.radians(216.); d2=(math.sin(math.radians(36.)),math.cos(math.radians(36.))); m2=(dA[0]+dB[0])/2; a2=(-1.227+2.*d2[0],7.769+2.*d2[1]); pos=[(a2[0],a2[1],yo),(a2[0]+m2*d2[0],a2[1]+m2*d2[1],yo)]      # both in the left lane, one behind the other
     def win(t):
         u=ease((t-.5)/(hit+.2)); z=.757*(1.22**u); z*=1+.05*ease((t-hit)/2.4); sx,sy=titret(t,hit,16); w=t*.9; cx=790-u*150+5*math.sin(w*1.3); cy=1240+u*160+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return min(max(cx,hw),1440-hw)+sx/z*(1 if hw<700 else .3),min(max(cy,hh),2560-hh)+sy/z,z
-    s=Kaza(c,yol,A,B,((-dA[0]/2,.05),(dB[0]/2,-.05)),(0,0),(.7,9.0),hit,win,cols=[(.02,.02,.022),(.05,.05,.055),(.02,.03,.08),(.30,.31,.33),(.10,.10,.11)],mu=.80,wet=True,glow=L,light=(.50,.42,.34),smoke=(.36,.30,.25),fren=((.35,2.3),(7.0,.55)),yer0=pos,buhar=[Buhar(1,(1.75,.0,1.05),.12,11.,k=.085)],**kw); _k[('2',hit)]=s; return s
+    s=Kaza(c,yol,A,B,((-dA[0]/2,.05),(dB[0]/2,-.05)),(0,0),(.7,9.0),hit,win,cols=[(.02,.02,.022),(.05,.05,.055),(.02,.03,.08),(.30,.31,.33),(.10,.10,.11)],mu=.80,wet=True,glow=L,light=(.50,.42,.34),smoke=(.36,.30,.25),fren=((.35,2.3),(5.5,.86)),yer0=pos,buhar=[Buhar(1,(1.75,.0,1.05),.12,11.,k=.085)],**kw); _k[('2',hit)]=s; return s
 TEK2=[(dict(a=1.163,b=.78,c=.32,rim=.244,uv=(456.9,1507.7)),dict(a=-1.394,b=.78,c=.32,rim=.262,uv=(761.3,1393.4))),(dict(a=1.31,b=.86,c=.36,rim=.256,uv=(1032.2,1808.6),st=.05),dict(a=-1.37,b=.86,c=.36,rim=.255,uv=(1292,1524.4)))]
 def carp(n,hit,fx=(),t0=0.):
     """crash scene n as a film shot"""

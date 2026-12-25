@@ -297,7 +297,7 @@ class Farlar:
             if fc<=0: continue
             for a,b,h,pw,br in s.l[j]:
                 on=pw
-                if br and ta>0: on*=0. if ta>.16 else (1. if (int(ta*70)%3==0) else .15)
+                if br and ta>0: on*=max(0.,1-ta/.03) if ta<.03 else 0. if ta>.17 else (.42 if .055<ta<.075 else .22 if .11<ta<.122 else .04)*(1-ta/.17)      # breaks, flickers twice weakly, dark
                 if on<=0: continue
                 p=yer(np.array([[a,b,h]]),pose,K.dip(j,ta))[0]; dist=math.hypot(p[0],p[2]); u,v=to(s.cam.pr(p)); 
                 if not(-400<u<W+400 and -400<v<H+400): continue
