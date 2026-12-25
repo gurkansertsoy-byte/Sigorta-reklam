@@ -108,19 +108,22 @@ def A7():
     for t,d,c in((bb,3*B,'Fa'),(bb+3*B,3*B,'G')):
         r,v=bed(m,t,d,c,cut=1200); [m.bass(t+k*B,B*.8,r,.9 if k%2==0 else .75) for k in range(3)]; m.arp('pno',t,d,v,(0,1,2,3,2,1),70,12,6); [m.kick(t+k*B,.6 if k else .8) for k in range(3)]; m.add(clap(1),t+B,.5)
     m.n('pno',bb+.25,1.2,81,76).n('pno',bb+.80,1.2,84,80).n('pno',bb+3*B,1.2,83,78).n('pno',bb+4.5*B,.9,86,80); f.add(riser(.8,16),e-.85,.24); end(m,f,e,D,'C'); return finish('07-police-yenileme',m,f,auto=[(0,hit-.03,.80)])
-def A8():
-    D=23.75; m=Mu(D); f=Mix(D); b=.625; ts=[2.5,6.25,9.375,12.5,15.625,18.75]
-    f.add(crash(25),0.,.80).add(street(18.7,81),0.,.55).add(tone(93,2.,.3,.014),.1); m.pad(.3,2.15,(38,50,57,62),1.,620,.5,.2).n('pno',.82,1.5,69,72).n('pno',.82,1.8,50,70).n('pno',1.45,1.,65,66); f.add(riser(.9,14),1.55,.32)
+def A8():      # the crash is seen coming: engines, tyres, bang at 1.25 ; the phone of step 3 unfolds before the first photo
+    D=26.875; m=Mu(D); f=Mix(D); b=.625; ts=[3.75,7.5,10.625,15.,18.75,21.875]; X=1.25
+    f.add(street(21.8,81),0.,.55).add(whoosh(1.15,180,1500,51,.8),.02,.50).add(whoosh(.95,240,2100,52,.7),.22,.42).add(skid(.52,53) if 'skid' in globals() else whoosh(.5,900,2600,53,.5),X-.50,.62).add(crash(25),X,.92).add(tone(93,2.,.3,.014),X+.1).add(sub(1.1,30,1.),X,.42); m.pad(X+.3,2.1,(38,50,57,62),1.,620,.5,.2).n('pno',X+.625,1.5,69,72).n('pno',X+.625,1.8,50,70).n('pno',X+1.25,1.2,65,66); f.add(riser(.9,14),2.80,.32)
     C=['Dm','Bb','Gm','A','Bb']
     for i,(t,t2) in enumerate(zip(ts[:-1],ts[1:])):
         d=t2-t; r,v=CH[C[i]]; r=r if r>35 else r+12; m.pad(t,d,v,.9,980,.1,.3).ch('str',t,d+.05,[v[0],v[1],v[2]+12],58,0); nb=int(round(d/b))
         for k in range(nb*2): m.n('pno',t+k*b/2,.28,(r+12,r+24)[k%2],62+(10 if k%4==0 else 0)); m.n('piz',t+k*b/2,.22,v[(0,2,1,3)[k%4]]+12,56) if k%2 else None
         for k in range(nb): m.bass(t+k*b,b*.8,r,.9 if k%2==0 else .7); m.kick(t+k*b,.72) if k%2==0 else m.add(clap(k),t+k*b,.42); m.add(hat(k),t+k*b+b/2,.7); m.add(shaker(k),t+k*b,.5)
         f.add(whoosh(.42,350,5600,60+i,.55),t-.20,.48).add(impact(1.5,86,42,70+i,.25),t+.08,.32); p=(74,77,79,81,82)[i]; m.n('mar',t+.2,.6,p,92,0).n('vib',t+.2,1.2,p,72,0).n('cel',t+.2,1.,p+12,66,0)
-    m.ch('pno',17.5,1.2,(48,60,64,67),70,0)
-    for k in range(6): t=2.5+k*b; f.add(relay(True),t+.01,.55).add(relay(False),t+.32,.38)
-    f.add(clack(9,.8),4.1,.5).add(ringback(.9),7.35,.38).add(ringback(.6),8.72,.36).add(shutter(),10.9375,.85).add(pen(.8,44),13.0,.95).add(pen(.7,45),14.15,.90).add(ringback(1.),16.6,.38).add(birds(3.,83,1.6),15.7,.4).add(riser(.9,16),17.8,.24)
-    end(m,f,18.75,D,'D'); return finish('08-kaza-aninda',m,f,1.,1.,[(0.,1.,.3)])
+    m.ch('pno',20.625,1.2,(48,60,64,67),70,0)
+    for k in range(6): t=3.75+k*b; f.add(relay(True),t+.01,.55).add(relay(False),t+.32,.38)
+    f.add(clack(9,.8),5.35,.5).add(ringback(.9),8.60,.38).add(ringback(.6),9.97,.36)
+    P=ts[2]; f.add(whoosh(.55,500,2600,71,.35),P+.62,.20).add(clack(12,.7),P+1.36,.42).add(click(1900,.03,77,700),P+1.40,.30).add(shutter(),P+2.55,.85).add(shutter(),P+3.35,.70)
+    Q=ts[3]; [f.add(pen(l,44+k),Q+a,.95) for k,(a,l) in enumerate(((.55,.7),(1.35,.8),(2.25,.7),(3.05,.55)))]
+    f.add(ringback(1.),ts[4]+.98,.38).add(birds(3.,83,1.6),ts[4]+.08,.4).add(riser(.9,16),ts[5]-.95,.24)
+    end(m,f,ts[5],D,'D'); return finish('08-kaza-aninda',m,f,1.,1.,[(0.,1.,.3)])
 def A9():
     D=17.5; m=Mu(D); f=Mix(D); b=.625
     f.add(rumble(2.6),0,1.35).add(rattle(2.3),.05,1.5).add(creak(.8,300),.35,.8).add(creak(.7,340,28),1.35,.7).add(shelffall(93,1.9),.55,.42).add(sub(2.2,28,1.),0,.8)

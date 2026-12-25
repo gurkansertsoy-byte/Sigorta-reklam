@@ -19,6 +19,11 @@ while True:
         if os.path.exists('/opt/ad/kstop'): break
         time.sleep(3); continue
     if not j: continue
+    if j=='DUR': print('DUR',flush=True); break      # give the memory back (another model has its turn, see yonet.sh)
+    if j.startswith('EDIT '):      # "EDIT job.json": a change to an existing photo (see duzelt.py)
+        try: import duzelt; importlib.reload(duzelt); duzelt.run(K,j.split()[1])
+        except Exception: print('ERR',j,traceback.format_exc()[-600:],flush=True)
+        continue
     try:
         a=j.split(); k=a[0]; W,H=map(int,a[1].split('x')); s=int(a[2]); refs=[]; o=f'/opt/ad/img/{k}_{s}.png'
         for x in a[3:]:

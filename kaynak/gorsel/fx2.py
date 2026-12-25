@@ -139,6 +139,24 @@ class Klein:
         o=z.transpose(0,2,1).reshape(1,128,h,w); t=time.time(); im=s.decode(o); 
         if log: print('  decode %.1fs total %.1fs'%(time.time()-t,time.time()-T),flush=True)
         return im
+def shift_mu(n,seq):
+    a1,b1,a2,b2=8.73809524e-05,1.89833333,.00016927,.45666666; m200=a2*seq+b2; m10=a1*seq+b1; a=(m200-m10)/190; return m200 if seq>4300 else a*n+m200-200*a
+def edit(K,rgb,cond,seed=11,mask=None,steps=4,start=1.,ref=True,extra=(),log=True,feather=6):
+    """changes a photo. rgb: float 0..1, sides divisible by 16 ; mask: 1 where the picture may change (everything else keeps its exact pixels) ; start<1: only refines (0.3 fine detail, 0.6 new surfaces) ; ref: the photo itself is shown to the model ; extra: more example pictures"""
+    import cv2
+    H,W=rgb.shape[:2]; h,w=H//16,W//16; seq=h*w; txt=cond.reshape(1,-1,7680).astype('f4'); nt=txt.shape[1]; fl=lambda z: z.reshape(1,128,-1).transpose(0,2,1); z0=K.encode(rgb); R=([z0] if ref else [])+[K.encode(e) for e in extra]; K.slim()
+    cos,sin=freqs(ids(nt,h,w,[r.shape[2:] for r in R])); rt=[fl(r) for r in R]; x0=fl(z0); n=np.random.default_rng(seed).normal(size=(1,seq,128)).astype('f4'); mu=shift_mu(steps,seq); em=np.exp(mu); t0=start/(em*(1-start)+start) if start<1 else 1.; t=t0*(1-np.arange(steps+1)/steps); sg=np.zeros(steps+1); k=t>0; sg[k]=em/(em+(1/t[k]-1)); z=sg[0]*n+(1-sg[0])*x0 if start<1 or mask is not None else n
+    if start>=1: z=n
+    m=None
+    if mask is not None: g=cv2.dilate((mask>.02).astype('u1'),np.ones((17,17),'u1')); m=(cv2.resize(g.astype('f4'),(w,h),interpolation=cv2.INTER_AREA)>.02).astype('f4').reshape(1,seq,1)
+    T=time.time()
+    for i in range(steps):
+        K.r.infer({'img':np.concatenate([z]+rt,1).astype('f4'),'txt':txt,'te':temb(sg[i]),'cos':cos,'sin':sin,'nt':np.array([nt],np.int64)}); v=K.r.get_output_tensor(0).data[:,:seq]; z=z+(sg[i+1]-sg[i])*v
+        if m is not None: z=z*m+(1-m)*(sg[i+1]*n+(1-sg[i+1])*x0)
+        if log: print('  edit step %d sigma %.2f  %.0fs'%(i,sg[i],time.time()-T),flush=True)
+    im=K.decode(z.transpose(0,2,1).reshape(1,128,h,w).astype('f4'))
+    if mask is not None: q=np.clip(cv2.GaussianBlur(cv2.dilate((mask>.5).astype('f4'),np.ones((2*feather+1,)*2,'u1')),(0,0),feather*.6),0,1)[:,:,None]; im=rgb*(1-q)+im*q
+    return im
 def text(prompt,key):
     p=f'/opt/ad/cond/{key}.npy'
     if not os.path.exists(p): os.makedirs('/opt/ad/cond',exist_ok=True); import metin; np.save(p,metin.flux([prompt])[0].astype('f2')); trim()
