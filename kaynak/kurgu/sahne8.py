@@ -51,7 +51,7 @@ class Tutanak:
 _s={}
 def tutanak(fx=()):
     def fn(t,T):
-        if 't' not in _s: _s['t']=Tutanak(json.load(open(I_+'tutanak.json')))
+        if 't' not in _s: _s['t']=Tutanak(json.load(open('/opt/ad/comp/tutanak.json')))
         o=gam(_s['t'].kare(t,T))
         for f in fx: o=f(o,t,T,None)
         return np.ascontiguousarray(np.clip(o,0,1).astype('f4'))

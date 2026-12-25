@@ -1,5 +1,5 @@
 # parts of a photo that come to life: the face (or hand, or branch) is cut out of the film plate in the size it has in the film and only that part becomes a clip.
-#   bolge.py enc|dit|dec     jobs in /opt/ad/bq.txt: "name plate x0,y0,w WxHxPICTURES seed steps pictures-per-second text-key [end]"   (x0,y0,w: pixels of the 1188 px wide plate)
+#   bolge.py enc|dit|dec     jobs in /opt/ad/bq.txt: "name plate x0,y0,w WxHxPICTURES seed steps pictures-per-second text-key [end [height]]"   (x0,y0,w: pixels of the 1188 px wide plate)
 # three separate passes so that the big parts are never in memory together ; end 1: the clip comes back to the photo at its end
 # the border of the cut-out (one latent cell = 32 pixels, not where the photo itself ends) is given to the model as known and still in every picture: shoulders, walls and trees stay joined to the photo around them
 import sys; sys.path.insert(0,'/opt/ad/src'); from lrun import *
@@ -9,7 +9,7 @@ def bjobs():
     for l in open(BQ):
         a=l.split()
         if not a or a[0][0]=='#': continue
-        W,H,T=map(int,a[3].split('x')); x,y,w=map(float,a[2].split(',')); r.append(dict(n=a[0],k=a[1],x=x,y=y,w=w,W=W,H=H,T=T,seed=int(a[4]),st=int(a[5]),fps=float(a[6]),txt=a[7],end=int(a[8]) if len(a)>8 else 0))
+        W,H,T=map(int,a[3].split('x')); x,y,w=map(float,a[2].split(',')); r.append(dict(n=a[0],k=a[1],x=x,y=y,w=w,W=W,H=H,T=T,seed=int(a[4]),st=int(a[5]),fps=float(a[6]),txt=a[7],end=int(a[8]) if len(a)>8 else 0,kb=float(a[9]) if len(a)>9 else 1.))
     return r
 f=lambda j,e: CL+j['n']+e
 def cut(j):
@@ -30,6 +30,7 @@ def halka(j,h,w,n=1):
     if j['x']+ww<PW-2: r[:,-n:]=True
     if j['y']>2: r[:n]=True
     if j['y']+hh<PH-6: r[-n:]=True
+    if j['kb']<1: r[int(round(h*j['kb'])):]=False      # below this height people reach over the border: free, bolge60.py joins them to the photo
     return r
 def sabitle(l,j):
     """known cells: clean, time step 0, never changed"""
@@ -67,6 +68,6 @@ def dec(c):
         if os.path.exists(o) or not os.path.exists(f(j,'_z.npy')): continue
         z=np.load(f(j,'_z.npy')); q=z.shape[2:]
         if q not in m: m.clear(); gc.collect(); m[q]=c.compile_model(vdec(*q),'CPU',CFG()); KEEP.clear(); gc.collect()
-        t=time.time(); v=unpatch(m[q]([z])[0]); np.save(o,(v*255+.5).astype('u1')); json.dump({a:j[a] for a in('k','x','y','w','W','H','T','fps','st','seed')},open(f(j,'.json'),'w')); print('dec',j['n'],v.shape,'%.0fs'%(time.time()-t),flush=True)
+        t=time.time(); v=unpatch(m[q]([z])[0]); np.save(o,(v*255+.5).astype('u1')); json.dump({a:j[a] for a in('k','x','y','w','W','H','T','fps','st','seed','end','kb')},open(f(j,'.json'),'w')); print('dec',j['n'],v.shape,'%.0fs'%(time.time()-t),flush=True)
 if __name__=='__main__':
     c=ov.Core(); dict(enc=enc,dit=dit,dec=dec)[sys.argv[1]](c); print('B'+sys.argv[1].upper()+'DONE',flush=True)

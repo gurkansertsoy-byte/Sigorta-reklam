@@ -16,7 +16,7 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 | No | Film | Süre | Ne anlatıyor? |
 |---|---|---|---|
 | 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurlu akşamda iki araba kavşakta gözümüzün önünde çarpışıyor, elektriği giden yeni bir apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
-| 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda öndeki araba fren yapıyor, arkadaki duramayıp çarpıyor; çekici, full kasko teminatları |
+| 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda öndeki araba yavaşlıyor, arkadaki duramayıp çarpıyor; çekici, full kasko teminatları |
 | 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen modern bir salon, dört afet, bahçeli evin terasında akşam çayı |
 | 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": yeni bir apartmanın altındaki market, kıvılcım, sabah kepengi açan esnaf |
 | 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası hepiniz için.": kendiniz için de, eşiniz için de, çocuklarınız için de, aileniz için de |
@@ -35,7 +35,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 | Eski filmlerde | Yeni filmlerde |
 |---|---|
 | Fütüristik spor araba 1, 2 ve 7. filmde aynıydı | Her filmde yoldan geçen, sıradan ve farklı bir araba |
-| Aynı kaza fotoğrafı 1, 2 ve 8. filmdeydi | Üç ayrı kaza: biri sağdan, biri soldan, biri önden ve yukarıdan |
+| Aynı kaza fotoğrafı 1, 2 ve 8. filmdeydi | Üç ayrı kaza: 1. filmde yağmurda köşe köşeye, 2. filmde gece arkadan, 8. filmde gündüz kavşakta |
 | Aynı villa 1 ve 3. filmdeydi, lükstü | Yeni apartman blokları, modern daireler ve iki katlı bahçeli ev; örnek fotoğraflarınızdaki tarzda, her filmde başka bir ev |
 | Aynı ofis 1 ve 4. filmdeydi | Berber dükkânı ve mahalle marketi |
 | Sağlık filmi yalnızca çocuklar içindi | Erkek, kadın, evli çift, 3 ve 4 kişilik aile |

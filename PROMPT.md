@@ -58,8 +58,8 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 
 | # | Film | Tek cümlelik fikir | Arabalar | Yer |
 |---|------|--------------------|----------|-----|
-| 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **sağdan**), antrasit ve beyaz yeni apartman, yeni mahalle |
-| 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **soldan**), yeni bir apartmanın önü |
+| 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **köşe köşeye**), antrasit ve beyaz yeni apartman, yeni mahalle |
+| 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **arkadan**), yeni bir apartmanın önü |
 | 3 | Konut | Bir gecede her şey değişebilir | – | Yeni bir dairenin salonu, iki katlı beyaz bahçeli ev |
 | 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Yeni apartmanın altındaki market, kepenk |
 | 5 | Sağlık | Sağlık sigortası hepiniz için: kendiniz, eşiniz, çocuklarınız ve aileniz için de | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |

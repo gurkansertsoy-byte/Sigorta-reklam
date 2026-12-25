@@ -41,7 +41,9 @@ M={
 }
 # ---------- second version: every face is made at the size it has in the film (cut out of the photo), so the descriptions are close-ups
 YAK=" The camera stands completely still on a tripod and the framing does not change. Sharp high-resolution footage at sixty frames per second, natural light, natural skin, small calm natural movements. The faces keep exactly the same shape, eyes, nose and teeth all the time, the clothes stay plain without any print or writing."
+YAK2=" The camera stands completely still on a tripod and the framing does not change. Real footage at sixty frames per second, sharp, natural light, natural skin. The people are alive and move naturally all the time. The faces keep exactly the same shape, eyes, nose and teeth, the clothes stay plain without any print or writing."
 Y={
+'f5_erkek2':"Portrait of a man of about fifty with short grey hair and a trimmed grey beard in a plain dark green sweatshirt, standing in a misty park. He breathes in deeply and his chest and shoulders rise, he starts to laugh, his shoulders shake, his head tilts back and then to one side, his eyes close for a moment and open again, he looks up into the sky and breathes out. The wind moves the branches behind him.",
 'f1_berber':"Half portrait of a barber of about sixty-five with grey hair and a grey moustache in a grey polo shirt and a navy apron, standing with crossed arms in the doorway of his shop. He looks out into the street, his smile grows a little warmer, he gives one small friendly nod and blinks. His arms stay crossed and his body stays in place.",
 'f1_aile':"A young family stands close together on a garden path between new apartment buildings: the father with short dark hair and stubble in a dark jacket holds his laughing little boy in a dark hooded jacket on his arm, the mother with brown hair and a beige coat stands beside them. The boy laughs happily, the mother looks up at him and laughs softly, the father looks at the boy and smiles. Everybody stays in place, the heads move only a little, hair moves slightly in the breeze.",
 'f1_araba':"A smiling woman of about forty with a dark brown bob in a beige t-shirt and a blue denim jacket stands beside her white car, her arm rests on the roof of the car. She looks to the side, blinks once and laughs softly, her hair moves a little in the breeze. Her arm and her body stay in place.",
@@ -78,7 +80,7 @@ Y={
 'f12_sofra':"A family of four sits close together at the dinner table in warm light: the grandmother with a white headscarf on the left, the father with a beard in a blue shirt, the little girl with long dark hair in a yellow t-shirt, the mother with dark hair in a bun and a green cardigan on the right. The father says something, everybody laughs softly, the grandmother nods, the girl looks down at her soup and giggles, the mother smiles at her. Everybody stays in place, steam rises from the soup.",
 }
 WALKS=('f1_aile','f5_kadin','f12_bisiklet','f11_sahil'); YUR=('f12_bisiklet','f11_sahil')      # these two really move on
-def text(k): return Y[k[2:]]+(YAK if k[2:] not in YUR else YAK[YAK.index(' Sharp'):]) if k.startswith('y_') else M[k]+(WALK if k in WALKS else CAM)
+def text(k): return Y[k[2:]]+YAK2 if k[-1]=='2' and k.startswith('y_') else Y[k[2:]]+(YAK if k[2:] not in YUR else YAK[YAK.index(' Sharp'):]) if k.startswith('y_') else M[k]+(WALK if k in WALKS else CAM)
 def write(path='/opt/ad/ltx_list.txt'):
     import os; L=[f'/opt/ad/cond/ltx_{k}.raw\t{text(k)}' for k,v in M.items() if not os.path.exists(f'/opt/ad/cond/ltx_{k}.npy')]; open(path,'w').write('\n'.join(L)+'\n'); return len(L)
 def collect():

@@ -216,8 +216,14 @@ class Bolge:
             if s.y+s.h<CH-6: v=np.minimum(v,(s.h-Y)/f)
             q_=lambda z: (lambda c: c*c*(3-2*c))(np.clip(z,0,1)); m=q_(u)[None]*q_(v)[:,None]
         s.m=m[:,:,None].astype('f4')
+        s.f=np.load(f'/opt/ad/clip/{n}_60f.npy',mmap_mode='r') if 'alan' in q else None; s.rc=q.get('alan')      # the photo around follows the movement at the border (kenar in src/bolge60.py)
     def put(s,a,i):
-        c=np.asarray(s.a[min(max(0,i),s.n-1)],'f4')/255; r=a[s.y:s.y+s.h,s.x:s.x+s.w]
+        i=min(max(0,i),s.n-1)
+        if s.f is not None:
+            f=np.asarray(s.f[i],'f4')
+            if np.abs(f).max()>.12:
+                x0,y0,x1,y1=s.rc; x1,y1=min(x1,a.shape[1]),min(y1,a.shape[0]); X,Y=np.meshgrid(np.arange(x1-x0,dtype='f4'),np.arange(y1-y0,dtype='f4')); f=cv2.remap(f,X/8,Y/8,cv2.INTER_LINEAR); a[y0:y1,x0:x1]=cv2.remap(a[y0:y1,x0:x1],X-f[:,:,0],Y-f[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+        c=np.asarray(s.a[i],'f4')/255; r=a[s.y:s.y+s.h,s.x:s.x+s.w]
         if c.shape[:2]!=(s.h,s.w): c=cv2.resize(c,(s.w,s.h),interpolation=cv2.INTER_CUBIC)
         r[:]=r*(1-s.m)+c*s.m
 def bolge(n):

@@ -48,7 +48,7 @@ def kaza1(hit=2.5,**kw):
 def kaza2(hit=2.5,**kw):
     """wet ring road at night: the navy car is almost standing in the queue, the grey one behind it cannot stop in time"""
     if ('2',hit) in _k: return _k[('2',hit)]
-    c=Kam(2*717.,math.radians(12.92),2.88,720,1280,math.radians(-.30)); im=rd(sec(I_+'k2_iki_11_x2.png')); yol=rd(sec(I_+'k2_yol2_tam.png',I_+'k2_yol_tam_x2.png',I_+'k2_yol_tam.png')); lac=rd(sec(I_+'k2_lac_tam_x2.png',I_+'k2_lac_tam.png'))
+    c=Kam(2*717.,math.radians(12.92),2.88,720,1280,math.radians(-.30)); im=rd(sec(I_+'k2_iki_11_x2.png')); yol=rd(sec(I_+'k2_yol2_tam_x2.png',I_+'k2_yol2_tam.png',I_+'k2_yol_tam_x2.png',I_+'k2_yol_tam.png')); lac=rd(sec(I_+'k2_lac_tam_x2.png',I_+'k2_lac_tam.png'))
     yol,lac=[a if a.shape[1]==1440 else cv2.resize(a,(1440,2560),interpolation=cv2.INTER_CUBIC) for a in(yol,lac)]
     if os.path.exists(I_+'k2_suv.png'): im=yerine(im,rd(I_+'k2_suv.png'),432,1184)
     if os.path.exists(I_+'k2_lac2.png'): lac=yerine(lac,rd(I_+'k2_lac2.png'),80,1120)
