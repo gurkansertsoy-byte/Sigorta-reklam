@@ -26,7 +26,7 @@ def cg(name,gain=None,start=0,rate=1.,exp=0.,bl=.05,fl=0.,flthr=4.,lin=None,post
     """3D shot. gain: dict pass->value or f(t,T) ; src: pictures a second in the file; moments between two of its pictures are worked out along the motion"""
     gain=gain or {'a':1.}
     def fn(t,T):
-        m=conf(name,next(iter(gain))); f=start+rate*t*src; f=min(max(0,f),m.shape[0]-1); i=int(f+1e-4); q=f-i; x=np.zeros((H,W,3),'f4')
+        m=conf(name,next(iter(gain))); ix=conf(name,next(iter(gain))+'_i') if os.path.exists(f'/opt/ad/conf/{name}_{next(iter(gain))}_i.npy') else None; n_=m.shape[0] if ix is None else len(ix); f=start+rate*t*src; f=min(max(0,f),n_-1); i=int(f+1e-4) if ix is None else int(ix[int(f+.5)]); q=f-i if ix is None else 0.; x=np.zeros((H,W,3),'f4')
         for p,g in gain.items():
             g=val(g,t,T)
             if g:
@@ -105,7 +105,7 @@ def _code(film):
     import ast
     h=hashlib.sha1()
     for p in sorted(glob.glob('/opt/ad/comp/*.py')):
-        if os.path.basename(p) in ('engine.py','parts.py','type.py','foto.py','fx.py','color.py','zilsahne.py'): h.update(re.sub(r'(?s)# finished frames are kept.*?FILM=film;','',open(p).read()).encode())
+        if os.path.basename(p) in ('engine.py','parts.py','type.py','foto.py','fx.py','color.py','zilsahne.py'): h.update(re.sub(r'(?s)# finished frames are kept.*?\ndef sheet','',open(p).read()).encode())
     s=open('/opt/ad/comp/filmler.py').read(); own=None; D={}
     for f in ast.parse(s).body:
         g=ast.get_source_segment(s,f)
@@ -124,13 +124,14 @@ def _code(film):
     if len(E)!=len(film.shots): E=[g]*len(film.shots)
     for x in E: g=g.replace(x,'')
     h.update(g.encode())
-    for p in sorted(glob.glob('/opt/ad/conf/*.npy')): q=os.stat(p); h.update(f'{p}{q.st_mtime_ns}{q.st_size}'.encode())
+    for p in sorted(glob.glob('/opt/ad/conf/*.npy')):      # 3D pictures: the calendar belongs to film 7, the bell panel to film 6, the logo to all
+        if dict(takvim='07',zil='06').get(os.path.basename(p).split('_')[0],film.name[:2])==film.name[:2]: q=os.stat(p); h.update(f'{p}{q.st_mtime_ns}{q.st_size}'.encode())
     # crash, phone and report scenes: their own code and pictures count only for the shots that use them
     def dosya(*L):
         q=hashlib.sha1()
         for p in L: q.update(open(p,'rb').read() if p.endswith(('.py','.json')) else str((os.stat(p).st_mtime_ns,os.stat(p).st_size)).encode() if os.path.exists(p) else b'-')
         return q.hexdigest()
-    C='/opt/ad/comp/'; I='/opt/ad/img/'; ek={'carp(':lambda: dosya(C+'carpis.py',C+'kazalar.py',*sorted(glob.glob(I+'k[128]_*'))),'fold(':lambda: dosya(C+'sahne8.py',C+'telefon.py',*sorted(glob.glob(I+'y8_*')+glob.glob('/opt/ad/out/fold/*.png'))),'tutanak(':lambda: dosya(C+'sahne8.py',C+'yazi.py',C+'tutanak.json',*sorted(glob.glob(I+'y8_form*')))}
+    C='/opt/ad/comp/'; I='/opt/ad/img/'; ek={'carp(':lambda: dosya(C+'carpis.py',C+'kazalar.py',*sorted(q for q in glob.glob(I+'k[128]_*') if not q.endswith('_asama.npz'))),'fold(':lambda: dosya(C+'sahne8.py',C+'telefon.py',*sorted(glob.glob(I+'y8_*')+glob.glob('/opt/ad/out/fold/*.png'))),'tutanak(':lambda: dosya(C+'sahne8.py',C+'yazi.py',C+'tutanak.json',*sorted(glob.glob(I+'y8_form*')))}
     return h.hexdigest(),[hashlib.sha1((x+''.join(f() for k,f in ek.items() if k in x)).encode()).hexdigest()[:12] for x in E]
 def _key(i):
     t=i/FPS; S=FILM.shots; n=[k for k,h in enumerate(S) if h[0]<=t+1e-6][-1]; return CODE[0]+''.join(CODE[1][k] for k in range(max(0,n-1),min(len(S),n+2)) if k==n or (k<n and t-S[n][0]<.5) or (k>n and S[k][0]-t<.5))
@@ -148,7 +149,7 @@ def _w(i):
     if not u&WAIT: cv2.imwrite(b+'.jpg',a[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,95]); json.dump(dict(c=_key(i),p={n:_st(n) for n in sorted(u)}),open(b+'.k','w'))
     return a.tobytes()
 def run(film,out,audio=None,procs=4,crf=17,rng=None):
-    global FILM,CODE,WAIT; FILM=film; CODE=_code(film); WAIT=_wait(); os.makedirs(FC+film.name,exist_ok=True); t=time.time(); mr='%dk'%min(16000,int(29.5e6*8/film.dur/1000-256));     # every film stays under 30 MB
+    global FILM,CODE,WAIT; FILM=film; CODE=_code(film); WAIT=_wait(); os.makedirs(FC+film.name,exist_ok=True); t=time.time(); mr='%dk'%min(16000,int(27.6e6*8/film.dur/1000-256));     # every film stays under 30 MB
     ids=range(film.N) if rng is None else rng
     cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-']+(['-i',audio] if audio else [])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',mr,'-bufsize','24M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','120']+(['-c:a','aac','-b:a','256k','-ar','48000','-shortest'] if audio else [])+['-movflags','+faststart',out]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)

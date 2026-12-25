@@ -10,13 +10,15 @@ def rb(txt,size,tr=0): return (((txt,WHT),),size,BC7,tr,RED)   # white on a red 
 def small(t0,t1,y,txt,size=44,x=65,align='l',col=SOFT,**k): return Text(t0,t1,x,y,[(((txt,col),),size,B6)],align=align,anim='fade',shadow=.8,**k)
 TOP=lambda a=.50,y1=900: fx_shade(a,240,y1)
 SKY=lambda col,a=.70,y1=920: fx_shade(a,240,y1,col)      # a bright sky darkens towards its own colour, not towards grey
+# parts of the strip photos that move by themselves (0..1 of the photo): water surfaces, leaves ; second list: what stays still inside them
+SU1=([[(.30,.71),(.68,.71),(.70,.80),(.84,.97),(.84,1),(.17,1),(.18,.86)]],[[(.46,.68),(.53,.68),(.522,.845),(.472,.845)]]); SU3=([[(0,.6),(1,.6),(1,1),(0,1)]],); AG3=([[(0,0),(1,0),(1,.1),(0,.1)]],)
 # ---------- 1 tanitim
 APT=dict(k=(1.03,1.09),par=(10,0),dol=.05,hand=.8)
 def apt_off(t0=.95,fl=((.10,1.),(1.62,.85))):   # storm, then the power fails
     return ph('f1_apartman',**APT,mix=lambda t,T:(lambda v:(('f1_apartman',v),('f1_apt_off',1-v)))(flickoff(t,t0)),fx=(fx_flash(fl,.55),fx_rain(1.,1500,60,.35),TOP(.52)))
 def apt_on(t0=.12): return ph('f1_apartman',**dict(APT,k=(1.09,1.03)),mix=lambda t,T:(lambda v:(('f1_apt_ok',v),('f1_apt_off',(1-v)*.8)))(flick(t,t0)),fx=(TOP(.42),))
 def F1():
-    e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_fire(),(.5,.60)),('SU BASKINI','f1_su2',s_water,(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
+    e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_fire(),(.5,.60)),('SU BASKINI','f1_su2',s_water(SU1),(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
     sh=[(0,5.,carp('1',2.5,fx=(fx_rain(.85,base=.03),TOP(.40,820)))),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
         (12.5,15.,live('f1_berber',k=(1.02,1.09),par=(14,0),fx=(TOP(.42),))),(15.,17.5,live('f1_aile',k=(1.10,1.02),par=(12,0),dol=.16,fx=(SKY((.22,.33,.47),.70),)),('x',.25)),(17.5,20.,live('f1_araba',k=(1.02,1.10),dx=(-8,-76),par=(18,0),fx=(TOP(.42),)),('x',.25)),(20.,e,Z.wide(),('x',.25)),(e,28.75,endshot(),('x',.30))]
     tx=[AI(.0,20.),big(.30,2.44,400,('KAZALAR',200)),big(1.02,2.44,590,rb('HABERSİZ GELİR!',138),x=91),big(5.95,7.40,400,('YA EVİNİZ?',230)),
@@ -36,7 +38,7 @@ def salon(t0=1.42,fl=((2.42,.6),)): return ph('f3_salon',**SAL,mix=lambda t,T:(l
 def ev(t0=1.5): return ph('f3_ev',k=(1.0,1.07),par=(12,0),dol=.10,hand=.7,mix=lambda t,T:(lambda v,s:(('f3_ev',v*s),('f3_ev_off',1-v*s)))(flick(t,t0),.55+.45*easeio((t-t0)/1.4)),fx=(fx_flash(((.10,1.),),.5),fx_rain(lambda t,T:1-easeio((t-t0+.3)/1.3),1500,50,.3),TOP(.44)))
 IT3=['Deprem','Yangın','Sel / Su Baskını','Dolu, Fırtına, Kar','Cam Kırılması','Elektronik Cihaz']
 def F3():
-    e=14.25; st=strips((('DEPREM','f3_deprem',s_quake,(.5,.5),15),('SEL','f3_sel',s_water,(.5,.6)),('YANGIN','f3_yangin',s_fire(),(.38,.76)),('FIRTINA','f3_firtina',s_storm(),(.5,.5),7)),.75)
+    e=14.25; st=strips((('DEPREM','f3_deprem',s_quake,(.5,.5),15),('SEL','f3_sel',s_water(SU3),(.5,.6)),('YANGIN','f3_yangin',s_fire(),(.38,.76)),('FIRTINA','f3_firtina',s_storm(AG3),(.5,.5),7)),.75)
     sh=[(0,3.75,salon()),(3.75,6.75,st,('black',.10)),(6.75,11.25,ev()),(11.25,e,live('f3_aile',k=(1.02,1.09),par=(14,0),fx=(TOP(.50,960),)),('x',.30)),(e,19.,endshot(),('x',.35))]
     tx=[AI(0,e),big(.15,2.05,400,('BİR GECEDE',120),('HER ŞEY DEĞİŞEBİLİR.',128)),big(2.25,3.68,400,('EVİNİZ HAZIR MI?',164)),big(8.55,14.15,400,('KONUT SİGORTASI İLE',84),((('EVİNİZ ',WHT),('GÜVENDE',WHT)),168,BC7)),Ticker(9.75,65,718,IT3,dt=.75,size=84,align='l')]+endcard(e,19.,['Konut Sigortası ile','Eviniz Güvende'])
     return Film('03-konut',19.,sh,tx,logo=[(.3,3.7,False),(8.3,14.2,False)])
@@ -75,7 +77,7 @@ def F6():
 # ---------- 7 yenileme
 B7=13/24.
 def days():
-    def cam(t,T): return (1+.035*t/T+(.04*math.exp(-(t-2.90)/.14) if t>2.90 else 0),0,0,0)
+    def cam(t,T): return (1.022+.036*t/T+(.04*math.exp(-(t-2.90)/.14) if t>2.90 else 0),9-18*t/T,0,0)
     return cg('takvim',exp=.0,bl=.03,cam=cam)
 def F7():
     a,b,e=7*B7,12*B7,18*B7; sh=[(0,a,days()),(a,b,live('f7_araba',k=(1.225,1.25),dy=(80,80),par=(10,0),dol=.14,fx=(TOP(.42),)),('x',.2)),(b,e,live('f7_telefon',k=(1.02,1.08),par=(14,0),fx=(TOP(.45),)),('x',.25)),(e,e+9*B7,endshot(),('x',.30))]
@@ -84,7 +86,7 @@ def F7():
 # ---------- 8 kaza aninda
 def F8():      # crash seen coming (bang at 1.25) ; step 3: the phone is unfolded, then two photos ; step 4: the report is really filled in
     ts=[3.75,7.5,10.625,15.,18.75,21.875]; e=ts[-1]; s=lambda n,a=.55,**k: live(n,**dict(dict(k=(1.02,1.09),par=(14,0),fx=(TOP(a,960),)),**k))
-    sh=[(0,3.75,carp('8',1.25,fx=(TOP(.42),))),(ts[0],ts[1],s('f8_ucgen'),('whip',.22)),(ts[1],ts[2],s('f8_ara112',k=(1.04,1.08),dx=(-20,-72),fx=(SKY((.17,.19,.21),.80,700),TOP(.40,900))),('whip',.22)),(ts[2],ts[3],fold(),('whip',.22)),(ts[3],ts[4],tutanak(),('whip',.22)),(ts[4],e,s('f8_acente'),('whip',.22)),(e,e+5.,endshot(),('x',.30))]
+    sh=[(0,3.75,carp('8',1.25,fx=(TOP(.42),))),(ts[0],ts[1],s('f8_ucgen',fx=(fx_dortlu('f8_ucgen',((276,950,392,1040),(830,935,1026,1026))),TOP(.55,960))),('whip',.22)),(ts[1],ts[2],s('f8_ara112',k=(1.04,1.08),dx=(-20,-72),fx=(SKY((.17,.19,.21),.80,700),TOP(.40,900))),('whip',.22)),(ts[2],ts[3],fold(),('whip',.22)),(ts[3],ts[4],tutanak(),('whip',.22)),(ts[4],e,s('f8_acente'),('whip',.22)),(e,e+5.,endshot(),('x',.30))]
     tx=[AI(0,e),big(1.50,3.62,400,('KAZA YAPTINIZ.',150)),big(2.20,3.62,545,rb('İLK NE YAPMALISINIZ?',112),x=91),Steps(3.85,e-.05,ts,y=256),
         Step(3.97,ts[1]-.12,1,['DÖRTLÜLERİ YAKIN,','REFLEKTÖRÜ KOYUN.'],'Önce kendi güvenliğiniz.',size=100),Step(ts[1]+.2,ts[2]-.12,2,['YARALI VARSA','HEMEN 112’Yİ ARAYIN.'],size=100),Step(ts[2]+.2,ts[3]-.12,3,['ARAÇLARI ÇEKMEDEN','FOTOĞRAF ÇEKİN.'],size=100),Step(ts[3]+.2,ts[4]-.12,4,['TUTANAĞI DOLDURUN,','İKİ TARAF DA İMZALASIN.'],size=100),Step(ts[4]+.2,e-.12,5,['SİGORTA ACENTENİZİ','ARAYIN.'],size=100)]+endcard(e,e+5.,['Kaydedin, Lazım Olur.'],cta='7/24 DESTEK')
     return Film('08-kaza-aninda',e+5.,sh,tx,logo=[(.3,3.65,False),(4.,e-.05,False)])

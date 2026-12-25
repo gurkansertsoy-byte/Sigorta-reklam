@@ -64,6 +64,16 @@ def fx_blink(key,spots,hz=1.45,glow=.5,ph0=0.,col=(1.,.50,.10),on=None):
         m=mask(('bl',key),lambda: np.clip(sum(ell(x,y,a,b,max(2,min(a,b)*.35)) for x,y,a,b in spots),0,1)); g=mask(('blg',key),lambda: np.clip(gb(m,60)*3.2,0,1)); u=((t+ph0)*hz)%1; p=1. if u<.46 else 0.; p=ss(0,.05,u)*(1-ss(.44,.54,u)) if p or u<.54 else 0.
         a=v.get(m)[:,:,None]; G=v.get(g)[:,:,None]; return o*(1-a*.62*(1-p))+a*p*np.array(col,'f4')*.42+G*p*glow*np.array(col,'f4')*.30
     return f
+def fx_dortlu(n,boxes,hz=1.6,on=.31,glow=.55):
+    """hazard lights: the lit amber parts of the lamps in the photo n (found by their colour inside the boxes x0,y0,x1,y1) go out and come back ; the first flash starts with the shot, together with the relay in the sound"""
+    def core():
+        c=np.clip(sset(n),0,1).astype('f4'); b=np.zeros(c.shape[:2],'f4')
+        for x0,y0,x1,y1 in boxes: b[y0:y1,x0:x1]=1
+        return gb(np.clip((c[:,:,0]-.62)*5,0,1)*np.clip((c[:,:,1]-.26)*5,0,1)*np.clip((c[:,:,0]-c[:,:,2]-.30)*5,0,1)*b,1.6)
+    def f(o,t,T,v):
+        m=mask(('dl',n),core); g=mask(('dlg',n),lambda: np.clip(gb(m,46)*2.6,0,1)); u=t%(1/hz); p=ss(0,.030,u)*(1-ss(on,on+.055,u)); a=v.get(m)[:,:,None]; G=v.get(g)[:,:,None]      # a bulb needs a moment to light up and to go out
+        d=luma(o)[:,:,None]*np.array((.50,.12,.05),'f4')+.02; off=o*(1-a*.86)+d*a*.86; return off*(1-p)+(o*(1+a*.22)+G*glow*np.array((1.,.50,.10),'f4')*.34)*p
+    return f
 def noisefield(seed,cell,h=CH,w=CW): return noise2(seed,cell,h+1024,w,3)
 def fx_smoke(key,region,amt=.5,col=(.62,.64,.68),up=130,cell=190,seed=5,lit=None):
     """rising smoke / steam inside a soft region (function returning a plate-space mask)"""
@@ -142,11 +152,23 @@ def s_fire(region=None,amp=13.):
     def f(c,X,Y,t,h):
         k=('sfm',id(c)); M=mask(k,lambda: np.clip(gb(np.clip((c[:,:,0]-.62)*3,0,1)*np.clip((c[:,:,0]-c[:,:,2]-.22)*3,0,1),7)*1.8,0,1)); m=rs(M,X,Y); a=noise2(71,60,1500,W,3); b=noise2(72,80,1500,W,3); s=int(t*560)%1000; dx=(a[s:s+h]-.5)*amp*2*m; dy=(b[s:s+h]-.5)*amp*2.8*m; o=rs(c,X+dx,Y+dy); fl=1+.10*math.sin(t*19)+.08*math.sin(t*31+1); g=gb(np.clip(m*luma(o),0,1),60); o=o*(1+(fl-1)*(.5+m)[:,:,None])+(g*.22*fl)[:,:,None]*np.array((1.,.45,.12),'f4'); q=np.zeros((H,W,3),'f4'); q=embers(q,t,34,.8,box=(0,h+60),up=300); return o+q[:h]
     return f
-def s_water(c,X,Y,t,h):
-    n=noise2(81,40,1500,W,2); s=int(-t*620)%1000; a=n[s:s+h]-.5; w=np.clip((YY[:h]/h-.15)*1.6,0,1); o=rs(c,X+(a*7+2.*np.sin(YY[:h]*.05+t*5))*w,Y+a*16*w); r=rain(t+1,1.,(1,2))[600:600+h]; return o+(r*(.05+gb(luma(o),40)*.34))[:,:,None]*np.array((.92,.98,1.05),'f4')
-def s_storm(ts=((.10,1.),(1.0,.7))):
+def alan(c,P,s=8):
+    """soft mask of the parts of a strip photo that may move: polygons in 0..1 of the photo (a second list = parts that stay still although they lie inside)"""
+    def fn():
+        h,w=c.shape[:2]; m=np.zeros((h,w),'f4'); q=lambda L: [np.array([(x*w,y*h) for x,y in p],'i4') for p in L]
+        cv2.fillPoly(m,q(P[0]),1.,cv2.LINE_AA)
+        if len(P)>1: cv2.fillPoly(m,q(P[1]),0.,cv2.LINE_AA)
+        return gb(m,s)
+    return mask(('aln',id(c)),fn)
+def s_water(P):
+    """only the surface of the water ripples (P: see alan); furniture, walls and cars stay whole ; rain in front"""
     def f(c,X,Y,t,h):
-        n=noise2(91,120,1500,W*2,2); s=int(t*420)%W; a=n[:h,s:s+W]-.5; o=rs(c,X+a*16,Y+a*6); L=lightning(t,ts); o=o*(1+.9*L)+L*.07; r=rain(t+3,1.)[900:900+h]; return o+(r*(.06+gb(luma(o),40)*.45))[:,:,None]*np.array((.86,.95,1.08),'f4')
+        M=rs(alan(c,P),X,Y); n=noise2(81,40,1500,W,2); s=int(-t*620)%1000; a=n[s:s+h]-.5; o=rs(c,X+(a*7+2.*np.sin(YY[:h]*.05+t*5))*M,Y+a*15*M); r=rain(t+1,1.,(1,2))[600:600+h]; return o+(r*(.05+gb(luma(o),40)*.34))[:,:,None]*np.array((.92,.98,1.05),'f4')
+    return f
+def s_storm(P,ts=((.10,1.),(1.0,.7))):
+    """only leaves and branches bend in the wind (P: see alan); houses and lamp posts stay whole"""
+    def f(c,X,Y,t,h):
+        M=rs(alan(c,P,16),X,Y); n=noise2(91,120,1500,W*2,2); s=int(t*420)%W; a=(n[:h,s:s+W]-.5)*M; o=rs(c,X+a*18,Y+a*6); L=lightning(t,ts); o=o*(1+.9*L)+L*.07; r=rain(t+3,1.)[900:900+h]; return o+(r*(.06+gb(luma(o),40)*.45))[:,:,None]*np.array((.86,.95,1.08),'f4')
     return f
 def s_breath(c,X,Y,t,h): z=1+.006*math.sin(t*2.2); return rs(c,(X-c.shape[1]/2)*z+c.shape[1]/2,(Y-c.shape[0]*.7)*z+c.shape[0]*.7)
 # ---------- small disclosure label next to the logo, on every generated picture
@@ -195,18 +217,18 @@ sys.path.append('/opt/ad/src')
 def live(n,tail=.30,vfx=None,hiz=1.,**k):
     """photo whose people (or wheels, hands ...) really move: the moving cut-outs of src/parca.py, played just slowly enough to fill the shot ; as long as they are missing: the photo with the depth camera"""
     import parca; L=[a for a,q in parca.P.items() if q['k']==n]
-    if not L or not all(os.path.exists(f'/opt/ad/clip/{a}_60.npy') for a in L): return ph(n,**k)
+    if not L or not all(os.path.exists(f'/opt/ad/clip/{a}_60.npy') for a in L): f=ph(n,**k); f.klip=L; return f
     q={a:b for a,b in k.items() if a in('dx','dy','fx')}
     if vfx is not None: q['fx']=vfx
     kk=tuple(1+(x-1)*.6 for x in k.get('k',(1.,1.06)))
-    return lambda t,T: canli(n,L,k=kk,hand=.5*k.get('hand',1.),sp=min(hiz,min((bolge(a).n-1)/60 for a in L)/(T+tail)),**q)(t,T)
+    f=lambda t,T: canli(n,L,k=kk,hand=.5*k.get('hand',1.),sp=1. if all(bolge(a).tam for a in L) else min(hiz,min((bolge(a).n-1)/60 for a in L)/(T+tail)),**q)(t,T); f.klip=L; return f      # tam: src/bolge60.py has already spread the clip exactly over this shot
 
 # ---------- second version: the photo itself stays as sharp as it is, only cut-outs of it move (src/bolge.py -> src/bolge60.py: 60 pictures a second in film size)
 _b={}
 class Bolge:
     """one moving cut-out: clip/<name>_60.npy (uint8), its place on the plate in clip/<name>_60.json"""
     def __init__(s,n):
-        q=json.load(open(f'/opt/ad/clip/{n}_60.json')); s.a=np.load(f'/opt/ad/clip/{n}_60.npy',mmap_mode='r'); s.n=len(s.a); s.x,s.y,s.w,s.h=q['x'],q['y'],q['w'],q['h']      # x,y,w,h: whole pixels of the plate
+        q=json.load(open(f'/opt/ad/clip/{n}_60.json')); s.a=np.load(f'/opt/ad/clip/{n}_60.npy',mmap_mode='r'); s.n=len(s.a); s.x,s.y,s.w,s.h=q['x'],q['y'],q['w'],q['h']; s.tam=q.get('tam',False)      # x,y,w,h: whole pixels of the plate
         m=np.load(f'/opt/ad/clip/{n}_60m.npy').astype('f4') if os.path.exists(f'/opt/ad/clip/{n}_60m.npy') else None
         if m is None:      # soft edge inside the border that stayed still (halka in src/bolge.py), except where the cut-out touches the edge of the plate
             f=q.get('feather',34); X=np.arange(s.w,dtype='f4')+.5; Y=np.arange(s.h,dtype='f4')+.5; u=np.ones_like(X); v=np.ones_like(Y)

@@ -89,8 +89,9 @@ bar(-11.9,0,20,40); bar(12.6,0,20,40); bar(0,12.9,60,20); bar(0,-13.0,60,20); ba
 area((3.8,-6.,2.4),(0,0,-1.),3.2,72,color=(.86,.92,1.)); area((-1.5,-6.5,-3.0),(0,0,-1.2),3.,26,color=(1.,.90,.78))
 s.render.use_motion_blur=True; s.render.motion_blur_shutter=.45
 cam=camera((0,-9.6,-.6),(0,0,-.6),50,2.4)
+SABIT=os.environ.get('SABIT')      # SABIT=45: the camera stands still at this moment (../gorsel/takvim_is.py moves the picture instead)
 def camf(f):
-    v=f/90.; cam.location=(.72-.30*v,-7.55+.28*v,-.30-.05*v); look(cam,(.05,0,-.62)); cam.data.shift_y=.0; cam.data.dof.focus_distance=(Vector(cam.location)-Vector((0,-.1,-1.0))).length
+    v=(float(SABIT) if SABIT else f)/90.; cam.location=(.72-.30*v,-7.55+.28*v,-.30-.05*v); look(cam,(.05,0,-.62)); cam.data.shift_y=.0; cam.data.dof.focus_distance=(Vector(cam.location)-Vector((0,-.1,-1.0))).length
 # motion blur of the deforming page: shape keys at f-1,f,f+1
 fly.shape_key_add(name='B'); K1=fly.shape_key_add(name='p'); K2=fly.shape_key_add(name='n')
 def setf(f):
@@ -105,8 +106,15 @@ def setf(f):
     else: fly.hide_render=True
     s.frame_set(200)
 fr=[]
-for part in rng.split(','):
+for part in rng.split(',') if not rng.endswith('.json') else ():
     a,_,b=part.partition('-'); fr+=list(range(int(a),int(b or a)+1))
+if rng.endswith('.json'):      # list of jobs from ../gorsel/takvim_is.py: [picture, file, part of the picture x0,y0,x1,y1 (0..1, from the top left) or nothing]
+    import json; R=s.render; R.use_crop_to_border=True
+    for f,o,k in json.load(open(rng)):
+        if os.path.exists(o): continue
+        R.use_border=bool(k)
+        if k: R.border_min_x,R.border_max_x,R.border_min_y,R.border_max_y=k[0],k[2],1-k[3],1-k[1]
+        camf(f*Q); setf(f*Q); render(o[:-4]+'.part.exr'); os.replace(o[:-4]+'.part.exr',o)
 for f in fr:
     p=f'{outdir}/tak_a_{f:04d}.{"png" if prev else "exr"}'
     if not prev and os.path.exists(p): continue

@@ -35,10 +35,22 @@ def kenar(V,a0,fit,D,yan,j,P,x,y):
     for i,(q,f) in enumerate(zip(C,L)):
         g=cv2.remap(f,cx,cy,cv2.INTER_LINEAR); g=G(g,(0,0),1.2)*(1-far[:,:,None])+G(g,(0,0),6)*far[:,:,None]; B[i]=g*b[:,:,None]
         o=cv2.remap(q,(X+f[:,:,0]*m).astype('f4'),(Y+f[:,:,1]*m).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
-        k=cv2.remap(B[i],hx,hy,cv2.INTER_LINEAR); a=cv2.remap(a0,X-k[:,:,0],Y-k[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); o=o+(lo(a)-lo(np.clip(o,0,1)))*wt[:,:,None]; O.append((np.clip(o,0,1)*255+.5).astype('u1'))
+        k=cv2.remap(B[i],hx,hy,cv2.INTER_LINEAR); a=cv2.remap(a0,X-k[:,:,0],Y-k[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); o=o+(lo(a)-lo(np.clip(o,0,1)))*wt[:,:,None]
+        z=ss((uzak(X+f[:,:,0]*m,Y+f[:,:,1]*m,w,h,yan)-1)/16)[:,:,None]; o=o*z+a*(1-z); O.append((np.clip(o,0,1)*255+.5).astype('u1'))      # z: what would come from beyond the clip is taken from the photo
     print('  movement at the edge: usual %.1f, most %.1f px'%tuple(mv)); return np.array(O),B,(R0,R1,R2,R3)
+SURE=None
+def sure(n):
+    """seconds the shot needs this clip (with the cross-fade into the next shot), None: not used in a film"""
+    global SURE
+    if SURE is None:
+        import filmler; SURE={}
+        for i in range(1,13):
+            L=getattr(filmler,f'F{i}')().shots
+            for q,nx in zip(L,L[1:]+[None]):
+                for a in getattr(q[2],'klip',()): SURE[a]=q[1]-q[0]+(nx[3][1] if nx and len(nx)>3 and nx[3][0]=='x' else 0)
+    return SURE.get(n)
 def make(n,th=4,up=None):
-    j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
+    j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); import parca; V=V[:parca.P.get(n,{}).get('bit',10**6)+1]; S=sure(n); f0=j['fps']; j['fps']=f0*min(1.,(len(V)-1)/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
     X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
     # light and colour: the first picture of the clip is the photo; whatever differs there in the large is taken off everywhere
     a0=cutout(j,x,y,w,h); b0=fit(V[0].astype('f4')/255); lo=lambda a: G(a,(0,0),38); D=lo(a0)-lo(b0); B=None
@@ -48,7 +60,7 @@ def make(n,th=4,up=None):
     if up is not None: W_=up(W_)
     o=np.lib.format.open_memmap(CL+n+'_60.npy','w+','u1',(len(W_),h,w,3)); dt=fit_sharp(a0,b0)
     for i,q in enumerate(W_): p=fit(q.astype('f4')/255)+D; p=p+(p-G(p,(0,0),1.1))*dt; o[i]=(np.clip(p,0,1)*255+.5).astype('u1')
-    o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%dt,'%.0fs'%(time.time()-t0),flush=True)
+    o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],tam=bool(S),**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'speed %.2f'%(j['fps']/f0),'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%dt,'%.0fs'%(time.time()-t0),flush=True)
 def fit_sharp(a,b,top=.9):
     """how much fine detail the clip lost against the photo -> strength of a mild sharpening"""
     e=lambda q: float(np.std((q-G(q,(0,0),1.1))[24:-24,24:-24])); r=e(a)/max(e(b),1e-5); return float(np.clip((r-1)*.8,0,top))
