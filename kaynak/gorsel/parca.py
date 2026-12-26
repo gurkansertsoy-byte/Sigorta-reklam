@@ -17,11 +17,12 @@ P=dict(
  f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85)),      # with both arms and the hands on the shutter
  f4_duman=_q('f4_duman',185,1075,768,448,65,(.9,.9)),      # the fire behind the shop window
  f4_dukkan=_q('f4_dukkan',0,822,1088,672,73,(.1,.1),1188.),
- f5_muayene=dict(k='f5_muayene',x=0,y=690,w=1188.,W=1088,H=928,T=49,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # both in one picture: alone against the plain wall neither of them moved
+ f5_muayene=dict(k='f5_muayene',x=0,y=690,w=1188.,W=1088,H=928,T=49,seed=11,st=4,txt=None,end=0,kb=(.1,.1),bit=41),      # from picture 42 on the hand uncovers an invented sign on the cuff; both in one picture: alone against the plain wall neither of them moved
  f5_erkek=_p('f5_erkek',304,690,448,576,41,(1.0,1.07),kb=(.55,.55)),
  f5_kadin=_p('f5_kadin',318,690,480,544,41,(1.175,1.155),(0,0),(-90,-90),kb=(.74,.74)),
  f5_cift=_p('f5_cift',240,600,672,576,41,kb=(.46,.66),bit=26),
- f5_uc=dict(k='f5_uc',x=0,y=692,w=1188.,W=1088,H=1056,T=41,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # down to the table: with hands and spoon cut off at the edge nobody moved
+ f5_uc=dict(k='f5_uc',x=0,y=692,w=1188.,W=1088,H=1056,T=41,seed=11,st=4,txt=None,end=0,kb=(.1,.1),bit=37,sil=dict(doku=(30,812,832),
+  yer=[(19,762,798,815,884),(20,767,788,845,878),(21,771,779,868,877),(22,775,770,898,877),(24,786,754,906,864),(27,800,727,926,839),(30,813,708,940,820),(34,816,707,948,812),(37,808,707,936,810)])),      # down to the table: with hands and spoon cut off at the edge nobody moved
  f5_dort=_p('f5_dort',80,655,960,864,41,kb=(.28,.22)),
  f5_kontrol=_p('f5_kontrol',110,652,864,576,73,(1.0,1.08),kb=(.6,.42)),
  f6_kapi=_q('f6_kapi',273,690,832,736,65,(.9,.9)),
