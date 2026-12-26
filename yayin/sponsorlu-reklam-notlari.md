@@ -8,21 +8,21 @@ Hukuki danışmanlık değildir. Ekranlar değişebileceği için son sözü her
 - [ ] Hesap adını **"Demirağ Sigorta Acenteliği"** yapın. 22 Ocak 2025 değişikliğine göre "sigorta" kelimesi "acenteliği" ya da "aracılığı" olmadan kullanılmamalı. Resmî unvanınız farklıysa onu yazın.
 - [ ] Profil yazısı (150 karaktere sığıyor):
   ```
-  Tek acente, tam 27 şirket
+  Tek acente, tam 26 şirket
   Kasko • Konut • İşyeri • Sağlık • Hayat
   Yeşim Sertsoy, Uzman
   📞 0541 198 02 98
   ```
 - [ ] Profile **Ara** ve **WhatsApp** düğmelerini ekleyin.
 - [ ] En az 3-4 filmi paylaşın. Boş görünen profile gelen kişi güvenmeden çıkar.
-- [ ] 6. filmde 27 şirketin adı tek tek yazıyor (logo yok). Çalıştığınız şirketlere **adlarını reklamda kullanabileceğinizi** sorun; acentelik sözleşmenizde buna dair bir madde olabilir.
+- [ ] 6. filmde 26 şirketin adı tek tek yazıyor (logo yok). Çalıştığınız şirketlere **adlarını reklamda kullanabileceğinizi** sorun; acentelik sözleşmenizde buna dair bir madde olabilir.
 
 ## Hangi filme reklam verilir?
 
 | Sıra | Film | Amaç | Neden |
 |---|---|---|---|
 | 1 | 2. Kasko | Mesaj ya da arama | En geniş kitle, en güçlü açılış |
-| 2 | 6. 27 şirket | Mesaj ya da arama | Sizi diğer acentelerden ayıran mesaj |
+| 2 | 6. 26 şirket | Mesaj ya da arama | Sizi diğer acentelerden ayıran mesaj |
 | 3 | 7. Poliçe yenileme | Mesaj ya da arama | Zamanı gelen kişiyi yakalar |
 | 4 | 8. Kaza anında | Görüntülenme, takipçi | Ucuz izlenme ve paylaşım getirir |
 | 5 | 9. DASK | Mesaj | "DASK eşyayı kapsamaz" bilgisi konut sigortası sattırır |
@@ -57,13 +57,13 @@ Hepsini sınırlara göre saydım: Instagram metni 72 ([kaynak](https://www.firs
 
 | Film | Instagram metni | Google başlığı | Google açıklaması |
 |---|---|---|---|
-| 1 | Tek acente, tam 27 şirket. Teklifinizi hemen alın. | Tek Acente, Tam 27 Şirket | Kasko, konut, işyeri, sağlık ve hayat sigortası için teklifinizi tek yerden alın. |
+| 1 | Tek acente, tam 26 şirket. Teklifinizi hemen alın. | Tek Acente, Tam 26 Şirket | Kasko, konut, işyeri, sağlık ve hayat sigortası için teklifinizi tek yerden alın. |
 | 2 | Bazen fren yetmez. Full kasko teklifinizi hemen alın. | Full Kasko Teklifi Alın | Çarpma, hırsızlık, doğal afet ve 7/24 yol yardım. Teklif için hemen arayın. |
 | 3 | Bir gecede her şey değişebilir. Eviniz hazır mı? | Eviniz Güvende Olsun | Deprem, yangın, sel, fırtına ve cam kırılması. Konut sigortası teklifi alın. |
 | 4 | İşiniz ayakta kalsın. İşyeri sigortası teklifi alın. | İşyeri Sigortası Teklifi Alın | Bina, stok, elektronik cihaz ve hırsızlık. İşyerinize özel teklif alın. |
 | 5 | Kendiniz, eşiniz, aileniz için sağlık sigortası teklifi alın. | Sağlık Sigortası Teklifi Alın | Muayene, tahlil, yatarak tedavi ve acil sağlık. Tek kişi, çift ya da aile için. |
-| 6 | 27 zile basmayın, tek kapıyı çalın. 27 şirketi karşılaştıralım. | 27 Şirketi Karşılaştırın | Tek acente, tam 27 şirket. İhtiyacınıza uygun teklifi birlikte bulalım. |
-| 7 | Poliçeniz ne zaman bitiyor? Yenilemeden önce bizi arayın. | Poliçeniz Bitmeden Arayın | Yenilemeden önce 27 şirketi karşılaştırın. Son güne bırakmayın. |
+| 6 | 26 zile basmayın, tek kapıyı çalın. 26 şirketi karşılaştıralım. | 26 Şirketi Karşılaştırın | Tek acente, tam 26 şirket. İhtiyacınıza uygun teklifi birlikte bulalım. |
+| 7 | Poliçeniz ne zaman bitiyor? Yenilemeden önce bizi arayın. | Poliçeniz Bitmeden Arayın | Yenilemeden önce 26 şirketi karşılaştırın. Son güne bırakmayın. |
 | 8 | Kaza anında 5 adım. Kaydedin, lazım olur. | Kaza Anında Ne Yapmalı? | 5 adımda kaza anı rehberi. Aracınız için kasko teklifi de alabilirsiniz. |
 | 9 | DASK binanızı korur. Peki eşyalarınız? | DASK Var, Eşyalarınız Güvende mi? | DASK evin içindeki eşyayı kapsamaz. Deprem teminatlı konut sigortası teklifi alın. |
 | 10 | Doğum teminatı ne zaman alınır? Doğru zamanı birlikte bulalım. | Doğum Teminatı Ne Zaman Alınır? | Bekleme süresi ürüne göre değişir. Şartları önceden birlikte konuşalım. |

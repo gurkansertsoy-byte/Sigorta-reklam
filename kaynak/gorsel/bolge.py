@@ -48,7 +48,7 @@ def sabitle(l,j):
         for t in range(1,T): k=t*h*w+r; l['x'][0,k]=z[:,t].reshape(128,-1).T[r]; l['idx'][k]=0; l['fr'][k]=False; k=t*h*w+bos; l['x'][0,k]=g.normal(size=(len(k),128)); l['idx'][k]=1; l['fr'][k]=True
         print('  made anew %.0f %%'%(100*l['fr'].mean()),flush=True)
     return l
-def dit(c,batch=6,tok=16000):
+def dit(c,batch=6,tok=32000):      # reading the model from the disk costs the same for every batch (about 70 s a step): few large batches are quicker
     D_=Dit(c); ck=CL+'bstep.npz'
     while True:
         J=[j for j in bjobs() if not os.path.exists(f(j,'_z.npy')) and os.path.exists(f(j,'_z0.npy')) and os.path.exists(f'/opt/ad/cond/ltx_{j["txt"]}.npy')]

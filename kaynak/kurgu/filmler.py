@@ -4,7 +4,7 @@ import zilsahne as Z
 from kazalar import carp
 from sahne8 import fold,tutanak
 import kivilcim
-INKT=(.10,.085,.085); N27=27
+INKT=(.10,.085,.085)
 def one(txt,size,col=WHT,font=None,tr=0): return (((txt,col),),size,font or BC7,tr)
 def big(t0,t1,y,*lines,x=65,align='l',**k): return Text(t0,t1,x,y,[one(*l) if isinstance(l[0],str) else l for l in lines],align=align,**k)
 def rb(txt,size,tr=0): return (((txt,WHT),),size,BC7,tr,RED)   # white on a red label
@@ -27,7 +27,7 @@ def F1():
     tx=[AI(.0,20.),big(.30,2.44,400,('KAZALAR',200)),big(1.02,2.44,590,rb('HABERSİZ GELİR!',138),x=91),big(5.95,7.40,400,('YA EVİNİZ?',230)),
         Tag(10.25,12.4,65,432,'KONUT SİGORTASI'),big(10.35,12.4,475,('EVİNİZ GÜVENDE',165)),Tag(12.65,14.9,65,432,'İŞYERİ SİGORTASI'),big(12.75,14.9,475,('İŞYERİNİZ GÜVENDE',150)),
         Tag(15.2,17.4,65,432,'SAĞLIK SİGORTASI'),big(15.3,17.4,475,('AİLENİZ GÜVENDE',160)),Tag(17.7,19.9,65,432,'FULL KASKO SİGORTASI'),big(17.8,19.9,475,('ARACINIZ',148),('GÜVENDE',148)),
-        big(22.0,23.68,400,('TEK ACENTE,',104),rb('TAM 27 ŞİRKET',128),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,28.75,['Güvenle Yarınlara Birlikte…'])
+        big(22.0,23.68,400,('TEK ACENTE,',104),rb(f'TAM {Z.N} ŞİRKET',128),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,28.75,['Güvenle Yarınlara Birlikte…'])
     return Film('01-tanitim',28.75,sh,tx,logo=[(.3,7.45,False),(10.1,20.,False)])
 # ---------- 2 kasko
 IT2=['Çarpma – Çarpışma','Hırsızlık ve Anahtar Kaybı','Dolu, Sel, Fırtına, Deprem','Limitsiz İMM','Cam Kırılması ve Mini Onarım','7/24 Yol Yardım ve Çekici','15 Güne Kadar İkame Araç']
@@ -67,13 +67,13 @@ def endphoto(n,tint=(1.,.985,.965),w=.74):
         if n not in _ep: a=np.clip(sset(n),0,1); a=cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA); _ep[n]=np.clip(gb(a,46)*(1-w)*1.15+np.array(tint,'f4')*w,0,1)
         return xform(_ep[n],1.06+.012*t,6*math.sin(t*.5),0).astype('f4')
     return fn
-# ---------- 6 27 sirket
+# ---------- 6 all companies, one bell each
 B6_=5/12
 def F6():
-    t0=6*B6_; t1=t0+27*B6_; e=t1+6*B6_; D=e+5.
-    sh=[(0,t0,live('f6_kapi',k=(1.0,1.14),par=(12,0),dol=.14,fx=(TOP(.45),))),(t0,t1,Z.glide(27*B6_,B6_),('x',.20)),(t1,e,Z.reveal(),('flash',.16)),(e,D,endshot(),('x',.30))]
-    tx=[AI(0,t0),big(.12,t0-.08,400,('TEKLİF İÇİN',150)),big(.80,t0-.08,548,rb('27 ZİLE BASMAYIN.',128),x=91),Z.Names(t0,t1,B6_),big(t1+2*B6_,e-.06,400,('TEK ACENTE,',116),rb('TAM 27 ŞİRKET',136),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,D,['Tek Acente, Tam 27 Şirket'])
-    return Film('06-27-sirket',D,sh,tx,logo=[(.3,t0,False)])
+    t0=6*B6_; t1=t0+Z.N*B6_; e=t1+6*B6_; D=e+5.
+    sh=[(0,t0,live('f6_kapi',k=(1.0,1.14),par=(12,0),dol=.14,fx=(TOP(.45),))),(t0,t1,Z.glide(Z.N*B6_,B6_),('x',.20)),(t1,e,Z.reveal(),('flash',.16)),(e,D,endshot(),('x',.30))]
+    tx=[AI(0,t0),big(.12,t0-.08,400,('TEKLİF İÇİN',150)),big(.80,t0-.08,548,rb(f'{Z.N} ZİLE BASMAYIN.',128),x=91),Z.Names(t0,t1,B6_),big(t1+2*B6_,e-.06,400,('TEK ACENTE,',116),rb(f'TAM {Z.N} ŞİRKET',136),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,D,[f'Tek Acente, Tam {Z.N} Şirket'])
+    return Film('06-26-sirket',D,sh,tx,logo=[(.3,t0,False)])
 # ---------- 7 yenileme
 B7=13/24.
 def days():
@@ -93,7 +93,7 @@ def fx_sayac(cx,cy,h,ts):
     return f
 def F7():
     a,b,e=7*B7,12*B7,18*B7; sh=[(0,a,days()),(a,b,live('f7_araba',k=(1.12,1.15),dy=(-110,-96),par=(10,0),dol=.14,fx=(fx_sayac(279,772,56,(0,.85,1.60)),TOP(.42))),('x',.2)),(b,e,live('f7_telefon',k=(1.02,1.08),par=(14,0),fx=(TOP(.45),)),('x',.25)),(e,e+9*B7,endshot(),('x',.30))]
-    tx=[AI(a,e),big(.10,a-.10,400,('POLİÇENİZ',130),('NE ZAMAN BİTİYOR?',130)),big(a+.25,b-.06,566,('SÜRE BİTERSE',136),x=336),big(a+.85,b-.06,684,rb('GÜVENCE DE BİTER.',92),x=358),big(b+.25,e-.08,400,('SON GÜNE BIRAKMAYIN,',108)),big(b+.80,e-.08,508,rb('ŞİMDİ ARAYIN.',128),x=91)]+endcard(e,e+9*B7,['Yenilemeden Önce','27 Şirketi Karşılaştırın'],size=78)
+    tx=[AI(a,e),big(.10,a-.10,400,('POLİÇENİZ',130),('NE ZAMAN BİTİYOR?',130)),big(a+.25,b-.06,566,('SÜRE BİTERSE',136),x=336),big(a+.85,b-.06,684,rb('GÜVENCE DE BİTER.',92),x=358),big(b+.25,e-.08,400,('SON GÜNE BIRAKMAYIN,',108)),big(b+.80,e-.08,508,rb('ŞİMDİ ARAYIN.',128),x=91)]+endcard(e,e+9*B7,['Yenilemeden Önce',f'{Z.N} Şirketi Karşılaştırın'],size=78)
     return Film('07-police-yenileme',e+9*B7,sh,tx,logo=[(.3,e-.05,False)])
 # ---------- 8 kaza aninda
 def F8():      # crash seen coming (bang at 1.25) ; step 3: the phone is unfolded, then two photos ; step 4: the report is really filled in

@@ -1,6 +1,7 @@
-# apartment bell panel with 27 company names: planar camera over three light passes (daylight a, lit labels b, sheen c)
+# apartment bell panel with one row per company: planar camera over three light passes (daylight a, lit labels b, sheen c)
 from parts import *
-SC=560.; P_=.36; N=27; TOPZ=2.55; NM='/opt/ad/conf/zil_%s.npy'
+import json
+SC=560.; P_=.36; N=len(json.load(open('/opt/ad/tex/sirketler.json'))); TOPZ=2.55; NM='/opt/ad/conf/zil_%s.npy'
 _z={}
 def P(p):
     if p not in _z: _z[p]=np.load(NM%p,mmap_mode='r')
@@ -15,10 +16,10 @@ def weights(on,cy,k):
     """per screen line: how strongly the lit pass of the row under it is switched on"""
     y=(np.arange(H,dtype='f4')-H/2)/k+cy; r=(y/SC-.65-TOPZ)/P_-.5; o=np.zeros(H,'f4'); i0=np.floor(r).astype(int); f=r-i0; f=f*f*(3-2*f); f=np.clip((f-.32)/.36,0,1); L=np.array([0.]+list(on)+[0.],'f4'); g=lambda i: L[np.clip(i+1,0,N+1)]; return g(i0)*(1-f)+g(i0+1)*f
 def etiket(cx,cy,k):
-    """screen mask of the 27 name plates"""
+    """screen mask of the name plates"""
     r=((np.arange(H,dtype='f4')-H/2)/k+cy)/SC; r=(r-.65-TOPZ)/P_-.5; d=np.abs(r-np.clip(np.round(r),0,N-1))*P_*SC; x=(np.arange(W,dtype='f4')-W/2)/k+cx; return (np.clip((84-d)*k/2+.5,0,1)[:,None]*np.clip(np.minimum(x-CXP+538,CXP+323-x)*k/2+.5,0,1)[None])[:,:,None]
 def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None,top=None):
-    """cam(t,T)->(cx,cy,k) ; on(t,T)->27 levels ; focus: screen y that stays sharp"""
+    """cam(t,T)->(cx,cy,k) ; on(t,T)->N levels ; focus: screen y that stays sharp"""
     def fn(t,T):
         cx,cy,k=cam(t,T); a=val(amb,t,T); x=win('a',cx,cy,k)*np.array((.86,.94,1.08),'f4')*a; w=weights(on(t,T),cy,k)[:,None,None]; x=x+win('b',cx,cy,k)*w; s=val(sheen,t,T)
         if s: c=win('c',cx,cy,k); m=etiket(cx,cy,k); x=x+(c*(1-m)+c/(1+c/.30)*m)*s      # the lamp mirrored in the glass of a name plate must not wash out the name
@@ -51,17 +52,17 @@ def konus(x,s,xa,xe):
 def reveal(d=1.35,k0=1.02,k1=.74):
     """draws back so that many lit rows are seen at once, rises over them and lands on the agency's own plate"""
     def cam(t,T):
-        u=konus(t/d,.25,.62,1.22); k=(k0+(k1-k0)*u)*(1-.42*max(0.,math.sin(math.pi*u))**1.5); a=rowy(26)-(1010-H/2)/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,a+(b[1]-a)*u,k*(1+.012*yavas(t-d))
+        u=konus(t/d,.25,.62,1.22); k=(k0+(k1-k0)*u)*(1-.42*max(0.,math.sin(math.pi*u))**1.5); a=rowy(N-1)-(1010-H/2)/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,a+(b[1]-a)*u,k*(1+.012*yavas(t-d))
     return shot(cam,lambda t,T:[.60]*N,amb=lambda t,T:.36+.55*easeio((t-d*.6)/.6),mb=.14,sheen=lambda t,T:.06+.5*math.exp(-((t-d-.30)/.28)**2),top=(650,900,lambda t,T:.90*easeio((t-.50)/.42)))
 def wide(d=2.2,k0=.56,k1=.74):
     """short version for the general film: rows light up from the last to the first while the camera rises evenly to the agency plate, far enough away that the names can be read"""
-    def cam(t,T): u=konus(t/d,.42,.62,1.14); y=rowy(26)-540/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*yavas(t-d))
-    def on(t,T): return [lamp(t-(.02+(26-i)*(d*.86)/27))*.80 for i in range(N)]
+    def cam(t,T): u=konus(t/d,.42,.62,1.14); y=rowy(N-1)-540/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*yavas(t-d))
+    def on(t,T): return [lamp(t-(.02+(N-1-i)*(d*.86)/N))*.80 for i in range(N)]
     return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.14,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.20)/.28)**2),top=(650,900,lambda t,T:.82*easeio((t-1.62)/.5)))
 class Names:
-    """running counter: big number / 27"""
+    """running counter: big number / N"""
     def __init__(s,t0,t1,dt,x=65,y=400):
-        s.t0,s.t1,s.dt,s.x,s.y=t0,t1,dt,x,y; s.n=[line_sprite(((str(i+1),WHT),),250,BC7,0,.6) for i in range(N)]; s.r=line_sprite((('/27',(.95,.10,.13)),),250,BC7,0,.6); s.s=line_sprite((('ŞİRKET, TEK TEK',WHT),),62,BC7,3,.7)
+        s.t0,s.t1,s.dt,s.x,s.y=t0,t1,dt,x,y; s.n=[line_sprite(((str(i+1),WHT),),250,BC7,0,.6) for i in range(N)]; s.r=line_sprite(((f'/{N}',(.95,.10,.13)),),250,BC7,0,.6); s.s=line_sprite((('ŞİRKET, TEK TEK',WHT),),62,BC7,3,.7)
     def draw(s,img,t):
         if t<s.t0 or t>s.t1: return img
         i=min(N-1,int((t-s.t0)/s.dt)); d=t-s.t0-i*s.dt; o=min(1,(t-s.t0)/.15,(s.t1-t)/.06+.0) if s.t1-t<.06 else min(1,(t-s.t0)/.15); k=1+.10*math.exp(-d/.07); y=s.y+250*.70; sp=s.n[i]; w=sp.tw; paste(img,sp,s.x+w/2-w/2*k,y,o,scale=k); paste(img,s.r,s.x+w+6,y,o); paste(img,s.s,s.x+4,y+82,o); return img

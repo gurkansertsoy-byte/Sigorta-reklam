@@ -63,7 +63,7 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 3 | Konut | Bir gecede her şey değişebilir | – | Yeni bir dairenin salonu, iki katlı beyaz bahçeli ev |
 | 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Prizde kıvılcım, vitrinde yangın, sabah kepenk açan esnaf |
 | 5 | Sağlık | Sağlık sigortası hepiniz için: kendiniz, eşiniz, çocuklarınız ve aileniz için de | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
-| 6 | 27 şirket | 27 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
+| 6 | 26 şirket | 26 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
 | 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, kırmızı ışıkta geri sayım, telefonuyla arayan adam |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |
 | 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, yeni ve yüksek bir apartman, modern yemek odası |
@@ -72,10 +72,10 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
 
 ### 6. film için özel not
-Kartvizit fotoğrafı gösterilmez. Çalışılan şirketlerin adı **tek tek** okunur. Listeden hiçbir şirket çıkarılmaz; **Referans Sigorta eklenir**. Toplam 27:
+Kartvizit fotoğrafı gösterilmez. Çalışılan şirketlerin adı **tek tek** okunur. **Referans Sigorta** ve **Eureko Sigorta** eklenir; **Ankara Sigorta** ve **Magdeburger Sigorta** listede yoktur. Başka hiçbir şirket çıkarılmaz. Toplam 26:
 
-Neova Sigorta, AXA Sigorta, Acıbadem Sigorta, Aksigorta, VHV Sigorta, Hepiyi Sigorta, Ankara Sigorta, Fiba Emeklilik, Mapfre Sigorta,
-Şeker Sigorta, HDI Sigorta, Magdeburger Sigorta, Sompo Japan Sigorta, Türkiye Katılım Sigorta, Ray Sigorta, Zurich Sigorta, Ana Sigorta,
+Neova Sigorta, AXA Sigorta, Acıbadem Sigorta, Aksigorta, VHV Sigorta, Hepiyi Sigorta, Fiba Emeklilik, Mapfre Sigorta,
+Şeker Sigorta, HDI Sigorta, Eureko Sigorta, Sompo Japan Sigorta, Türkiye Katılım Sigorta, Ray Sigorta, Zurich Sigorta, Ana Sigorta,
 Doğa Sigorta, Prive Sigorta, Unico Sigorta, Corpus Sigorta, Bereket Sigorta, Allianz, Quick Sigorta, Anadolu Sigorta, Garanti BBVA Emeklilik,
 Referans Sigorta.
 
@@ -83,6 +83,7 @@ Referans Sigorta.
 - **Gerçekçi olacak.** Gerçek kamerayla, gerçek ışıkta çekilmiş gibi. Çizgi film, oyuncak ev, düz renk fon, baloncuk ikon **yok**.
 - Görüntü **hareketli** olacak: yağmur yağar, dörtlü yanıp söner, insanlar hareket eder. Duran fotoğrafa yazı bindirmek yetmez.
 - **Hiçbir şey kaymayacak:** göz, burun, diş ve yüz konuşurken ve dönerken bütün kalır; tekerlekler yuvarlak döner; arabalar şeklini korur. Hareket eden şey de net görünür.
+- **Baş hızlı dönmez:** Hiç kimse başını birden yana çevirmez, öne eğmez, geriye atmaz; baş hızla dönünce saç yerinde kalıyor, yüz kayıyor. Canlılık gülümseme, göz kırpma, nefes ve rüzgârdaki saçla verilir.
 - **Kaza sahnesi gerçek bir kaza gibi akar:** arabalar gelir, fren yapar, birbirine çarpar, sac ezilir, parçalar düşer. Önce sağlam arabayı, sonra birden kaza fotoğrafını göstermek yok.
 - 8. filmde kazayı çeken telefon katlanır (Galaxy Z Fold 7 ölçüsünde): önce açılır, sonra çeker. Tutanak, "Maddi Hasarlı Trafik Kazası Tespit Tutanağı" formunun kendisidir; içindeki bilgiler uydurmadır.
 - Marka renkleri: kırmızı, siyah, beyaz. Tüm filmlerde aynı kapanış, aynı yazı dili.
@@ -117,8 +118,8 @@ Referans Sigorta.
 Her film bittikten sonra baştan sona tekrar izlenecek. Şunlara tek tek bakılacak:
 - Aynı araba, aynı ev, aynı kaza, aynı kişi iki filmde geçiyor mu?
 - Eski, bakımsız bir bina, sokak ya da eşya kaldı mı? Lüks ya da uç duran bir görüntü var mı?
-- İnsanların elleri, yüzleri; arabaların tekerlekleri, farları doğal mı? Hareket ederken kayan, eriyen ya da yer değiştiren bir şey var mı?
-- Yazım, telefon numarası, şirket adları doğru mu? 27 şirketin hepsi okunuyor mu?
+- İnsanların elleri, yüzleri; arabaların tekerlekleri, farları doğal mı? Hareket ederken kayan, eriyen ya da yer değiştiren bir şey var mı? Her yüz tek tek, baştan sona yakından izlenir: aynı insan mı kalıyor?
+- Yazım, telefon numarası, şirket adları doğru mu? 26 şirketin hepsi okunuyor mu?
 - Yazılar güvenli alanda mı, zemin üzerinde rahat okunuyor mu?
 - Ses patlaması, kesilme, sessiz boşluk var mı?
 

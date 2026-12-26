@@ -11,7 +11,7 @@
 | 15 Ocak 2027 Cuma | 19.30 | 3. Konut | Fırtına ve su baskını mevsimi |
 | 19 Ocak 2027 Salı | 12.30 | 4. İşyeri | Esnafın öğle arası |
 | 22 Ocak 2027 Cuma | 19.30 | 5. Sağlık | Karne günü, aileler bir arada |
-| 26 Ocak 2027 Salı | 12.30 | 6. 27 şirket | Karşılaştırma mesajı |
+| 26 Ocak 2027 Salı | 12.30 | 6. 26 şirket | Karşılaştırma mesajı |
 | 29 Ocak 2027 Cuma | 19.30 | 10. Gebelik ve doğum | Yarıyıl tatili, akşam saatleri sakin |
 | 2 Şubat 2027 Salı | 12.30 | 12. Hayat sigortası | Ay başı, bütçe konuşulan günler |
 | 9 Şubat 2027 Salı | 19.30 | 11. Tüp bebek | İstanbul'a özel; reklamı da yalnızca İstanbul'a verin |
@@ -36,7 +36,7 @@ Saatler, kaynaklarda en çok tekrarlanan iki aralıktan seçildi: hafta içi 11.
 ```
 Kazalar habersiz gelir. Ya eviniz? Ya iş yeriniz? Ya ailenizin sağlığı?
 
-Demirağ Sigorta Acenteliği'nde tek acente, tam 27 şirket var. Teklifleri karşılaştırıyor, ihtiyacınıza uygun olanı birlikte seçiyoruz.
+Demirağ Sigorta Acenteliği'nde tek acente, tam 26 şirket var. Teklifleri karşılaştırıyor, ihtiyacınıza uygun olanı birlikte seçiyoruz.
 
 📞 0541 198 02 98
 Yeşim Sertsoy, Uzman
@@ -146,12 +146,12 @@ Görüntüler yapay zekâ ile oluşturulmuştur.
 #sağlıksigortası #tamamlayıcısağlıksigortası #aile #sigorta #sigortaacentesi
 ```
 
-## 6. 27 şirket: `06-27-sirket.mp4`
+## 6. 26 şirket: `06-26-sirket.mp4`
 
 ```
-Teklif için 27 zile basmayın, tek kapıyı çalın. 🔔
+Teklif için 26 zile basmayın, tek kapıyı çalın. 🔔
 
-Tek tek aramanıza gerek yok. Tek acente, tam 27 şirket:
+Tek tek aramanıza gerek yok. Tek acente, tam 26 şirket:
 ✔️ Geniş şirket seçeneği
 ✔️ Karşılaştırmalı fiyat
 ✔️ İhtiyacınıza uygun teklif
@@ -172,7 +172,7 @@ Süre biterse güvence de biter.
 
 Trafik sigortanızın bitiş tarihini e-Devlet'ten ücretsiz öğrenebilirsiniz. Tarihe bakın, bu gönderiyi kaydedin ve son güne bırakmayın.
 
-Yenilemeden önce 27 şirketi karşılaştıralım.
+Yenilemeden önce 26 şirketi karşılaştıralım.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.

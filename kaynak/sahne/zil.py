@@ -1,8 +1,8 @@
 import sys; sys.path.insert(0,'/opt/ad/scenes')
 from logo3d import *
-# apartment bell panel with 27 company names. zil.py pass scale spp out [z0 z1]   pass: a (daylight) | b (lit labels only) | c (moving sheen)
+# apartment bell panel, one row per company (names: tex/sirketler.json). zil.py pass scale spp out [z0 z1]   pass: a (daylight) | b (lit labels only) | c (moving sheen)
 ps,SC,SPP,out=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),sys.argv[4]
-P=.36; N=27; LW,LH=1.50,.27; LX=-.95; BX=.80; TOP=2.55; BOT=.42; PW=2.10; PH=TOP+N*P+BOT   # panel height, z=0 is the panel top
+import json; P=.36; N=len(json.load(open('/opt/ad/tex/sirketler.json'))); LW,LH=1.50,.27; LX=-.95; BX=.80; TOP=2.55; BOT=.42; PW=2.10; PH=TOP+N*P+BOT   # panel height, z=0 is the panel top
 VW=2.90; VT,VB=.65,.65
 s=reset(); w=int(VW*SC); h=int((PH+VT+VB)*SC); setup(s,w,h,SPP,thr=.02,bounces=5,exposure=0)
 s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_mode='RGB'; s.render.image_settings.color_depth='16'; s.render.image_settings.exr_codec='ZIP'

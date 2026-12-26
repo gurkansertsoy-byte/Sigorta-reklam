@@ -113,7 +113,9 @@ def ltx(prompts,log=True):
         for j in range(len(X)): n=X[j].shape[1]; cos,sin=rope_(n,256,1e6 if gl else 1e4,8. if gl else 1.); r.infer(dict(x=X[j],cos=cos,sin=sin,mask=causal(n))); X[j]=r.get_output_tensor(0).data.copy(); Hs[j].append(X[j][0] if i<47 else rm(X[j][0])*g.raw('output_norm.weight'))
         del r; KEEP.clear(); gc.collect()
         if log and i%12==11: print('  gemma layer',i+1,'%.0fs'%(time.time()-t0),flush=True)
-    trim(); A=[(np.stack([rm(h) for h in H],-1).reshape(len(H[0]),-1)*np.sqrt(4096/3840)).astype('f4') for H in Hs]; w=ST(L_+'connectors.safetensors'); k='text_embedding_projection.video_aggregate_embed.'; e=w.d[k+'weight']; a0=w.b+e['data_offsets'][0]; R,Q=e['shape']; Y=[np.empty((len(a),R),'f4') for a in A]
+    trim(); A=[]
+    while Hs: H=Hs.pop(0); A.append(np.stack([rm(h) for h in H],-1).reshape(len(H[0]),-1)*np.float32(np.sqrt(4096/3840)))      # one after the other: with many texts both together did not fit into memory
+    w=ST(L_+'connectors.safetensors'); k='text_embedding_projection.video_aggregate_embed.'; e=w.d[k+'weight']; a0=w.b+e['data_offsets'][0]; R,Q=e['shape']; Y=[np.empty((len(a),R),'f4') for a in A]
     for r0 in range(0,R,256):
         W=bf16(w.mm[a0+r0*Q*2:a0+(r0+256)*Q*2].view('<u2')).reshape(-1,Q)
         for y,a in zip(Y,A): y[:,r0:r0+256]=a@W.T

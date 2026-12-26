@@ -12,7 +12,7 @@
 | Tehlikeyi göstermek akılda kalıyor (Allstate "Mayhem", Sompo "6 Saniye") | Yağmurda fren, fırtınada kararan salon, dükkânda kıvılcım, sallanan avize |
 | Bir filmde tek konu anlatılmalı | Kasko, konut, işyeri, sağlık, DASK, doğum, tüp bebek ve hayat ayrı filmler |
 | Video çoğu zaman sessiz izleniyor, yazı şart | Bütün mesajlar ekranda büyük yazıyla var |
-| Acentelerin çoğu aynı şeyi yazıyor: "hemen teklif al" | Bizim farkımız öne çıktı: "Tek acente, tam 27 şirket" |
+| Acentelerin çoğu aynı şeyi yazıyor: "hemen teklif al" | Bizim farkımız öne çıktı: "Tek acente, tam 26 şirket" |
 | Faydalı bilgi kaydediliyor ve arkadaşa gönderiliyor | "Kaza anında 5 adım" filmi satış yapmıyor, bilgi veriyor |
 | Sonda tek bir çağrı olmalı | Her film telefon numarası ve "Hemen teklif alın" ile bitiyor |
 | Animasyon ve hazır şablon çok yaygın | Sokaktaki arabalar, bugünün apartmanları ve mahalleleri, gerçekçi insanlar sizi bunlardan ayırıyor |
@@ -100,7 +100,7 @@ Reklam aracı satan sitelerin verdiği bilgiler (sayılar bağımsız olarak do�
 |---|---|---|
 | Tehlike anı | "Kazalar habersiz gelir!" | 1, 2, 3, 4 |
 | Soru | "Poliçeniz ne zaman bitiyor?" | 7, 10, 11 |
-| Karşılaştırma ve benzetme | "Teklif için 27 zile basmayın." | 6 |
+| Karşılaştırma ve benzetme | "Teklif için 26 zile basmayın." | 6 |
 | Bilgi verme | "Kaza yaptınız. İlk ne yapmalısınız?" | 8 |
 | Yanlış bilineni düzeltme | "DASK, evin içindeki eşyayı kapsamaz." | 9 |
 | Herkese seslenme | "Sağlık sigortası hepiniz için." | 5 |
@@ -194,4 +194,4 @@ Filmlere yalnızca birden fazla kaynakta geçen, ürüne göre değişmeyen bilg
 
 Deprem Haftası her yıl 1-7 Mart ([Hürriyet](https://www.hurriyet.com.tr/galeri-deprem-haftasi-ne-zaman-42016097), [Haberler.com](https://www.haberler.com/guncel/afad-baskani-pehlivan-dan-deprem-haftasi-19622791-haberi/)). DASK filmi bu yüzden 2 Mart 2027'ye konuldu.
 
-**27 şirket:** İlk 26 isim kartvizitinizin arkasından; Referans Sigorta'yı siz eklettiniz. Referans Sigorta için resmî bir ürün sayfası bulamadım, adın yazılışını bir kez kontrol edin.
+**26 şirket:** 24 isim kartvizitinizin arkasından; Referans Sigorta ve Eureko Sigorta'yı siz eklettiniz, Ankara Sigorta ile Magdeburger Sigorta'yı siz çıkarttırdınız. [Eureko Sigorta](https://sigortafinansakademi.com/sigorta-sirketleri-bilgi-merkezi/eureko-sigorta/) bu adla çalışıyor. Referans Sigorta için resmî bir ürün sayfası bulamadım, adın yazılışını bir kez kontrol edin.

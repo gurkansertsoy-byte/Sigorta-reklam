@@ -2,7 +2,7 @@
 import sys,glob,os; sys.path.insert(0,'/opt/ad/comp')
 os.environ['OPENCV_IO_ENABLE_OPENEXR']='1'
 import cv2,numpy as np,exr
-SL=(-2.00,-4.80,-7.60,-10.40,-13.34)      # top to bottom
+SL=(-2.00,-4.80,-7.60,-10.40,-12.98)      # top to bottom
 for p in sys.argv[1:] or 'abc':
     A=[]
     for z in SL:
