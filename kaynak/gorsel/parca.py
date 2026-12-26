@@ -30,7 +30,7 @@ P=dict(
  f9_duzen=_q('f9_duzen',0,757,1088,672,73,(.1,.1),1188.),
  f10_cift=_q('f10_cift',228,761,704,544,65,(.55,.45)),
  f10_hamile=_q('f10_hamile',340,528,704,672,65,(.9,.7)),
- f10_el=_p('f10_el',440,780,512,544,49,(1.02,1.10),kb=(0,0,0)),
+ f10_bebek=_q('f10_bebek',132,656,960,992,57,(.6,.1)),
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.),      # the whole width: all of the sea moves
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.),      # both with their hands
  f11_sahil=_q('f11_sahil',150,845,864,1152,73,(1.,1.)),      # the camera stands still, the two walk away

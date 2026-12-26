@@ -144,7 +144,7 @@ def ipli(**k):
     return f
 # ---------- 10 dogum
 def F10():
-    e=11.25; sh=[(0,3.,ipli(k=(1.0,1.045),fx=(SKY((.20,.36,.55),.72,900),))),(3.,6.,live('f10_cift',k=(1.02,1.08),par=(12,0),fx=(SKY((.15,.26,.22),.66,960),)),('x',.35)),(6.,9.,live('f10_hamile',k=(1.0,1.05),dy=(-58,-58),par=(12,0),fx=(TOP(.40),)),('x',.35)),(9.,e,live('f10_el',k=(1.02,1.10),par=(6,0),fx=(TOP(.42),)),('x',.35)),(e,16.,endphoto('f10_el'),('x',.40))]
+    e=11.25; sh=[(0,3.,ipli(k=(1.0,1.045),fx=(SKY((.20,.36,.55),.72,900),))),(3.,6.,live('f10_cift',k=(1.02,1.08),par=(12,0),fx=(SKY((.15,.26,.22),.66,960),)),('x',.35)),(6.,9.,live('f10_hamile',k=(1.0,1.05),dy=(-58,-58),par=(12,0),fx=(TOP(.40),)),('x',.35)),(9.,e,live('f10_bebek',k=(1.02,1.09),par=(10,0),fx=(TOP(.46),)),('x',.35)),(e,16.,endphoto('f10_bebek'),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('DOĞUM TEMİNATI',146),('NE ZAMAN ALINIR?',138)),Tag(3.25,5.90,65,432,'GEBELİK VE DOĞUM'),big(3.35,5.90,475,('HAMİLELİKTEN ÖNCE',124)),big(3.95,5.90,592,rb('KONUŞALIM.',136),x=91),big(6.25,8.90,400,('BEKLEME SÜRESİ',128),('ÜRÜNE GÖRE DEĞİŞİR.',108)),big(9.25,e-.08,400,('DOĞRU ZAMANI',138),('BİRLİKTE BULALIM.',124))]+endlight(e,16.,['Yeni hayata','hazırlıklı başlayın.'],size=84,legal='')
     return Film('10-dogum',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 11 tup bebek

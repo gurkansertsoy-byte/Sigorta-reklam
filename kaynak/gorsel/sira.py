@@ -8,7 +8,7 @@ F={8:dict(f8_ucgen=(P,11,'',1),f8_ara112=(P,12,'',1),f8_acente=(P,11,'f8_ucgen_1
    5:dict(f5_erkek=(P,11,'',0),f5_kadin=(P,11,'',3),f5_cift=(P,11,'',0),f5_dort=(P,11,'',0),f5_uc=(P,11,'',1),f5_muayene=(P,11,'',0),f5_kontrol=(P,11,'',0)),
    12:dict(f12_bisiklet=(P,12,'',1),f12_cizgi=(P,12,'',0),f12_sofra=(P,12,'',1)),
    11:dict(f11_vapur=(P,11,'',0),f11_masa=(P,11,'f11_vapur_11.png@0.25-0.85',1),f11_sahil=(Q,12,'f11_vapur_11.png@0.25-0.85',0)),
-   10:dict(f10_cift=(P,11,'',0),f10_hamile=(P,12,'f10_cift_11.png@0.25-0.85',0),f10_ip=(Q,11,'',1),f10_el=(Q,11,'',0)),
+   10:dict(f10_cift=(P,11,'',0),f10_hamile=(P,12,'f10_cift_11.png@0.25-0.85',0),f10_ip=(Q,11,'',1),f10_bebek=(P,11,'f10_cift_11.png@0.25-0.85',0)),
    9:dict(f9_duzen=(P,11,'',1),f9_bina=(Q,21,'',0),f9_avize=(Q,21,'',0),f9_dagilmis=(Q,22,'',2)),
    3:dict(f3_aile=(P,11,'',1),f3_ev=(Q,21,'',0),f3_salon=(Q,21,'',2),f3_deprem=(W,21,'',0),f3_sel=(W,21,'',0),f3_yangin=(W,21,'',0),f3_firtina=(L,21,'',0)),
    4:dict(f4_kepenk=(P,11,'',1),f4_dukkan=(P,11,'f4_kepenk_11.png@0.25-0.85',0),f4_kivilcim=(Q,11,'',0),f4_duman=(Q,22,'',0)),
