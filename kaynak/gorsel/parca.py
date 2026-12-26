@@ -34,7 +34,7 @@ P=dict(
  f10_cift=_q('f10_cift',228,761,704,544,65,(.55,.45),dur=((200,1374,870,1800),)),      # the paper and the hands that hold it stand still
  f10_hamile=_q('f10_hamile',340,570,704,672,65,(.9,.7)),
  f10_bebek=_q('f10_bebek',132,656,960,992,57,(.6,.1)),
- f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,dur=((0,1435,295,1700),(1135,1395,1188,1700))),      # the whole width: all of the sea moves
+ f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,dur=((0,1435,295,1700),(1135,1395,1188,1700)),boya=dict(kare=(38,64),alan=[(510,382),(578,372),(600,404),(633,457),(672,512),(672,552),(638,608),(510,608)],hedef=(29,41,67),parlak=(.07,.52))),      # the whole width: all of the sea moves
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),)),      # both with their hands ; the table stands still
  f11_sahil=_q('f11_sahil',150,845,864,1152,73,(.6,.6)),      # the camera stands still, the two walk away
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
