@@ -4,6 +4,7 @@ CW,CH=1188,2112
 def _p(k,x,y,W,H,T,z=(1.02,1.08),dx=(0,0),dy=(0,0),seed=11,st=4,txt=None,end=0,s=1.1,kb=(.5,.5),**e):
     kk=((1+(z[0]-1)*.6)*(1+(z[1]-1)*.6))**.5*1080/CW; cx=min(max(CW/2+sum(dx)/2,540/kk),CW-540/kk); cy=min(max(CH/2+sum(dy)/2,960/kk),CH-960/kk); X=(x-540)/kk+cx; Y=(y-960)/kk+cy
     w,h=W*s,H*s; X=min(max(X-(w-W/kk)/2,0),max(0,CW-w)); Y=min(max(Y-(h-H/kk)/2,0),max(0,CH-h)); return dict(k=k,x=round(X),y=round(Y),w=round(w,1),W=W,H=H,T=T,seed=seed,st=st,txt=txt,end=end,kb=kb,**e)      # e: bit = last picture of the clip that is used
+def _q(k,x,y,W,H,T,kb,w=None,seed=11,st=4,**e): return dict(k=k,x=x,y=y,w=w or round(W*1.1,1),W=W,H=H,T=T,seed=seed,st=st,txt=None,end=0,kb=kb,**e)      # the same in pixels of the plate ; w=1188.: the whole width
 P=dict(
  f1_berber=_p('f1_berber',350,590,480,448,57,(1.02,1.09),kb=(.6,.6)),
  f1_aile=_p('f1_aile',190,740,800,640,57,(1.10,1.02),kb=(.45,.6)),
@@ -28,12 +29,11 @@ P=dict(
  f8_acente=_p('f8_acente',230,630,576,640,65,(1.02,1.09),kb=(.85,.55),bit=56),
  f9_duzena=_p('f9_duzen',80,920,384,448,73,(1.02,1.09),kb=(.7,.8)),
  f9_duzenb=_p('f9_duzen',560,720,352,448,73,(1.02,1.09),kb=(1,.5)),
- f10_cift=_p('f10_cift',300,730,576,480,65,kb=(.4,.5)),
- f10_hamile=_p('f10_hamile',420,590,480,576,65,(1.0,1.05),(0,0),(-58,-58),kb=(.55,.5)),
+ f10_cift=_q('f10_cift',228,761,704,544,65,(.55,.45)),
+ f10_hamile=_q('f10_hamile',340,528,704,672,65,(.9,.7)),
  f10_el=_p('f10_el',440,780,512,544,49,(1.02,1.10),kb=(0,0,0)),
- f11_vapur=_p('f11_vapur',190,710,640,576,65,(1.0,1.07),(-16,16),kb=(.85,.4)),
- f11_masaa=_p('f11_masa',60,860,384,480,89,(1.0,1.09),kb=(.5,.75)),
- f11_masab=_p('f11_masa',640,840,384,448,89,(1.0,1.09),kb=(.8,.4)),
+ f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.),      # the whole width: all of the sea moves
+ f11_masa=_q('f11_masa',0,832,1088,608,89,(.1,.1),1188.),
  f11_sahil=_p('f11_sahil',0,0,640,1120,73,(1.10,1.16),(-40,-40),end=0,s=1188/640),
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil

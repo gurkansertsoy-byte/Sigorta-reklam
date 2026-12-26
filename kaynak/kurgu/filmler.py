@@ -106,14 +106,60 @@ def fx_avize(quake,ang=4.6,hz=.62,ph0=.4,decay=.16):
     def f(o,t,T,v):
         sx,sy=quake(t,T,v); a=math.radians(ang)*math.sin(2*math.pi*hz*t+ph0)*math.exp(-decay*t); c,q=math.cos(a),math.sin(a); X=v.X+sx-SWP[0]; Y=v.Y+sy-SWP[1]; dX=(c*X+q*Y+SWP[0]-v.X).astype('f4'); dY=(c*Y-q*X+SWP[1]-v.Y).astype('f4'); m=np.clip(v.get(mask('lamp',LAMP),dX,dY),0,1)[:,:,None]; return o*(1-m)+np.clip(v.get(sset('f9_avize'),dX,dY),0,1)*m
     return f
+# ---------- 10: the washing line. Only the baby clothes swing in the breeze: each piece is its own layer in front of a clean background, nothing behind it bends
+class Ip:
+    """put(a,i): picture i (60 a second) of the washing line, drawn into the plate a"""
+    R=(236,940,1120,1840)      # x0,y0,x1,y1 of the part that moves (pixels of the plate)
+    # outline, rope (two points), length down to the hem, swing in pixels at the hem, phase, what the cloth looks like (w white, y yellow, * everything inside the outline)
+    L=dict(cocuk2=([(585,1085),(600,1056),(628,1062),(645,1100),(668,1200),(692,1330),(732,1470),(784,1640),(774,1664),(690,1700),(668,1680),(622,1528),(616,1600),(644,1700),(634,1726),(530,1754),(508,1740),(486,1612),(466,1600),(470,1530),(520,1430),(556,1360),(590,1290),(575,1160)],((330,1215),(722,968)),640,17.,1.3,'y'),
+           cocuk1=([(243,1300),(252,1240),(345,1212),(356,1180),(420,1122),(474,1130),(545,1056),(584,1058),(604,1112),(594,1160),(650,1300),(604,1372),(562,1440),(532,1500),(552,1540),(486,1604),(474,1694),(428,1710),(410,1690),(416,1742),(382,1794),(300,1822),(258,1748),(296,1665),(300,1600),(262,1470),(240,1400)],((240,1250),(580,1055)),640,21.,0.,'w'),
+           corap=([(842,1100),(868,1095),(892,1310),(884,1392),(836,1404),(820,1382),(846,1300)],((800,1010),(1100,1010)),400,8.,.6,'*'),
+           arka=([(903,1112),(1000,1100),(1020,1200),(1004,1285),(1080,1416),(1064,1428),(1034,1442),(1030,1484),(985,1498),(988,1560),(942,1590),(922,1574),(944,1480),(928,1380),(898,1290)],((800,1010),(1100,1010)),560,11.,2.1,'*'),
+           mor=([(1016,1116),(1078,1116),(1102,1264),(1018,1262)],((800,1010),(1100,1010)),300,7.,2.9,'*'),
+           bere=([(724,960),(770,955),(850,1090),(878,1140),(892,1300),(714,1318),(722,1100)],((700,1015),(900,1015)),300,4.,.9,'*'))
+    def __init__(s,n='f10_ip'):
+        a=np.asarray(sset(n)[:CH],'f4'); x0,y0,x1,y1=s.R; q=np.clip(a[y0:y1,x0:x1],0,1); h,w=q.shape[:2]; r,g,b=(cv2.GaussianBlur(q[:,:,c],(0,0),.6) for c in range(3)); s.X,s.Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); K={}; ac=lambda m,k: cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((k,k),'u1')); kap=lambda m,k: cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((k,k),'u1'))
+        yes=np.clip((g-r-.035)/.06,0,1); ten=np.clip((r-g-.15)/.05,0,1); bey=np.clip((b/np.maximum(r,.05)-.80)/.06,0,1); t=np.zeros((h,w),'f4')      # garden, skin/wood, white cloth
+        for ad in ('cocuk1','cocuk2','corap','arka','mor','bere'):
+            P,((ax,ay),(bx,by)),uz,sal,faz,kumas=s.L[ad]; m=np.zeros((h,w),'u1'); cv2.fillPoly(m,[np.array([(x-x0,y-y0) for x,y in P],'i4')],255); m=cv2.GaussianBlur(m.astype('f4')/255,(0,0),2.2 if ad in('corap','arka','mor') else 1.)
+            if kumas=='w': m=ac(kap(m*(1-yes)*(1-ten)*bey,9),5)
+            if kumas=='y': m=ac(kap(m*(1-yes)*(1-ten),7),5)*(1-K['cocuk1'][0])      # everything that is neither garden nor the white piece in front of it
+            if ad=='bere': m=ac(kap(m*(1-ten)*(1-yes),7),5)
+            d=np.clip((s.Y+y0)-(ay+(by-ay)*(s.X+x0-ax)/(bx-ax)),0,None)/uz; K[ad]=(m,d,sal,faz,ad); t=np.maximum(t,cv2.dilate((m>.05).astype('f4'),np.ones((7,7),'u1'))*np.clip((d-.08)*10,0,1))
+        b1=K['cocuk1'][0]; alt=cv2.inpaint((q*255).astype('u1'),cv2.dilate((b1>.05).astype('u1'),np.ones((9,9),'u1')),5,cv2.INPAINT_TELEA).astype('f4')/255; yk=np.clip((.93-alt[:,:,2]/np.maximum(alt[:,:,0],.05))/.05,0,1)*np.clip((alt[:,:,0]-alt[:,:,1]+.04)/.04,0,1); m2=K['cocuk2'][0]; ek=cv2.dilate((m2>.5).astype('f4'),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(71,71)))*(cv2.dilate(b1,np.ones((7,7),'u1'))>.02)*yk
+        s.alt=np.where((cv2.dilate(b1,np.ones((9,9),'u1'))>.05)[:,:,None],alt,q); K['cocuk2']=(np.maximum(m2,cv2.GaussianBlur(ek.astype('f4'),(0,0),1.)*(b1>.02)),)+K['cocuk2'][1:]      # the yellow piece goes on under the white one
+        s.K=[K[ad] for ad in('cocuk2','cocuk1','corap','arka','mor','bere')]; s.z=cv2.inpaint((q*255).astype('u1'),(t>0).astype('u1'),9,cv2.INPAINT_TELEA).astype('f4')/255; s.t=cv2.GaussianBlur(t,(0,0),1.)[:,:,None]; s.q=q
+    def put(s,a,i):
+        t=i/60; x0,y0,x1,y1=s.R; o=s.q*(1-s.t)+s.z*s.t
+        for m,d,sal,faz,ad in s.K:
+            yel=.55*math.sin(1.55*t+faz)+.30*math.sin(2.7*t+1.7*faz+1.)+.35*math.sin(.6*t+.4); D=d**1.35; X=s.X-(yel*sal*D+sal*.30*D*np.sin(d*5.2-3.6*t+s.X*.006+faz)); Y=s.Y+abs(yel)*sal*.10*D
+            M=cv2.remap(m,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)[:,:,None]; o=o*(1-M)+cv2.remap(s.alt if ad=='cocuk2' else s.q,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)*M
+        a[y0:y1,x0:x1]=o
+def ipli(**k):
+    """film 10, first shot: see Ip"""
+    def f(t,T):
+        import foto
+        if 'ip10' not in foto._b: foto._b['ip10']=Ip()
+        return canli('f10_ip',['ip10'],**k)(t,T)
+    return f
 # ---------- 10 dogum
 def F10():
-    e=11.25; sh=[(0,3.,live('f10_ip',k=(1.0,1.07),par=(10,0),fx=(SKY((.20,.36,.55),.72,900),),disp=d_wave('f10',lambda: box(0,CH*.36,CW,CH*.80,120),6.))),(3.,6.,live('f10_cift',k=(1.02,1.08),par=(12,0),fx=(SKY((.15,.26,.22),.66,960),)),('x',.35)),(6.,9.,live('f10_hamile',k=(1.0,1.05),dy=(-58,-58),par=(12,0),fx=(TOP(.40),)),('x',.35)),(9.,e,live('f10_el',k=(1.02,1.10),par=(6,0),fx=(TOP(.42),)),('x',.35)),(e,16.,endphoto('f10_el'),('x',.40))]
+    e=11.25; sh=[(0,3.,ipli(k=(1.0,1.045),fx=(SKY((.20,.36,.55),.72,900),))),(3.,6.,live('f10_cift',k=(1.02,1.08),par=(12,0),fx=(SKY((.15,.26,.22),.66,960),)),('x',.35)),(6.,9.,live('f10_hamile',k=(1.0,1.05),dy=(-58,-58),par=(12,0),fx=(TOP(.40),)),('x',.35)),(9.,e,live('f10_el',k=(1.02,1.10),par=(6,0),fx=(TOP(.42),)),('x',.35)),(e,16.,endphoto('f10_el'),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('DOĞUM TEMİNATI',146),('NE ZAMAN ALINIR?',138)),Tag(3.25,5.90,65,432,'GEBELİK VE DOĞUM'),big(3.35,5.90,475,('HAMİLELİKTEN ÖNCE',124)),big(3.95,5.90,592,rb('KONUŞALIM.',136),x=91),big(6.25,8.90,400,('BEKLEME SÜRESİ',128),('ÜRÜNE GÖRE DEĞİŞİR.',108)),big(9.25,e-.08,400,('DOĞRU ZAMANI',138),('BİRLİKTE BULALIM.',124))]+endlight(e,16.,['Yeni hayata','hazırlıklı başlayın.'],size=84,legal='')
     return Film('10-dogum',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 11 tup bebek
+DZ=([(0,1396),(0,1543),(100,1518),(200,1495),(277,1481),(281,1470),(262,1440),(240,1420),(235,1396)],[(0,1642),(150,1607),(266,1575),(260,1640),(238,1680),(227,1720),(225,1878),(150,1911),(0,1973)],[(0,2037),(150,1987),(222,1953),(220,2084),(198,2099),(160,2112),(0,2112)])      # the sea behind the railing, below the moving cut-out
+def fx_deniz(key,P,amp=5.):
+    """only the marked water moves: wide low waves that drift and roll ; railing and people stay whole"""
+    def dalga(sd,cell): return cv2.resize(noise2(sd,cell,(H+1200)//1,W//3,2),(W,H+1200),interpolation=cv2.INTER_CUBIC)-.5
+    n={}
+    def f(o,t,T,v):
+        if not n: n.update(a=dalga(101,46),b=dalga(102,26))
+        M=v.get(mask(('dz',key),lambda: np.clip(sum(poly(p,2.5) for p in P),0,1))); s1=int(t*34); s2=1150-int(t*52); A=n['a'][s1:s1+H]; B=n['b'][s2:s2+H]; sw=math.sin(t*1.9)
+        return cv2.remap(np.ascontiguousarray(o),(XX+(A*1.6+B)*amp*M+sw*1.2*M).astype('f4'),(YY+(A*2.4+B*1.2)*amp*M).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
+    return f
 def F11():
-    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(-16,16),par=(16,0),fx=(SKY((.36,.30,.33),.68),))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.56,1040),)),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(-40,-40),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
+    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(-16,16),par=(16,0),fx=(fx_deniz('f11',DZ),SKY((.36,.30,.33),.68)))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.56,1040),)),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(-40,-40),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('TÜP BEBEK TEDAVİSİNİ',118),('SİGORTA KARŞILAR MI?',118)),Tag(3.25,7.40,65,432,'TÜP BEBEK TEMİNATI'),big(3.35,7.40,475,('BAZI SAĞLIK',130),('SİGORTALARINA',130),('EKLENEBİLİR.',130),stag=.35),big(7.75,e-.08,400,('ŞARTLARI VE',128),('BEKLEME SÜRESİNİ',128)),big(8.65,e-.08,660,rb('SİZİN İÇİN SORALIM.',116),x=91)]+endlight(e,16.,['Sorularınızı','birlikte yanıtlayalım.'],size=84,legal='')
     return Film('11-tup-bebek',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 12 hayat

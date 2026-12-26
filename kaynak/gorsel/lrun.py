@@ -28,25 +28,44 @@ def enc(c):
         t=time.time(); z=m[(H,W)]([patch(h264(still(k,W,H,j[7]))[None])])[0]; np.save(o,z.astype('f4')); print('enc',k,z.shape,'std %.2f'%z.std(),'%.1fs'%(time.time()-t),flush=True)
 def mem():
     d={l.split(':')[0]:l.split(':')[1] for l in open('/proc/self/status')}; return int(d['RssAnon'].split()[0])/1e6
+def bol(m,per):
+    """cut a part of the transformer into pieces of `per` layers. The working memory of a layer grows with the length of the clip; with short pieces only these few layers need it at the same time"""
+    N=lambda o: [t.get_node() for t in o.get_target_inputs()]; ekle=lambda o: [t.get_node() for t in o.get_target_inputs() if t.get_node().get_type_name()=='Add' and t.get_index()==0]
+    P={q.get_friendly_name():q for q in m.get_parameters()}; o=(P['h'] if 'h' in P else P['x']).output(0)
+    while not ekle(o) or len(N(o))<2: o=N(o)[0].output(0)
+    A=[]
+    while ekle(o): a=ekle(o)[0]; A.append(a); o=a.output(0)      # h=h+..., three times in every layer
+    assert len(A)==3*NL//PARTS,len(A); out=[]; son=m.get_results()[0].input_value(0)
+    def giris(o):
+        g=[]; seen=set(); todo=[o.get_node()]
+        while todo:
+            n=todo.pop()
+            if id_(n) in seen: continue
+            seen.add(id_(n)); g+=[n] if n.get_type_name()=='Parameter' else []; todo+=[v.get_node() for v in n.input_values()]
+        return g
+    id_=lambda n: n.get_name()
+    for j in range(per,NL//PARTS,per):
+        a=A[3*j-1]; q=O.parameter([1,-1,D],F,name='h'); q.output(0).get_tensor().set_names({'h'})
+        for t in list(a.output(0).get_target_inputs()): t.replace_source_output(q.output(0))
+        out.append(a.output(0))
+    return [ov.Model([o],giris(o),f'{m.get_friendly_name()}_{i}') for i,o in enumerate(out+[son])]
 class Dit:
-    """48 layers do not fit into memory together: all clips go through one sixth of the model, then the next sixth is loaded"""
-    def __init__(s,c,keep=0): s.c=c; s.keep=keep; s.R={}; s.M=Mods(); s.q={}
+    """48 layers do not fit into memory together: all clips go through one sixth of the model (long clips: one or two layers), then the next piece is loaded"""
+    def __init__(s,c,per=0): s.c=c; s.per=per; s.M=Mods(); s.q={}
     def mod(s,sg):
         if sg not in s.q: s.q[sg]=s.M(sg)
         return s.q[sg]
-    def part(s,k):
-        if k in s.R: return s.R[k]
-        m=s.c.read_model(OVD+f'p{k}.xml'); r=s.c.compile_model(m,'CPU',CFG()).create_infer_request(); del m
-        if k<s.keep: s.R[k]=r
-        return r
     def v(s,L,sg):
         """L: clips as dicts with x, idx, ctx, cs -> velocity for each"""
-        q=s.mod(sg); H=[a['x'] for a in L]
+        q=s.mod(sg); H=[a['x'] for a in L]; n=max(a['x'].shape[1] for a in L); per=s.per or (4 if n<=3000 else 2 if n<=9000 else 1)      # about 6 GB at most
         for k in range(PARTS):
-            r=s.part(k)
-            for i,a in enumerate(L):
-                r.infer(dict(idx=a['idx'],tm=q['tm'],pm=q['pm'],ctx=a['ctx'],cos=a['cs'][0],sin=a['cs'][1],**{('x' if k==0 else 'h'):H[i]},**({'em':q['em']} if k==PARTS-1 else {}))); H[i]=r.get_output_tensor(0).data.copy()
-            del r; gc.collect(); trim()
+            m=s.c.read_model(OVD+f'p{k}.xml')
+            for u in (bol(m,per) if per<NL//PARTS else [m]):
+                g=[p.get_friendly_name() for p in u.get_parameters()]; r=s.c.compile_model(u,'CPU',CFG()).create_infer_request()
+                for i,a in enumerate(L):
+                    t=dict(idx=a['idx'],tm=q['tm'],pm=q['pm'],em=q['em'],ctx=a['ctx'],cos=a['cs'][0],sin=a['cs'][1],x=H[i],h=H[i]); r.infer([t[x] for x in g]); H[i]=r.get_output_tensor(0).data.copy()
+                del r; gc.collect(); trim()
+            del m,u; gc.collect()
         return H
 def clip(z0,ctx,T,seed,fps=24.,end=0):
     """z0: clean latent of the first picture [1,128,1,h,w]; everything after it starts as noise"""
