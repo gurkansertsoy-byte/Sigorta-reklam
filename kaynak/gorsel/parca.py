@@ -14,9 +14,9 @@ P=dict(
  f1_alev=_q('f1_yangin',400,200,512,480,57,(0,0,0),320.,alev=dict(sabit=[(0,375,512,480)],mer=(310,210),yari=(290,420,205,250),ic=.45,duvar=(405,130,440,300))),      # the burning pan of the strip YANGIN in film 1 ; border quite free: with a still border the fire froze
  f3_alev=_q('f3_yangin',262,271,512,512,41,(0,0,0),288.,alev=dict(sabit=[(0,440,512,512),(0,0,50,512),(440,0,512,512),(190,0,265,120)],mer=(240,300),yari=(250,330,275,300),ic=.6,duvar=(440,180,475,400))),      # the burning curtain of the strip YANGIN in film 3
  f3_aile=_q('f3_aile',0,855,1088,672,65,(.1,.1),1188.,dur=((240,1585,1010,2109),)),      # the table stands still
- f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85)),      # with both arms and the hands on the shutter
+ f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85),gec=(0,0,0,1)),      # with both arms and the hands on the shutter
  f4_duman=_q('f4_duman',185,1075,768,448,65,(0,0,0),alev=dict(sabit=[(0,0,768,34),(0,0,22,448),(738,0,768,448),(0,436,768,448)],cam=[[(30,37),(483,46),(488,405),(24,433)],[(503,50),(724,51),(734,390),(506,400)]],on=[[(418.7,272.7),(525,270.7),(530,280.7),(566.7,333),(573,421.7),(488,421.7),(488,405.3),(460,405.3),(418.7,386)],[(527.7,269.3),(594,268.7),(600,293.3),(624,300),(650.7,328.3),(650.7,421.7),(506.7,421.7),(506.7,270.7)]])),      # the fire behind the shop window
- f4_dukkan=_q('f4_dukkan',0,822,1088,672,73,(.1,.1),1188.,dur=((470,1552,790,1860),(380,1840,800,2109))),      # bag, hands and scales stand still
+ f4_dukkan=_q('f4_dukkan',0,822,1088,672,73,(.1,.1),1188.,dur=((470,1552,790,1860),(380,1840,800,2109)),gec=(0,0,0,1)),      # bag, hands and scales stand still
  f5_muayene=dict(k='f5_muayene',x=0,y=690,w=1188.,W=1088,H=928,T=49,seed=11,st=4,txt=None,end=0,kb=(.1,.1),bit=41),      # from picture 42 on the hand uncovers an invented sign on the cuff; both in one picture: alone against the plain wall neither of them moved
  f5_erkek=_p('f5_erkek',304,690,448,576,41,(1.0,1.07),kb=(.55,.55)),
  f5_kadin=_p('f5_kadin',318,690,480,544,41,(1.175,1.155),(0,0),(-90,-90),kb=(.74,.74)),
@@ -25,18 +25,18 @@ P=dict(
   yer=[(19,762,798,815,884),(20,767,788,845,878),(21,771,779,868,877),(22,775,770,898,877),(24,786,754,906,864),(27,800,727,926,839),(30,813,708,940,820),(34,816,707,948,812),(37,808,707,936,810)])),      # down to the table: with hands and spoon cut off at the edge nobody moved
  f5_dort=_p('f5_dort',80,655,960,864,41,kb=(.28,.22)),
  f5_kontrol=_p('f5_kontrol',110,652,864,576,73,(1.0,1.08),kb=(.6,.42)),
- f6_kapi=_q('f6_kapi',273,690,832,736,65,(.9,.9)),
- f7_telefon=_q('f7_telefon',0,656,1088,1120,65,(.1,.1),1188.,dur=((770,1950,1090,2109),(0,2040,1188,2109))),      # the whole man with both hands and the phone
+ f6_kapi=_q('f6_kapi',273,690,832,736,65,(.9,.9),gec=(0,0,0,1)),
+ f7_telefon=_q('f7_telefon',0,656,1088,1120,65,(.1,.1),1188.,dur=((770,1950,1090,2109),(0,2040,1188,2109)),gec=(0,0,0,1)),      # the whole man with both hands and the phone
  f8_ucgen=_p('f8_ucgen',350,652,384,448,73,(1.02,1.09),kb=(.45,.45)),
  f8_ara112=_p('f8_ara112',285,600,448,576,65,(1.04,1.08),(-20,-72),kb=(.6,.65)),
  f8_acente=_p('f8_acente',230,630,576,640,65,(1.02,1.09),kb=(.85,.55),bit=56),
- f9_duzen=_q('f9_duzen',40,805,1024,768,65,(.1,.1)),
+ f9_duzen=_q('f9_duzen',40,805,1024,768,65,(.1,.1),don=dict(tepe=60,n=83),bas=34,gec=(0,0,0,1)),      # before 34 his right arm comes up and would be cut off at the lower edge, after 58 his hand on her shoulder flies up: he turns to the camera laughing and back to her
  f10_cift=_q('f10_cift',228,761,704,544,65,(.55,.45),serbest=False,uzat=dict(son=1341,bas=(24,86),sol=(238,262),sag=(700,738),ust=[(238,1262),(320,1262),(345,1302),(738,1302)],alt=[(238,1341),(262,1496),(322,1500),(334,1400),(424,1408),(555,1424),(695,1428),(738,1341)],on=[[(328,1376),(355,1382),(424,1393),(477,1399),(555,1407),(617,1410),(695,1411),(690,1440),(690,1520),(200,1520),(213,1494),(226,1481),(240,1476.5),(262,1478),(290,1484),(306,1488)]])),      # the paper and the hands that hold it stand still
  f10_hamile=_q('f10_hamile',308,590,800,864,65,(.9,.45),dur=((0,0,322,2109),(0,0,1188,604))),
  f10_bebek=_q('f10_bebek',132,656,960,992,57,(.6,.1)),
- f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,bit=33,dur=((0,1435,295,1700),(1135,1395,1188,1700))),      # the whole width: all of the sea moves ; after picture 33 she lifts her head fast and her hair is cut off at the shoulder: only the calm part, played slowly
+ f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,bit=33,dur=((0,1435,295,1700),(1135,1395,1188,1700)),gec=(0,0,0,1)),      # the whole width: all of the sea moves ; after picture 33 she lifts her head fast and her hair is cut off at the shoulder: only the calm part, played slowly
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),),don=dict(tepe=70,n=89)),      # both with their hands ; the table stands still
- f11_sahil=_q('f11_sahil',150,845,864,1152,73,(.6,.6),bas=17,serbest=False),      # the camera stands still, the two walk away
+ f11_yuru=_q('f11_sahil',150,845,864,1152,73,(.6,.6),serbest=False),      # the camera stands still, the two walk away ; seen only from behind: in an earlier clip she turned her head fast and hair and cheek fell apart for a moment
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,
   # the father at the right edge turns away after a second and his mouth looks odd from behind: he keeps laughing as at the beginning

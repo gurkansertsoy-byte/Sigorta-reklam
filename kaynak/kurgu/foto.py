@@ -27,11 +27,17 @@ def box(x0,y0,x1,y1,s=24):
     m=np.zeros((CH,CW),'f4'); m[int(max(0,y0)):int(y1),int(max(0,x0)):int(x1)]=1; return gb(m,s) if s else m
 def poly(pts,s=20): m=np.zeros((CH,CW),'u1'); cv2.fillPoly(m,[np.array(pts,'i4')],255); return gb(m.astype('f4')/255,s)
 def ell(x,y,rx,ry,s=14): m=np.zeros((CH,CW),'f4'); cv2.ellipse(m,(int(x),int(y)),(int(rx),int(ry)),0,0,360,1.,-1,cv2.LINE_AA); return gb(m,s)
+PAY=1.006      # smallest zoom: leaves the hand-held sway 3 pixels of room on every side
+def yumusak(c,hw,L):
+    """centre of the window (half width hw) on a plate of length L: follows c and comes to rest softly at the edge of the plate ; a hard limit makes the camera stop or turn round within one picture"""
+    r=L/2-hw; d=c-L/2
+    return L/2 if r<=0 else L/2+d/(1+(d/max(r,1e-6))**4)**.25
 def ph(n,k=(1.0,1.07),dx=(0,0),dy=(0,0),par=(16,0),dol=.10,hand=1.,fx=(),disp=None,mix=None,seed=1,ez=None):
     """k: zoom start,end ; dx,dy: window travel in plate px ; par: sideways parallax ; mix(t,T)-> list of (plate,weight) blended in linear light"""
+    k=tuple(max(PAY,x) for x in k)
     def fn(t,T):
-        u=min(1,t/T); u=ez(u) if ez else u; kk=k[0]*(k[1]/k[0])**u; sx,sy,r=shake(t+seed*7.3,2.6*hand,seed,.42); lim=lambda kk,c,L,F: min(max(c,F/2/(kk*K0)+2),L-F/2/(kk*K0)-2) if F/(kk*K0)<L-4 else L/2
-        cx=lim(kk,CX+dx[0]+(dx[1]-dx[0])*u+sx,CW,W); cy=lim(kk,CY+dy[0]+(dy[1]-dy[0])*u+sy,CH,H); v=V(n,cx,cy,kk,(par[0]*(2*u-1),par[1]*(2*u-1)),dol*(u-.35),0.)
+        u=t/T; u=ez(min(1,u)) if ez else u; kk=k[0]*(k[1]/k[0])**u; sx,sy,r=shake(t+seed*7.3,2.6*hand,seed,.42)      # u goes on beyond 1 while the next shot fades in: the camera does not stop there
+        cx=yumusak(CX+dx[0]+(dx[1]-dx[0])*u+sx,W/2/(kk*K0),CW); cy=yumusak(CY+dy[0]+(dy[1]-dy[0])*u+sy,H/2/(kk*K0),CH); v=V(n,cx,cy,kk,(par[0]*(2*u-1),par[1]*(2*u-1)),dol*(u-.35),0.)
         D=disp(t,T,v) if disp else (None,None)
         if mix:
             o=0
@@ -297,11 +303,11 @@ def bolge(n):
     return _b[n]
 def canli(n,parts,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.5,fx=(),seed=1,sp=1.,t0=0.,par=None,dol=0.):
     """photo n with moving cut-outs; parts: names or (name,start second)"""
-    parts=[(p,t0) if isinstance(p,str) else p for p in parts]
+    parts=[(p,t0) if isinstance(p,str) else p for p in parts]; k=tuple(max(PAY,x) for x in k)
     def fn(t,T):
-        u=min(1,t/T); kk=k[0]*(k[1]/k[0])**u; sx,sy,_=shake(t+seed*7.3,2.6*hand,seed,.42); a=np.array(sset(n)[:CH],'f4'); h=a.shape[0]
+        u=t/T; kk=k[0]*(k[1]/k[0])**u; sx,sy,_=shake(t+seed*7.3,2.6*hand,seed,.42); a=np.array(sset(n)[:CH],'f4'); h=a.shape[0]
         for p,s0 in parts: USED.add('b_'+p); bolge(p).put(a,int(round((t*sp+s0)*60)))
-        z=kk*K0; hw,hh=W/2/z+2,H/2/z+2; cx=min(max(CX+dx[0]+(dx[1]-dx[0])*u+sx,hw),CW-hw) if hw*2<CW else CX; cy=min(max(h/2+dy[0]+(dy[1]-dy[0])*u+sy,hh),h-hh) if hh*2<h else h/2
+        z=kk*K0; cx=yumusak(CX+dx[0]+(dx[1]-dx[0])*u+sx,W/2/z,CW); cy=yumusak(h/2+dy[0]+(dy[1]-dy[0])*u+sy,H/2/z,h)
         v=V(None,cx,cy,kk); o=np.clip(v.get(a),0,1)
         for g in fx: o=g(o,t,T,v)
         return np.ascontiguousarray(o.astype('f4'))

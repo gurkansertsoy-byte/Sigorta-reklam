@@ -32,7 +32,7 @@ def F1():
 # ---------- 2 kasko
 IT2=['Çarpma – Çarpışma','Hırsızlık ve Anahtar Kaybı','Dolu, Sel, Fırtına, Deprem','Limitsiz İMM','Cam Kırılması ve Mini Onarım','7/24 Yol Yardım ve Çekici','15 Güne Kadar İkame Araç']
 def F2():
-    e=12.5; sh=[(0,5.,carp('2',2.5,fx=(fx_rain(.55,base=.02),TOP(.42,820)))),(5.,7.5,live('f2_cekici',k=(1.02,1.08),dx=(16,-16),fx=(SKY((.12,.19,.28),.66,860),)),('black',.12)),(7.5,e,live('f2_park',k=(1.0,1.09),dx=(-14,14),par=(22,0),fx=(fx_shade(.58,560,1240),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
+    e=12.5; sh=[(0,5.,carp('2',2.5,fx=(fx_rain(.55,base=.02),TOP(.42,820)))),(5.,7.5,live('f2_cekici',k=(1.02,1.08),dx=(5,-16),fx=(SKY((.12,.19,.28),.66,860),)),('black',.12)),(7.5,e,live('f2_park',k=(1.0,1.09),dx=(0,14),par=(22,0),fx=(fx_shade(.58,560,1240),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.44,400,('BAZEN',200)),big(.86,2.44,590,rb('FREN YETMEZ.',156),x=91),big(3.12,4.94,400,('KAZA ANINDA DEĞİL,',118)),big(3.70,4.94,530,rb('ÖNCEDEN GÜVENCEDE OLUN!',88),x=91),Tag(5.20,7.42,65,432,'FULL KASKO SİGORTASI'),big(5.32,7.42,475,('ARACINIZI VE',124),('BÜTÇENİZİ KORUYUN.',124)),big(7.62,12.42,400,('FULL KASKO',150)),Items(8.05,12.42,65,596,IT2,size=54,row=59,dt=.5)]+endcard(e,17.5,['Kaza Anında Değil,','Önceden Güvencede Olun!'])
     return Film('02-kasko',17.5,sh,tx,logo=[(.3,2.45,False),(2.7,12.5,False)])
 # ---------- 3 konut
@@ -168,13 +168,13 @@ def fx_deniz(key,P,amp=5.):
         return cv2.remap(np.ascontiguousarray(o),(XX+(A*1.6+B)*amp*M+sw*1.2*M).astype('f4'),(YY+(A*2.4+B*1.2)*amp*M).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
     return f
 def F11():
-    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(-16,16),par=(16,0),fx=(fx_deniz('f11',DZ),SKY((.36,.30,.33),.68)))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.56,1040),)),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(-40,-40),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
+    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(0,16),par=(16,0),fx=(fx_deniz('f11',DZ),SKY((.36,.30,.33),.68)))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.56,1040),)),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(-40,-40),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('TÜP BEBEK TEDAVİSİNİ',118),('SİGORTA KARŞILAR MI?',118)),Tag(3.25,7.40,65,432,'TÜP BEBEK TEMİNATI'),big(3.35,7.40,475,('BAZI SAĞLIK',130),('SİGORTALARINA',130),('EKLENEBİLİR.',130),stag=.35),big(7.75,e-.08,400,('ŞARTLARI VE',128),('BEKLEME SÜRESİNİ',128)),big(8.65,e-.08,660,rb('SİZİN İÇİN SORALIM.',116),x=91)]+endlight(e,16.,['Sorularınızı','birlikte yanıtlayalım.'],size=84,legal='')
     return Film('11-tup-bebek',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 12 hayat
 IT12=['Vefat teminatı','İsteğe bağlı: Maluliyet','İsteğe bağlı: Tehlikeli hastalıklar']
 def F12():
-    e=12.; sh=[(0,3.,live('f12_bisiklet',k=(1.0,1.09),dx=(-14,14),par=(16,0),fx=(fx_sun(700,470,amt=.14),SKY((.20,.27,.40),.72,900)))),(3.,6.,live('f12_cizgi',k=(1.02,1.08),par=(12,0),fx=(SKY((.26,.25,.20),.66,900),)),('x',.35)),(6.,e,live('f12_sofra',k=(1.0,1.10),par=(14,0),fx=(TOP(.52,980),)),('x',.35)),(e,16.5,endphoto('f12_bisiklet',(1.,.975,.94)),('x',.40))]
+    e=12.; sh=[(0,3.,live('f12_bisiklet',k=(1.0,1.09),dx=(0,14),par=(16,0),fx=(fx_sun(700,470,amt=.14),SKY((.20,.27,.40),.72,900)))),(3.,6.,live('f12_cizgi',k=(1.02,1.08),par=(12,0),fx=(SKY((.26,.25,.20),.66,900),)),('x',.35)),(6.,e,live('f12_sofra',k=(1.0,1.10),par=(14,0),fx=(TOP(.52,980),)),('x',.35)),(e,16.5,endphoto('f12_bisiklet',(1.,.975,.94)),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('BUGÜN ONU',150),('SİZ TUTUYORSUNUZ.',130)),big(3.25,5.90,400,('YARIN DA DESTEĞİNİZ',118),('YANINDA OLSUN.',138)),Tag(6.25,11.9,65,432,'HAYAT SİGORTASI'),big(6.35,11.9,475,('SEVDİKLERİNİZE',130),('GÜVENCE BIRAKIN.',130)),Ticker(7.5,65,826,IT12,dt=1.125,size=68,align='l'),big(10.875,11.9,758,rb('KİMİN ALACAĞINI SİZ BELİRLERSİNİZ.',62),x=91)]+endlight(e,16.5,['Sevdikleriniz için','bugünden düşünün.'],size=84)
     return Film('12-hayat',16.5,sh,tx,logo=[(.3,e-.05,False)],vig=.22)
 ALL={f'f{i}':globals()[f'F{i}'] for i in range(1,13)}
