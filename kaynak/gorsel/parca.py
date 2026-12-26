@@ -11,8 +11,8 @@ P=dict(
  f1_araba=_p('f1_araba',632,560,448,640,57,(1.02,1.10),(-8,-76),kb=(.6,.6)),
  f2_cekici=_p('f2_cekici',340,715,704,512,57,(1.02,1.08),(16,-16),kb=(1,.48)),
  f2_kedi=_q('f2_park',828,1656,512,512,97,(.9,.9),288.),      # the cat beside the parked car, made at almost twice the size (so are the two fires)
- f1_alev=_q('f1_yangin',400,200,512,480,57,(.9,.9),320.),      # the burning pan of the strip YANGIN in film 1
- f3_alev=_q('f3_yangin',262,271,512,512,41,(.9,.9),288.),      # the burning curtain of the strip YANGIN in film 3
+ f1_alev=_q('f1_yangin',400,200,512,480,57,(0,0,0),320.),      # the burning pan of the strip YANGIN in film 1 ; border quite free: with a still border the fire froze
+ f3_alev=_q('f3_yangin',262,271,512,512,41,(0,0,0),288.),      # the burning curtain of the strip YANGIN in film 3
  f3_aile=_q('f3_aile',0,855,1088,672,65,(.1,.1),1188.),
  f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85)),      # with both arms and the hands on the shutter
  f4_duman=_q('f4_duman',185,1075,768,448,65,(.9,.9)),      # the fire behind the shop window

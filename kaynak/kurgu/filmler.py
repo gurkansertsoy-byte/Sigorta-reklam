@@ -122,35 +122,28 @@ def fx_avize(quake,ang=6.,hz=.62,ph0=.4,decay=.16):
         m=np.clip(v.get(mask('lamp',LAMP),dX,dY),0,1)[:,:,None]; h=v.get(mask('lampi',lambda: LAMP('isik')),dX,dY)[:,:,None]*np.array((1.,.93,.80),'f4'); o=(o+h*(1-m))*(1-m)+np.clip(v.get(A,dX,dY),0,1)*m
         m=np.clip(v.get(mask('lampt',lambda: LAMP('tabla')),sx,sy),0,1)[:,:,None]; return o*(1-m)+np.clip(v.get(A,sx,sy),0,1)*m
     return f
-# ---------- 10: the washing line. Only the baby clothes swing in the breeze: each piece is its own layer in front of a clean background, nothing behind it bends
+# ---------- 10: the washing line. Only the baby clothes swing in the breeze, each round its own peg: every piece is its own layer in front of a clean background, nothing behind it bends
 class Ip:
     """put(a,i): picture i (60 a second) of the washing line, drawn into the plate a"""
-    R=(236,940,1120,1840)      # x0,y0,x1,y1 of the part that moves (pixels of the plate)
-    # outline, rope (two points), length down to the hem, swing in pixels at the hem, phase, what the cloth looks like (w white, y yellow, * everything inside the outline)
-    L=dict(cocuk2=([(585,1085),(600,1056),(628,1062),(645,1100),(668,1200),(692,1330),(732,1470),(784,1640),(774,1664),(690,1700),(668,1680),(622,1528),(616,1600),(644,1700),(634,1726),(530,1754),(508,1740),(486,1612),(466,1600),(470,1530),(520,1430),(556,1360),(590,1290),(575,1160)],((330,1215),(722,968)),640,17.,1.3,'y'),
-           cocuk1=([(243,1300),(252,1240),(345,1212),(356,1180),(420,1122),(474,1130),(545,1056),(584,1058),(604,1112),(594,1160),(650,1300),(604,1372),(562,1440),(532,1500),(552,1540),(486,1604),(474,1694),(428,1710),(410,1690),(416,1742),(382,1794),(300,1822),(258,1748),(296,1665),(300,1600),(262,1470),(240,1400)],((240,1250),(580,1055)),640,21.,0.,'w'),
-           corap=([(842,1100),(868,1095),(892,1310),(884,1392),(836,1404),(820,1382),(846,1300)],((800,1010),(1100,1010)),400,8.,.6,'*'),
-           arka=([(903,1112),(1000,1100),(1020,1200),(1004,1285),(1080,1416),(1064,1428),(1034,1442),(1030,1484),(985,1498),(988,1560),(942,1590),(922,1574),(944,1480),(928,1380),(898,1290)],((800,1010),(1100,1010)),560,11.,2.1,'*'),
-           mor=([(1016,1116),(1078,1116),(1102,1264),(1018,1262)],((800,1010),(1100,1010)),300,7.,2.9,'*'),
-           bere=([(724,960),(770,955),(850,1090),(878,1140),(892,1300),(714,1318),(722,1100)],((700,1015),(900,1015)),300,4.,.9,'*'))
+    R=(12,1040,1180,1764)      # x0,y0,x1,y1 of the part that moves (pixels of the plate)
+    # outline, foot of the peg, length down to the hem, swing in degrees, phase
+    L=dict(beyaz=([(39,1142),(125,1083),(194,1062),(220,1074),(248,1075),(310,1063),(374,1083),(456,1149),(402,1238),(377,1230),(366,1245),(376,1400),(380,1455),(389,1478),(360,1520),(324,1600),(310,1606),(185,1613),(177,1607),(140,1520),(109,1485),(119,1463),(125,1440),(132,1240),(128,1230),(98,1239)],(231,1104),510,2.5,0.),
+           corap=([(506,1120),(588,1108),(616,1108),(665,1102),(673,1145),(671,1300),(693,1362),(675,1410),(650,1436),(625,1440),(600,1430),(585,1455),(560,1475),(535,1478),(508,1465),(490,1425),(495,1395),(520,1335),(524,1300),(518,1170)],(604,1116),360,3.6,.9),
+           sari=([(741,1157),(820,1095),(890,1067),(918,1082),(982,1080),(1002,1067),(1073,1090),(1156,1160),(1106,1253),(1067,1250),(1066,1400),(1070,1500),(1082,1588),(1055,1630),(1036,1705),(1020,1711),(850,1711),(832,1700),(815,1630),(795,1590),(805,1560),(833,1280),(826,1246),(795,1255),(770,1200)],(970,1094),610,2.3,1.7))
+    M=([(212,1030),(251,1030),(250,1078),(243,1112),(219,1112)],[(588,1030),(617,1030),(616,1122),(592,1122)],[(952,1030),(988,1030),(981,1101),(957,1101),(946,1083)])      # feet of the pegs, in front of the cloth
     def __init__(s,n='f10_ip'):
-        a=np.asarray(sset(n)[:CH],'f4'); x0,y0,x1,y1=s.R; q=np.clip(a[y0:y1,x0:x1],0,1); h,w=q.shape[:2]; r,g,b=(cv2.GaussianBlur(q[:,:,c],(0,0),.6) for c in range(3)); s.X,s.Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); K={}; ac=lambda m,k: cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((k,k),'u1')); kap=lambda m,k: cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((k,k),'u1'))
-        yes=np.clip((g-r-.035)/.06,0,1); ten=np.clip((r-g-.15)/.05,0,1); bey=np.clip((b/np.maximum(r,.05)-.80)/.06,0,1); t=np.zeros((h,w),'f4')      # garden, skin/wood, white cloth
-        for ad in ('cocuk1','cocuk2','corap','arka','mor','bere'):
-            P,((ax,ay),(bx,by)),uz,sal,faz,kumas=s.L[ad]; m=np.zeros((h,w),'u1'); cv2.fillPoly(m,[np.array([(x-x0,y-y0) for x,y in P],'i4')],255); m=cv2.GaussianBlur(m.astype('f4')/255,(0,0),2.2 if ad in('corap','arka','mor') else 1.)
-            if kumas=='w': m=ac(kap(m*(1-yes)*(1-ten)*bey,9),5)
-            if kumas=='y': m=ac(kap(m*(1-yes)*(1-ten),7),5)*(1-K['cocuk1'][0])      # everything that is neither garden nor the white piece in front of it
-            if ad=='bere': m=ac(kap(m*(1-ten)*(1-yes),7),5)
-            d=np.clip((s.Y+y0)-(ay+(by-ay)*(s.X+x0-ax)/(bx-ax)),0,None)/uz; K[ad]=(m,d,sal,faz,ad); t=np.maximum(t,cv2.dilate((m>.05).astype('f4'),np.ones((7,7),'u1'))*np.clip((d-.08)*10,0,1))
-        b1=K['cocuk1'][0]; alt=cv2.inpaint((q*255).astype('u1'),cv2.dilate((b1>.05).astype('u1'),np.ones((9,9),'u1')),5,cv2.INPAINT_TELEA).astype('f4')/255; yk=np.clip((.93-alt[:,:,2]/np.maximum(alt[:,:,0],.05))/.05,0,1)*np.clip((alt[:,:,0]-alt[:,:,1]+.04)/.04,0,1); m2=K['cocuk2'][0]; ek=cv2.dilate((m2>.5).astype('f4'),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(71,71)))*(cv2.dilate(b1,np.ones((7,7),'u1'))>.02)*yk
-        s.alt=np.where((cv2.dilate(b1,np.ones((9,9),'u1'))>.05)[:,:,None],alt,q); K['cocuk2']=(np.maximum(m2,cv2.GaussianBlur(ek.astype('f4'),(0,0),1.)*(b1>.02)),)+K['cocuk2'][1:]      # the yellow piece goes on under the white one
-        s.K=[K[ad] for ad in('cocuk2','cocuk1','corap','arka','mor','bere')]; s.z=cv2.inpaint((q*255).astype('u1'),(t>0).astype('u1'),9,cv2.INPAINT_TELEA).astype('f4')/255; s.t=cv2.GaussianBlur(t,(0,0),1.)[:,:,None]; s.q=q
+        a=np.asarray(sset(n)[:CH],'f4'); x0,y0,x1,y1=s.R; q=np.clip(a[y0:y1,x0:x1],0,1); h,w=q.shape[:2]; u8=(q[:,:,::-1]*255).astype('u1'); s.X,s.Y=np.meshgrid(np.arange(w,dtype='f4')+x0,np.arange(h,dtype='f4')+y0); s.K=[]; t=np.zeros((h,w),'u1')
+        cok=lambda P: cv2.fillPoly(np.zeros((h,w),'u1'),[np.array([(x-x0,y-y0) for x,y in P],'i4')],1); e=lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k))
+        for P,piv,uz,ac,faz in s.L.values():
+            c=cok(P); m=np.where(cv2.erode(c,e(15))>0,1,np.where(c>0,3,np.where(cv2.dilate(c,e(17))>0,2,0))).astype('u1'); cv2.grabCut(u8,m,None,np.zeros((1,65)),np.zeros((1,65)),4,cv2.GC_INIT_WITH_MASK); m=((m==1)|(m==3)).astype('u1'); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,e(5)),cv2.MORPH_CLOSE,e(9)); t|=m; s.K.append((cv2.GaussianBlur(m.astype('f4'),(0,0),.9),piv,uz,ac,faz))
+        d=cv2.dilate(t,e(13)); [cv2.circle(d,(x-x0,y-y0),9,1,-1) for x,y in((682,1136),(758,1199))]; z=cv2.inpaint(cv2.resize(u8,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),cv2.resize(d,None,fx=.25,fy=.25,interpolation=cv2.INTER_NEAREST),9,cv2.INPAINT_TELEA); z=cv2.resize(cv2.GaussianBlur(z,(0,0),2),(w,h),interpolation=cv2.INTER_CUBIC)[:,:,::-1].astype('f4')/255; r=np.random.default_rng(3).normal(0,.006,(h,w,1)).astype('f4')
+        g=cv2.GaussianBlur(d.astype('f4'),(0,0),2.)[:,:,None]; s.z=q*(1-g)+(z+r)*g; s.q=q; f=np.maximum.reduce([cok(P) for P in s.M]).astype('f4'); s.m=cv2.GaussianBlur(f,(0,0),.7)[:,:,None]
     def put(s,a,i):
-        t=i/60; x0,y0,x1,y1=s.R; o=s.q*(1-s.t)+s.z*s.t
-        for m,d,sal,faz,ad in s.K:
-            yel=.55*math.sin(1.55*t+faz)+.30*math.sin(2.7*t+1.7*faz+1.)+.35*math.sin(.6*t+.4); D=d**1.35; X=s.X-(yel*sal*D+sal*.30*D*np.sin(d*5.2-3.6*t+s.X*.006+faz)); Y=s.Y+abs(yel)*sal*.10*D
-            M=cv2.remap(m,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)[:,:,None]; o=o*(1-M)+cv2.remap(s.alt if ad=='cocuk2' else s.q,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)*M
-        a[y0:y1,x0:x1]=o
+        t=i/60; x0,y0,x1,y1=s.R; o=s.z.copy(); es=lambda t,f: .42+.40*np.sin(1.45*t+f)+.24*np.sin(2.9*t+1.7*f+1.)      # the breeze: always a little from the left, in gusts
+        for m,(px,py),uz,ac,f in s.K:
+            U,V=s.X-px,s.Y-py; d=np.clip(V/uz,0,1.2); th=np.radians(ac)*es(t-.30*d,f); en=1-.030*(1+math.sin(1.15*t+1.3*f))/2; w=5.*d**1.4*np.sin(d*4.6-3.3*t+U*.006+f); c,n=np.cos(th),np.sin(th)
+            X=((U*c-V*n)/en-w+px-x0).astype('f4'); Y=((U*n+V*c)+py-y0).astype('f4'); B=dict(borderMode=cv2.BORDER_CONSTANT); M=cv2.remap(m,X,Y,cv2.INTER_LINEAR,**B)[:,:,None]; k=1+.030*np.cos(d*4.6-3.3*t+U*.006+f)*d; o=o*(1-M)+cv2.remap(s.q,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)*k[:,:,None]*M
+        a[y0:y1,x0:x1]=o*(1-s.m)+s.q*s.m
 def ipli(**k):
     """film 10, first shot: see Ip"""
     def f(t,T):

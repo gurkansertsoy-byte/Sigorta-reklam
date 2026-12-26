@@ -18,7 +18,7 @@ C={
 '07-police-yenileme':(lambda: days(),1.55,[tag('TRAFİK VE KASKO'),hd(('POLİÇENİZ',160)),hd(rb('NE ZAMAN BİTİYOR?',118),y=640,x=91)],0),
 '08-kaza-aninda':(lambda: pic('f8_ucgen',dy=-34),.8,[tag('KAYDEDİN, LAZIM OLUR'),hd(('KAZA ANINDA',170)),hd(rb('YAPMANIZ GEREKEN 5 ŞEY',94),y=650,x=91)],1),
 '09-dask':(lambda: pic('f9_dagilmis',fx=(fx_dust(.20),)),.8,[tag('ZORUNLU DEPREM SİGORTASI'),hd(('DASK VAR.',180)),hd(rb('PEKİ EŞYALARINIZ?',118),y=655,x=91)],1),
-'10-dogum':(lambda: pic('f10_ip',1.08,dy=-74,sky=(.20,.36,.55)),.8,[tag('GEBELİK VE DOĞUM'),hd(('DOĞUM TEMİNATI',142)),hd(rb('NE ZAMAN ALINIR?',124),y=620,x=91)],1),
+'10-dogum':(lambda: pic('f10_ip',1.03,dy=-27,sky=(.20,.36,.55)),.8,[tag('GEBELİK VE DOĞUM'),hd(('DOĞUM TEMİNATI',142)),hd(rb('NE ZAMAN ALINIR?',124),y=620,x=91)],1),
 '11-tup-bebek':(lambda: pic('f11_vapur',sky=(.36,.30,.33)),.8,[tag('TÜP BEBEK TEMİNATI'),hd(('TÜP BEBEK TEDAVİSİNİ',116)),hd(rb('SİGORTA KARŞILAR MI?',104),y=594,x=91)],1),
 '12-hayat':(lambda: pic('f12_bisiklet',1.08,dy=-74,fx=(fx_sun(700,470,amt=.14),),sky=(.20,.27,.40)),.8,[tag('HAYAT SİGORTASI'),hd(('BUGÜN ONU',170)),hd(rb('SİZ TUTUYORSUNUZ.',118),y=648,x=91)],1)}
 def make(n,out):
