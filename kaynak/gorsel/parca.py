@@ -7,6 +7,7 @@ def _p(k,x,y,W,H,T,z=(1.02,1.08),dx=(0,0),dy=(0,0),seed=11,st=4,txt=None,end=0,s
 def _q(k,x,y,W,H,T,kb,w=None,seed=11,st=4,**e): return dict(k=k,x=x,y=y,w=w or round(W*1.1,1),W=W,H=H,T=T,seed=seed,st=st,txt=None,end=0,kb=kb,**e)      # the same in pixels of the plate ; w=1188.: the whole width
 P=dict(
  f1_berber=_p('f1_berber',350,590,480,448,57,(1.02,1.09),kb=(.6,.6),uzun=95,govde=dict(son=1440,cevre=[[(370,1015),(395,1005),(440,992),(480,975),(700,975),(735,1015),(765,1035),(785,1070),(797,1110),(801,1132),(815,1155),(832,1182),(841,1206),(844,1235),(847,1280),(841,1314),(832,1320),(800,1322),(770,1338),(742,1347),(751,1372),(753,1392),(747,1416),(758,1460),(770,1510),(775,1570),(376,1570),(384,1500),(393,1440),(376,1400),(388,1360),(398,1357),(388,1340),(380,1320),(370,1290)]])),      # he turns his chest by 60 px: straps and apron have to come along
+ f1_berberb=_q('f1_berber',325,654,576,704,57,(.6,.9)),      # the same with chest, apron and folded arms inside: nothing that moves crosses the lower border
  f1_aile=_p('f1_aile',190,740,800,640,57,(1.10,1.02),kb=(.45,.6)),
  f1_araba=_p('f1_araba',632,560,448,640,57,(1.02,1.10),(-8,-76),kb=(.6,.6)),
  f2_cekici=_p('f2_cekici',340,715,704,512,57,(1.02,1.08),(16,-16),kb=(1,.48),don=dict(tepe=38,n=57)),      # later on he bows so far that the end of his sleeve leaves the clip
