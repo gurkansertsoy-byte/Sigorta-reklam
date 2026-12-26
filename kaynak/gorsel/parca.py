@@ -38,7 +38,8 @@ P=dict(
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,bit=33,dur=((0,1435,295,1700),(1135,1395,1188,1700)),gec=(0,0,0,1)),      # the whole width: all of the sea moves ; after picture 33 she lifts her head fast and her hair is cut off at the shoulder: only the calm part, played slowly
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),),don=dict(tepe=70,n=89)),      # both with their hands ; the table stands still
  # replaced by f11_yurub: f11_yuru=_q('f11_sahil',150,845,864,1152,73,(.6,.6),serbest=False),      # the camera stands still, the two walk away ; seen only from behind: in an earlier clip she turned her head fast and hair and cheek fell apart for a moment
- f11_yurub=_q('f11_sahil',150,845,864,1152,73,(.1,.1),serbest=False),      # f11_yuru stood frozen in the middle of a step: free borders and a text that tells of the steps
+ # the middle of f11_genis: f11_yurub=_q('f11_sahil',150,845,864,1152,73,(.1,.1),serbest=False),      # f11_yuru stood frozen in the middle of a step: free borders and a text that tells of the steps
+ f11_genis=dict(k='f11_sahil',x=9.2,y=845,w=1161.6,W=1056,H=1152,T=73,seed=11,st=4,txt='y_f11_yurub',end=0,kb=(0,0),serbest=False,dolu=('f11_yurub',4,1)),      # the camera walks behind them, so the ground runs towards it: f11_yurub made wider on both sides, no standing photo beside running ground
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,
   # the father at the right edge turns away after a second and his mouth looks odd from behind: he keeps laughing as at the beginning

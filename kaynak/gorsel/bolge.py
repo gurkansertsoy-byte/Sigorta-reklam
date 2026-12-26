@@ -36,6 +36,12 @@ def sabitle(l,j):
     """known cells: clean, time step 0, never changed"""
     _,_,T,h,w=l['shape']; r=halka(j,h,w).reshape(-1); zs=np.load(f(j,'_zs.npy'))[0,:,-1].reshape(128,-1).T; l['fr']=np.ones(l['n'],bool); l['fr'][:l['n0']]=False
     for t in range(1,T): k=t*h*w+np.where(r)[0]; l['x'][0,k]=zs[r]; l['idx'][k]=0; l['fr'][k]=False
+    q=__import__('parca').P.get(j['n'],{}).get('dolu')
+    if q:      # (name, columns to its left, columns at its border that are made anew): the middle is a finished clip and stays as it is, only what lies beside it is made
+        z=np.load(CL+q[0]+'_z.npy')[0]; b=q[2]; ww=z.shape[3]; assert z.shape[1:3]==(T,h)
+        for t in range(1,T):
+            for y in range(h): k=t*h*w+y*w+np.arange(q[1]+b,q[1]+ww-b); l['x'][0,k]=z[:,t,y,b:ww-b].T; l['idx'][k]=0; l['fr'][k]=False
+        print('  known cells %.0f %%'%(100*(1-l['fr'].mean())),flush=True)
     return l
 def dit(c,batch=6,tok=16000):
     D_=Dit(c); ck=CL+'bstep.npz'
