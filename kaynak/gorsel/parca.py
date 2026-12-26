@@ -29,7 +29,7 @@ P=dict(
  f8_acente=_p('f8_acente',230,630,576,640,65,(1.02,1.09),kb=(.85,.55),bit=56),
  f9_duzen=_q('f9_duzen',0,757,1088,672,73,(.1,.1),1188.),
  f10_cift=_q('f10_cift',228,761,704,544,65,(.55,.45)),
- f10_hamile=_q('f10_hamile',340,528,704,672,65,(.9,.7)),
+ f10_hamile=_q('f10_hamile',340,570,704,672,65,(.9,.7)),
  f10_bebek=_q('f10_bebek',132,656,960,992,57,(.6,.1)),
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.),      # the whole width: all of the sea moves
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.),      # both with their hands

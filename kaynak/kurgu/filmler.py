@@ -97,14 +97,18 @@ def F9():
     sh=[(0,2.5,ph('f9_avize_bos',k=(1.04,1.12),par=(8,0),fx=(fx_avize(quake),fx_band(1070,170,.45),fx_gain(1.10)),disp=quake)),(2.5,5.,ph('f9_bina',k=(1.0,1.07),par=(12,0),fx=(TOP(.42),)),('black',.14)),(5.,8.75,ph('f9_dagilmis',k=(1.0,1.09),par=(14,0),fx=(fx_dust(.20),TOP(.60,1080))),('x',.25)),(8.75,e,live('f9_duzen',k=(1.02,1.09),par=(14,0),fx=(TOP(.52,980),)),('x',.30)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,895,('DEPREM',210)),big(.80,2.42,1090,rb('HABER VERMEZ.',146),x=91),Tag(2.70,4.92,65,432,'ZORUNLU DEPREM SİGORTASI'),big(2.80,4.92,475,('DASK',150),('BİNANIZI KORUR.',150)),big(5.25,8.66,400,('PEKİ YA',130)),big(5.75,8.66,524,rb('EŞYALARINIZ?',150),x=91),small(6.75,8.66,696,'DASK, evin içindeki eşyayı kapsamaz.',52,col=WHT),big(8.95,12.42,400,('EŞYALARINIZ İÇİN',120)),big(9.45,12.42,514,('DEPREM TEMİNATLI',120),('KONUT SİGORTASI.',120))]+endcard(e,17.5,['Binanız da eşyanız da','güvencede olsun.'],size=80)
     return Film('09-dask',17.5,sh,tx,logo=[(.3,e-.05,False)])
-SWP=(564,312)       # hook of the lamp in the plate
-def LAMP():
-    """outline of lamp and rod: where the room with the lamp differs from the empty room"""
-    a,b=(np.clip(sset(n),0,1).astype('f4') for n in('f9_avize','f9_avize_bos')); g=poly([(470,205),(660,205),(660,312),(590,330),(600,545),(812,600),(812,830),(660,930),(420,915),(296,800),(296,620),(520,545),(538,330),(470,312)],3); m=(np.clip((gb(np.abs(a-b).max(2),1.5)-.05)*14,0,1)*g>.5).astype('u1'); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),'u1')); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((7,7),'u1')); return gb(cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))).astype('f4'),2.5)
-def fx_avize(quake,ang=4.6,hz=.62,ph0=.4,decay=.16):
-    """the lamp is its own layer: it swings around its hook in front of the empty room, the lines of the room stay straight"""
+SWP=(566,300)       # where the rod of the lamp hangs in the ceiling plate
+def LAMP(ne='salla'):
+    """outline of the lamp: where the room with the lamp differs from the empty room ; 'salla': rod, ring and globes, 'tabla': the plate at the ceiling, which stays still, 'isik': the glow around the globes"""
+    a,b=(np.clip(sset(n),0,1).astype('f4')[:CH] for n in('f9_avize','f9_avize_bos')); g=poly([(480,190),(650,190),(650,303),(480,303)],2) if ne=='tabla' else poly([(546,297),(588,297),(586,530),(700,570),(790,690),(780,830),(650,905),(400,900),(318,790),(318,650),(440,540),(540,530)],3); d=np.clip(a-b,0,1).max(2) if ne=='isik' else np.abs(a-b).max(2)
+    if ne=='isik': return gb(d,3)*np.clip(gb(ell(556,720,270,235,1),30),0,1)
+    m=(np.clip((gb(d,1.2)-.06)*14,0,1)*g>.5).astype('u1'); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),'u1')); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),'u1')); return gb(cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5))).astype('f4'),1.5)
+def fx_avize(quake,ang=6.,hz=.62,ph0=.4,decay=.16):
+    """the lamp is its own layer: it swings around its hook in front of the empty room, the lines of the room and the plate at the ceiling stay still"""
     def f(o,t,T,v):
-        sx,sy=quake(t,T,v); a=math.radians(ang)*math.sin(2*math.pi*hz*t+ph0)*math.exp(-decay*t); c,q=math.cos(a),math.sin(a); X=v.X+sx-SWP[0]; Y=v.Y+sy-SWP[1]; dX=(c*X+q*Y+SWP[0]-v.X).astype('f4'); dY=(c*Y-q*X+SWP[1]-v.Y).astype('f4'); m=np.clip(v.get(mask('lamp',LAMP),dX,dY),0,1)[:,:,None]; return o*(1-m)+np.clip(v.get(sset('f9_avize'),dX,dY),0,1)*m
+        sx,sy=quake(t,T,v); a=math.radians(ang)*math.sin(2*math.pi*hz*t+ph0)*math.exp(-decay*t); c,q=math.cos(a),math.sin(a); X=v.X+sx-SWP[0]; Y=v.Y+sy-SWP[1]; dX=(c*X+q*Y+SWP[0]-v.X).astype('f4'); dY=(c*Y-q*X+SWP[1]-v.Y).astype('f4'); A=np.clip(sset('f9_avize'),0,1)
+        m=np.clip(v.get(mask('lamp',LAMP),dX,dY),0,1)[:,:,None]; h=v.get(mask('lampi',lambda: LAMP('isik')),dX,dY)[:,:,None]*np.array((1.,.93,.80),'f4'); o=(o+h*(1-m))*(1-m)+np.clip(v.get(A,dX,dY),0,1)*m
+        m=np.clip(v.get(mask('lampt',lambda: LAMP('tabla')),sx,sy),0,1)[:,:,None]; return o*(1-m)+np.clip(v.get(A,sx,sy),0,1)*m
     return f
 # ---------- 10: the washing line. Only the baby clothes swing in the breeze: each piece is its own layer in front of a clean background, nothing behind it bends
 class Ip:
