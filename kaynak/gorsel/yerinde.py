@@ -17,3 +17,12 @@ def kal(V,cevre,kare,tur=1,pay=14,cerceve=70):
         L=cv2.remap(L,X+F[:,:,0],Y+F[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); r=((dis>1)&(dis<pay+16)).astype('f4'); e=np.dstack([G((K[i]-L)[:,:,k]*r,24)/np.maximum(G(r,24),1e-3) for k in range(3)]).clip(-.05,.05)      # light of this picture
         V[i,y0:y1,x0:x1]=(np.clip(K[i]*(1-M)+(L+e*sol)*M,0,1)*255+.5).astype('u1')
     return V
+def don(V,tepe,n,yum=5):
+    """the clip runs up to picture tepe, comes to rest there and runs softly back, n pictures in all: for a clip in which something goes wrong after picture tepe. yum: over how many pictures it slows down (and speeds up again)"""
+    import ara
+    k=np.arange(n,dtype='f8'); a=tepe-yum/2      # way: straight, a round top, straight back
+    s=np.where(k<=a-yum/2+1e-9,k,0.); u=k-(a-yum/2); s=np.where((u>0)&(u<=2*yum),a-yum/2+u-u*u/(2*yum),s); s=np.where(u>2*yum,a-yum/2-(u-2*yum),s); s=np.clip(s,0,len(V)-1); O=[]
+    for p in s:
+        i=int(np.floor(p+1e-6)); f=p-i
+        O.append(V[i] if f<.02 else V[i+1] if f>.98 else (np.clip(ara.between(V[i].astype('f4')/255,V[i+1].astype('f4')/255,float(f)),0,1)*255+.5).astype('u1'))
+    print('  turned back at picture %.1f, last picture %.1f'%(s.max(),s[-1]),flush=True); return np.array(O)

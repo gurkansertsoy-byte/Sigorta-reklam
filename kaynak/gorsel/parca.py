@@ -15,7 +15,7 @@ P=dict(
  f3_alev=_q('f3_yangin',262,271,512,512,41,(0,0,0),288.,alev=dict(sabit=[(0,440,512,512),(0,0,50,512),(440,0,512,512),(190,0,265,120)],mer=(240,300),yari=(250,330,275,300),ic=.6,duvar=(440,180,475,400))),      # the burning curtain of the strip YANGIN in film 3
  f3_aile=_q('f3_aile',0,855,1088,672,65,(.1,.1),1188.,dur=((240,1585,1010,2109),)),      # the table stands still
  f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85)),      # with both arms and the hands on the shutter
- f4_duman=_q('f4_duman',185,1075,768,448,65,(.9,.9)),      # the fire behind the shop window
+ f4_duman=_q('f4_duman',185,1075,768,448,65,(0,0,0),alev=dict(sabit=[(0,0,768,34),(0,0,22,448),(738,0,768,448),(0,436,768,448)],cam=[[(30,37),(483,46),(488,405),(24,433)],[(503,50),(724,51),(734,390),(506,400)]])),      # the fire behind the shop window
  f4_dukkan=_q('f4_dukkan',0,822,1088,672,73,(.1,.1),1188.,dur=((470,1552,790,1860),(380,1840,800,2109))),      # bag, hands and scales stand still
  f5_muayene=dict(k='f5_muayene',x=0,y=690,w=1188.,W=1088,H=928,T=49,seed=11,st=4,txt=None,end=0,kb=(.1,.1),bit=41),      # from picture 42 on the hand uncovers an invented sign on the cuff; both in one picture: alone against the plain wall neither of them moved
  f5_erkek=_p('f5_erkek',304,690,448,576,41,(1.0,1.07),kb=(.55,.55)),
@@ -35,7 +35,7 @@ P=dict(
  f10_hamile=_q('f10_hamile',340,570,704,672,65,(.9,.7)),
  f10_bebek=_q('f10_bebek',132,656,960,992,57,(.6,.1)),
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,dur=((0,1435,295,1700),(1135,1395,1188,1700)),boya=dict(kare=(38,64),alan=[(510,382),(578,372),(600,404),(633,457),(672,512),(672,552),(638,608),(510,608)],hedef=(29,41,67),parlak=(.07,.52))),      # the whole width: all of the sea moves
- f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),)),      # both with their hands ; the table stands still
+ f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),),don=dict(tepe=70,n=89)),      # both with their hands ; the table stands still
  f11_sahil=_q('f11_sahil',150,845,864,1152,73,(.6,.6)),      # the camera stands still, the two walk away
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,

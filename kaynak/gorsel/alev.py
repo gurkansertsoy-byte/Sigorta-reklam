@@ -20,11 +20,14 @@ def kes(j):
     """the cut-out of the photo in the size of the clip (as in bolge.py)"""
     im=np.clip(np.load(f'/opt/ad/sets/{j["k"]}.npy').astype('f4'),0,1); s=j['w']/j['W']; X,Y=np.meshgrid((np.arange(j['W'],dtype='f4')+.5)*s-.5+j['x'],(np.arange(j['H'],dtype='f4')+.5)*s-.5+j['y'])
     return np.clip(cv2.remap(im if s<=1.05 else G(im,(0,0),.45*s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE),0,1)
-def yak(V,a0,sabit,mer,yari,ic=.5,ust=30,tut=(),duvar=None):
+def yak(V,a0,sabit,mer=None,yari=None,ic=.5,ust=30,tut=(),duvar=None,cam=None):
     """V clip (uint8), a0 the same cut-out of the photo (0..1) -> clip (uint8) that equals the photo at its border.
-    mer: middle of the fire ; yari: how far its light reaches (left, top, right, bottom): full up to the part ic of the way, then fading out round, like a pool of light ; the flames themselves are always whole ; ust: soft end of the flames at the top border"""
-    h,w=V.shape[1:3]; M=ayar(V,sabit); s=lambda u: (lambda q: q*q*(3-2*q))(np.clip(u,0,1)); X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); dx,dy=X-mer[0],Y-mer[1]
-    r=np.hypot(dx/np.where(dx<0,yari[0],yari[2]),dy/np.where(dy<0,yari[1],yari[3])); m=(.5+.5*np.cos(np.pi*np.clip((r-ic)/(1-ic),0,1))).astype('f4'); b=s((np.minimum(X,w-1-X)-2)/24)*s((Y-2)/ust)*s((h-1-Y-2)/24)
+    mer: middle of the fire ; yari: how far its light reaches (left, top, right, bottom): full up to the part ic of the way, then fading out round, like a pool of light ; the flames themselves are always whole ; ust: soft end of the flames at the top border
+    cam: window panes (outlines) instead of mer and yari: only what is seen through them comes from the clip"""
+    h,w=V.shape[1:3]; M=ayar(V,sabit); s=lambda u: (lambda q: q*q*(3-2*q))(np.clip(u,0,1)); X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4'))
+    if cam: b=np.zeros((h*4,w*4),'u1'); [cv2.fillPoly(b,[np.array(p,'i4')*4],255) for p in cam]; b=np.clip(G(cv2.resize(b,(w,h),interpolation=cv2.INTER_AREA).astype('f4')/255,(0,0),1.6)*2-1,0,1); m=np.ones((h,w),'f4')
+    else:
+        dx,dy=X-mer[0],Y-mer[1]; r=np.hypot(dx/np.where(dx<0,yari[0],yari[2]),dy/np.where(dy<0,yari[1],yari[3])); m=(.5+.5*np.cos(np.pi*np.clip((r-ic)/(1-ic),0,1))).astype('f4'); b=s((np.minimum(X,w-1-X)-2)/24)*s((Y-2)/ust)*s((h-1-Y-2)/24)
     for x0,y0,x1,y1,k in tut: b=b*s(np.maximum(np.maximum(x0-X,X-x1),np.maximum(y0-Y,Y-y1))/k)
     lo=lambda q: G(q,(0,0),30); D=lo(a0)-lo(V[0].astype('f4')/255); O=[]
     for q,T in zip(V,M):

@@ -5,6 +5,8 @@ cd /opt/ad; export PYTHONPYCACHEPREFIX=/opt/ad/pyc
 while [ ! -e ystop ]; do
   if [ -s bq.txt ]; then
     K=$(awk '$1!="" && $1!~/^#/{print $8}' bq.txt | sort -u | while read k; do [ -e cond/ltx_$k.npy ] || echo $k; done)
+    # if the text model has to be loaded at all, it also does the texts of the films that still wait in bsira.txt
+    [ -n "$K" ] && [ -s bsira.txt ] && K=$( (echo "$K"; F=$(paste -sd'|' bsira.txt); PYTHONPATH=src python3 src/parca.py | grep -E "^($F) " | awk '{print $8}' | while read k; do [ -e cond/ltx_$k.npy ] || echo $k; done) | sort -u)
     [ -n "$K" ] && echo "$K" | xargs -n 17 nice -n 3 venv/bin/python src/metin.py >> logs/metin.log 2>&1
     for s in enc dit dec; do nice -n 3 venv/bin/python src/bolge.py $s >> logs/bolge.log 2>&1; done
   fi

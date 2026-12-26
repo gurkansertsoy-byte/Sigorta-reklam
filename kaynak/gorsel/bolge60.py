@@ -57,6 +57,7 @@ def make(n,th=4,up=None):
     j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); import parca; q=parca.P.get(n,{})
     if q.get('sil'): import klipsil; V=klipsil.sil(V,**q['sil'])      # an invented print comes off the cloth
     if q.get('kal'): import yerinde; V=yerinde.kal(V,**q['kal'])      # somebody at the edge keeps to a good stretch of the clip
+    if q.get('don'): import yerinde; V=yerinde.don(V,**q['don'])      # something goes wrong later on: the clip comes to rest before that and runs softly back
     if q.get('boya'): import boya; V=boya.boya(np.array(V),**q['boya'])      # cloth that came into sight in a wrong colour
     if q.get('alev'): import alev; V=alev.yak(V,alev.kes(j),**q['alev']); j['serbest']=False      # a fire: the drift of the camera comes out, only the fire goes into the photo
     V=V[:q.get('bit',10**6)+1]
