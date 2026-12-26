@@ -57,6 +57,7 @@ def make(n,th=4,up=None):
     j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); import parca; q=parca.P.get(n,{})
     if q.get('sil'): import klipsil; V=klipsil.sil(V,**q['sil'])      # an invented print comes off the cloth
     if q.get('kal'): import yerinde; V=yerinde.kal(V,**q['kal'])      # somebody at the edge keeps to a good stretch of the clip
+    if q.get('alev'): import alev; V=alev.yak(V,alev.kes(j),**q['alev']); j['serbest']=False      # a fire: the drift of the camera comes out, only the fire goes into the photo
     V=V[:q.get('bit',10**6)+1]
     S=sure(n); f0=j['fps']; j['fps']=f0*min(1.,(len(V)-1)/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
     X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a if s>.85 else G(a,(0,0),.36/s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
@@ -69,7 +70,8 @@ def make(n,th=4,up=None):
     if up is not None: W_=up(W_)
     o=np.lib.format.open_memmap(CL+n+'_60.npy','w+','u1',(len(W_),h,w,3)); dt=fit_sharp(a0,b0)
     for i,q in enumerate(W_): p=fit(q.astype('f4')/255)+D; p=p+(p-G(p,(0,0),1.1))*dt; o[i]=(np.clip(p,0,1)*255+.5).astype('u1')
-    o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],tam=bool(S),**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'speed %.2f'%(j['fps']/f0),'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%dt,'%.0fs'%(time.time()-t0),flush=True)
+    q=parca.P.get(n,{}); e=dict(isik=alev.isik(o,j,x,y,**q['alev'])) if q.get('alev',{}).get('duvar') else {}
+    o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],tam=bool(S),**e,**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'speed %.2f'%(j['fps']/f0),'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%dt,'%.0fs'%(time.time()-t0),flush=True)
 def fit_sharp(a,b,top=.9):
     """how much fine detail the clip lost against the photo -> strength of a mild sharpening"""
     e=lambda q: float(np.std((q-G(q,(0,0),1.1))[24:-24,24:-24])); r=e(a)/max(e(b),1e-5); return float(np.clip((r-1)*.8,0,top))
