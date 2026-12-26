@@ -1,13 +1,13 @@
 # Do still lines of a room move together with the people?  One row of the picture, drawn downwards over time, for every shot with people: a still line must run straight down, a line that waves is being bent.
 #   dilim.py [-d] out.jpg film.mp4 [film.mp4 ...]      the shots come from filmler.py ; four rows for each shot, taken from the upper half of its clip ; -d: four columns instead (level lines ; drawn from left to right over time, turned upright)
 import sys,json,os,re; sys.path[:0]=['/opt/ad/src','/opt/ad/comp']
-import numpy as np,cv2,filmler
+import numpy as np,cv2,filmler,parca
 def shots(n):
     L=getattr(filmler,f'F{n}')().shots
     for q,nx in zip(L,L[1:]+[None]):
         for a in getattr(q[2],'klip',()):
             f=f'/opt/ad/clip/{a}_60.json'
-            if os.path.exists(f): yield a,q[0]+(q[3][1] if len(q)>3 and q[3][0]=='x' else 0),q[1],json.load(open(f))
+            c=parca.P[a]; yield a,q[0]+(q[3][1] if len(q)>3 and q[3][0]=='x' else 0),q[1],json.load(open(f)) if os.path.exists(f) else dict(x=c['x'],y=c['y'],w=c['w'],h=c['w']*c['H']/c['W'])
 def dilim(mp4,adim=2,en=600,dik=False):
     n=int(re.match(r'(\d+)',os.path.basename(mp4)).group(1)); c=cv2.VideoCapture(mp4); O=[]
     for a,t0,t1,j in shots(n):

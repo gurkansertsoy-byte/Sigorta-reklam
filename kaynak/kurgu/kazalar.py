@@ -1,6 +1,7 @@
 # the three crash scenes: film 8 (junction by day), film 1 (rainy evening), film 2 (ring road at night)
 import sys; sys.path.insert(0,'/opt/ad/comp')
 from carpis import *
+from foto import yumusak
 I_='/opt/ad/img/'; _k={}
 def ease(u): u=min(1,max(0,u)); return u*u*(3-2*u)
 def _al(n): return np.load(I_+n+'_al.npy').astype('f4')
@@ -60,7 +61,7 @@ def kaza2(hit=2.5,**kw):
     L=Farlar(c,(2560,1440),[[(1.80,-.58,.72,.9,False),(1.80,.58,.72,.9,False)],[(2.08,-.66,.86,1.,True),(2.08,.66,.86,1.,False)]],col=((1.,.86,.66),(1.,.90,.74)),ufuk=950)
     yo=math.radians(216.); d2=(math.sin(math.radians(36.)),math.cos(math.radians(36.))); m2=(dA[0]+dB[0])/2; a2=(-1.227+2.35*d2[0],7.769+2.35*d2[1]); pos=[(a2[0],a2[1],yo),(a2[0]+m2*d2[0],a2[1]+m2*d2[1],yo)]      # both in the left lane, one behind the other
     def win(t):
-        u=ease((t-.5)/(hit+.2)); z=.757*(1.24**u); z*=1+.02*ease((t-hit)/2.4); sx,sy=titret(t,hit,16); w=t*.9; cx=790-u*150-70*ease((t-hit)/1.3)+5*math.sin(w*1.3); cy=1240+u*160+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return min(max(cx,hw),1440-hw)+sx/z*(1 if hw<700 else .3),min(max(cy,hh),2560-hh)+sy/z,z
+        u=ease((t-.5)/(hit+.2)); z=.757*(1.24**u); z*=1+.02*ease((t-hit)/2.4); sx,sy=titret(t,hit,16); w=t*.9; cx=722-u*82-70*ease((t-hit)/1.3)+5*math.sin(w*1.3); cy=1272+u*128+3*math.sin(w*1.9+1); hw,hh=W/2/z,H/2/z; return yumusak(cx,hw,1440)+sx/z*(1 if hw<700 else .3),yumusak(cy,hh,2560)+sy/z,z      # begins inside the photo: started outside, the camera ran along the edge and then turned round within one picture
     s=Kaza(c,yol,A,B,((-dA[0]/2,.05),(dB[0]/2,-.05)),(0,0),(.7,8.5),hit,win,cols=[(.02,.02,.022),(.05,.05,.055),(.02,.03,.08),(.30,.31,.33),(.10,.10,.11)],mu=1.02,wet=True,glow=L,light=(.50,.42,.34),smoke=(.36,.30,.25),fren=((.35,2.3),(5.5,.86)),yer0=pos,buhar=[Buhar(1,(1.60,.0,1.12),.12,11.,k=.10,arka=True)],toz_arka=True,sert=True,**kw); _k[('2',hit)]=s; return s
 TEK2=[(dict(a=1.163,b=.78,c=.32,rim=.244,uv=(456.9,1507.7)),dict(a=-1.394,b=.78,c=.32,rim=.262,uv=(761.3,1393.4))),(dict(a=1.31,b=.86,c=.36,rim=.256,uv=(1032.2,1808.6),st=.05),dict(a=-1.37,b=.86,c=.36,rim=.255,uv=(1292,1524.4)))]
 def carp(n,hit,fx=(),t0=0.):

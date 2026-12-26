@@ -40,14 +40,22 @@ def glide(T_,dt,k=1.0,sy=1010):
     def on(t,T): return [ (lamp(t-i*dt)*(1. if t-i*dt<dt*1.02 else .55)) for i in range(N)]
     return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.14,sheen=lambda t,T:.03,top=(700,880,.996))
 def brand(k=.74,sy=1010): return (1.45*SC,(.65+1.62)*SC-(sy-H/2)/k,k)
+yavas=lambda t: 0. if t<=0 else t*t/(t+.6)      # begins softly, then goes on evenly
+def konus(x,s,xa,xe):
+    """way of the camera from 0 to 1: s = share of even speed ; up to xa as always, then it slows down softly and stands still at xe (it used to stop from full speed within one picture)"""
+    b=lambda x: s*x+(1-s)*x*x*(3-2*x)
+    if x<=xa: return b(max(0,x))
+    if x>=xe: return 1.
+    h=xe-xa; q=(x-xa)/h; p0=b(xa); v0=(s+(1-s)*6*xa*(1-xa))*h; a0=(1-s)*6*(1-2*xa)*h*h; D=1-p0-v0-a0/2; E=-v0-a0; F=-a0      # quintic: place, speed and slowing down go on without a break and end at 1,0,0
+    return p0+v0*q+a0/2*q*q+(10*D-4*E+F/2)*q**3+(-15*D+7*E-F)*q**4+(6*D-3*E+F/2)*q**5
 def reveal(d=1.35,k0=1.02,k1=.74):
     """draws back so that many lit rows are seen at once, rises over them and lands on the agency's own plate"""
     def cam(t,T):
-        x=min(1,max(0,t/d)); u=.25*x+.75*x*x*(3-2*x); k=(k0+(k1-k0)*u)*(1-.42*math.sin(math.pi*u)**1.5); a=rowy(26)-(1010-H/2)/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,a+(b[1]-a)*u,k*(1+.012*max(0,t-d))
+        u=konus(t/d,.25,.62,1.22); k=(k0+(k1-k0)*u)*(1-.42*max(0.,math.sin(math.pi*u))**1.5); a=rowy(26)-(1010-H/2)/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,a+(b[1]-a)*u,k*(1+.012*yavas(t-d))
     return shot(cam,lambda t,T:[.60]*N,amb=lambda t,T:.36+.55*easeio((t-d*.6)/.6),mb=.14,sheen=lambda t,T:.06+.5*math.exp(-((t-d-.30)/.28)**2),top=(650,900,lambda t,T:.90*easeio((t-.50)/.42)))
 def wide(d=2.2,k0=.56,k1=.74):
     """short version for the general film: rows light up from the last to the first while the camera rises evenly to the agency plate, far enough away that the names can be read"""
-    def cam(t,T): x=min(1,max(0,t/d)); u=.42*x+.58*x*x*(3-2*x); y=rowy(26)-540/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*max(0,t-d))
+    def cam(t,T): u=konus(t/d,.42,.62,1.14); y=rowy(26)-540/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*yavas(t-d))
     def on(t,T): return [lamp(t-(.02+(26-i)*(d*.86)/27))*.80 for i in range(N)]
     return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.14,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.20)/.28)**2),top=(650,900,lambda t,T:.82*easeio((t-1.62)/.5)))
 class Names:
