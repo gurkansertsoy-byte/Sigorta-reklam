@@ -12,8 +12,8 @@ def jobs():
 def tag(j): return f'{j[0]}_{j[4]}'
 def fps(j): return j[6]
 def sig(n):
-    """8 = the schedule the model was distilled for; shorter runs leave out steps from its nearly flat beginning"""
-    return {8:SIG,6:(1.,.9875,.975,.909375,.725,.421875,0.),5:(1.,.975,.909375,.725,.421875,0.),4:(1.,.95,.85,.5,0.)}[n]
+    """8 = the schedule the model was distilled for; shorter runs leave out steps from its nearly flat beginning ; 3: clips that start from the photo (parca: foto)"""
+    return {3:(.975,.909375,.725,.421875,0.),8:SIG,6:(1.,.9875,.975,.909375,.725,.421875,0.),5:(1.,.975,.909375,.725,.421875,0.),4:(1.,.95,.85,.5,0.)}[n]
 def z0f(j): return CL+f'{j[0]}_{j[1]}x{j[2]}'+('' if j[7]<0 else f'_y{j[7]:.3f}')+'_z0.npy'
 def still(k,W,H,y0=-1.):
     f='/opt/ad/sets/%s.npy'%k; im=np.load(f).astype('f4') if os.path.exists(f) else cv2.imread('/opt/ad/img/%s_11.png'%k)[:,:,::-1].astype('f4')/255

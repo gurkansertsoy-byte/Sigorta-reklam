@@ -44,11 +44,20 @@ def sabitle(l,j):
         print('  known cells %.0f %%'%(100*(1-l['fr'].mean())),flush=True)
     q=__import__('parca').P.get(j['n'],{}).get('ic')
     if q:      # (name, its column, its row, (x0,y0,x1,y1)): a piece of a finished clip in which only the cells x0..x1, y0..y1 are made anew (icyama.py takes it out and puts it back)
-        z=np.load(CL+q[0]+'_z.npy')[0][:,:,q[2]:q[2]+h,q[1]:q[1]+w]; assert z.shape==(128,T,h,w),z.shape; u0,v0,u1,v1=q[3]; bos=np.zeros((h,w),bool); bos[v0:v1,u0:u1]=True; r=np.where(~bos.reshape(-1))[0]; bos=np.where(bos.reshape(-1))[0]; g=np.random.default_rng(j['seed']+100)
-        for t in range(1,T): k=t*h*w+r; l['x'][0,k]=z[:,t].reshape(128,-1).T[r]; l['idx'][k]=0; l['fr'][k]=False; k=t*h*w+bos; l['x'][0,k]=g.normal(size=(len(k),128)); l['idx'][k]=1; l['fr'][k]=True
+        z=np.load(CL+q[0]+'_z.npy')[0][:,:,q[2]:q[2]+h,q[1]:q[1]+w]; assert z.shape==(128,T,h,w),z.shape; g=np.random.default_rng(j['seed']+100); R=q[3] if isinstance(q[3],list) else [q[3]]*(T-1); assert len(R)==T-1      # a list: another place for every time cell (something that moves through the picture)
+        for t in range(1,T):
+            u0,v0,u1,v1=R[t-1]; bos=np.zeros((h,w),bool); bos[v0:v1,u0:u1]=True; r=np.where(~bos.reshape(-1))[0]; bos=np.where(bos.reshape(-1))[0]
+            k=t*h*w+r; l['x'][0,k]=z[:,t].reshape(128,-1).T[r]; l['idx'][k]=0; l['fr'][k]=False; k=t*h*w+bos; l['x'][0,k]=g.normal(size=(len(k),128)); l['idx'][k]=1; l['fr'][k]=True
         print('  made anew %.0f %%'%(100*l['fr'].mean()),flush=True)
     return l
-def dit(c,batch=6,tok=32000):      # reading the model from the disk costs the same for every batch (about 70 s a step): few large batches are quicker
+def fotodan(l,j,sg):
+    """calm clip: it does not start from pure noise but from the photo standing still, with noise up to the value parca.P[..]['foto'] of the schedule: every head keeps its place and its direction, only small movements come in (blink, smile, breath)"""
+    p=__import__('parca').P.get(j['n'],{}); s=p.get('foto'); l['ilk']=0
+    if s:
+        l['ilk']=sg.index(s); _,_,T,h,w=l['shape']; zs=np.load(f(j,'_zs.npy'))[0,:,-1].reshape(128,-1).T; Y=np.load(CL+p['yol']+'.npy') if p.get('yol') else None      # yol: latents of another picture for every time cell (somebody who moves through the picture, basyol.py)
+        for t in range(1,T): k=t*h*w+np.arange(h*w); q=l['fr'][k]; zs=zs if Y is None else Y[:,t-1].reshape(128,-1).T; l['x'][0,k[q]]=(1-s)*zs[q]+s*l['x'][0,k[q]]
+    return l
+def dit(c,batch=6,tok=35000):      # reading the model from the disk costs the same for every batch (about 70 s a step): few large batches are quicker
     D_=Dit(c); ck=CL+'bstep.npz'
     while True:
         J=[j for j in bjobs() if not os.path.exists(f(j,'_z.npy')) and os.path.exists(f(j,'_z0.npy')) and os.path.exists(f'/opt/ad/cond/ltx_{j["txt"]}.npy')]
@@ -58,7 +67,7 @@ def dit(c,batch=6,tok=32000):      # reading the model from the disk costs the s
             q=j['W']*j['H']//1024*((j['T']-1)//8+1)
             if B and (n+q>tok or len(B)>=batch): break
             B.append(j); n+=q
-        sg=sig(B[0]['st']); t0=time.time(); k0=0; L=[sabitle(clip(np.load(f(j,'_z0.npy')),np.load(f'/opt/ad/cond/ltx_{j["txt"]}.npy').astype('f4')[None],(j['T']-1)//8+1,j['seed'],j['fps'],j['end']),j) for j in B]; tags=' '.join(f"{j['n']}_{j['W']}x{j['H']}x{j['T']}_{j['seed']}_{j['st']}" for j in B)
+        sg=sig(B[0]['st']); t0=time.time(); k0=0; L=[sabitle(clip(np.load(f(j,'_z0.npy')),np.load(f'/opt/ad/cond/ltx_{j["txt"]}.npy').astype('f4')[None],(j['T']-1)//8+1,j['seed'],j['fps'],j['end']),j) for j in B]; [fotodan(l,j,sg) for l,j in zip(L,B)]; tags=' '.join(f"{j['n']}_{j['W']}x{j['H']}x{j['T']}_{j['seed']}_{j['st']}" for j in B)
         if os.path.exists(ck):                    # an interrupted batch goes on where it was
             q=np.load(ck)
             if str(q['tags'])==tags:
@@ -67,8 +76,10 @@ def dit(c,batch=6,tok=32000):      # reading the model from the disk costs the s
         print('batch',tags,n,'tokens',flush=True)
         for i,(a,b) in enumerate(zip(sg,sg[1:])):
             if i<k0: continue
-            t=time.time(); V=D_.v(L,a)
-            for l,v in zip(L,V): k=np.where(l['fr'])[0]; l['x'][0,k]+=(b-a)*v[0,k]
+            A=[l for l in L if l['ilk']<=i]
+            if not A: continue
+            t=time.time(); V=D_.v(A,a)
+            for l,v in zip(A,V): k=np.where(l['fr'])[0]; l['x'][0,k]+=(b-a)*v[0,k]
             print('  step %d sigma %.3f %.0fs  mem %.1f'%(i,a,time.time()-t,mem()),flush=True); V=None; np.savez(ck+'.tmp.npz',tags=tags,i=i,**{f'x{q}':l['x'] for q,l in enumerate(L)}); os.replace(ck+'.tmp.npz',ck)
         for j,l in zip(B,L): np.save(f(j,'_z.npy'),l['x'][0,:l['n']].T.reshape(l['shape']))
         print('DIT',tags,'%.0fs'%(time.time()-t0),flush=True); os.remove(ck); return      # one batch at a time: yonet.sh turns it into pictures at once, then comes back for the next
