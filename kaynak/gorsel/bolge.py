@@ -62,12 +62,12 @@ def dit(c,batch=6,tok=16000):
         for j,l in zip(B,L): np.save(f(j,'_z.npy'),l['x'][0,:l['n']].T.reshape(l['shape']))
         print('DIT',tags,'%.0fs'%(time.time()-t0),flush=True); os.remove(ck); return      # one batch at a time: yonet.sh turns it into pictures at once, then comes back for the next
 def dec(c):
-    m={}
     for j in sorted(bjobs(),key=lambda j:(j['W'],j['H'],j['T'])):
+        if sys.argv[2:] and j['n'] not in sys.argv[2:]: continue      # dec name…: only these
         o=f(j,'.npy')
         if os.path.exists(o) or not os.path.exists(f(j,'_z.npy')): continue
-        z=np.load(f(j,'_z.npy')); q=z.shape[2:]
-        if q not in m: m.clear(); gc.collect(); m[q]=c.compile_model(vdec(*q),'CPU',CFG()); KEEP.clear(); gc.collect()
-        t=time.time(); v=unpatch(m[q]([z])[0]); np.save(o,(v*255+.5).astype('u1')); json.dump({a:j[a] for a in('k','x','y','w','W','H','T','fps','st','seed','end','kb')},open(f(j,'.json'),'w')); print('dec',j['n'],v.shape,'%.0fs'%(time.time()-t),flush=True)
+        z=np.load(f(j,'_z.npy')); q=z.shape[2:]; m=c.compile_model(vdec(*q),'CPU',CFG()); KEEP.clear(); gc.collect()
+        t=time.time(); v=unpatch(m([z])[0]); np.save(o,(v*255+.5).astype('u1')); json.dump({a:j[a] for a in('k','x','y','w','W','H','T','fps','st','seed','end','kb')},open(f(j,'.json'),'w')); print('dec',j['n'],v.shape,'%.0fs'%(time.time()-t),flush=True)
+        os.execv(sys.executable,[sys.executable,*sys.argv])      # a fresh start for every clip: the memory of the last one is free again (the largest clips need nearly all of it)
 if __name__=='__main__':
     c=ov.Core(); dict(enc=enc,dit=dit,dec=dec)[sys.argv[1]](c); print('B'+sys.argv[1].upper()+'DONE',flush=True)

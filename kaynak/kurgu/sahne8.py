@@ -46,8 +46,8 @@ class Tutanak:
         o=o*(1+(np.clip(P,0,1.05)-1)*M[:,:,None])
         a,b=s.yer(t); ux,uy=(np.array(c['uc'],float)+a+b-np.array([cx,cy]))*z+np.array([W/2,H/2]); d=ss(330,980,np.hypot(XX-ux,(YY-uy)*.92))[:,:,None]*c.get('derin',1.)
         if d.max()>0: g1=G(o,(0,0),1.15); g2=G(o,(0,0),2.3); o=np.where(d<.5,o+(g1-o)*np.minimum(d*2,1),g1+(g2-g1)*np.clip(d*2-1,0,1))
-        # hand, pen and shadow
-        D=lambda i: (a[i]+b[i]*cv2.remap(s.wf,X-a[0].astype('f4'),Y-a[1].astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)).astype('f4'); qx,qy=X-D(0),Y-D(1); bd=dict(borderMode=cv2.BORDER_REPLICATE); o*=cv2.remap(s.sh,qx.astype('f4'),qy.astype('f4'),cv2.INTER_LINEAR,**bd)[:,:,None]; e=cv2.remap(s.el,qx.astype('f4'),qy.astype('f4'),cv2.INTER_CUBIC,**bd); A=np.clip(e[:,:,3:],0,1); return o*(1-A)+np.clip(e[:,:,:3],0,1)
+        # hand, pen and shadow ; where the photo of the hand ends at the right the sleeve goes on with its own slope
+        D=lambda i: (a[i]+b[i]*cv2.remap(s.wf,X-a[0].astype('f4'),Y-a[1].astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)).astype('f4'); qx,qy=X-D(0),Y-D(1); qy=qy-.6*np.maximum(qx-(s.al.shape[1]-1),0); bd=dict(borderMode=cv2.BORDER_REPLICATE); o*=cv2.remap(s.sh,qx.astype('f4'),qy.astype('f4'),cv2.INTER_LINEAR,**bd)[:,:,None]; e=cv2.remap(s.el,qx.astype('f4'),qy.astype('f4'),cv2.INTER_CUBIC,**bd); A=np.clip(e[:,:,3:],0,1); return o*(1-A)+np.clip(e[:,:,:3],0,1)
 _s={}
 def tutanak(fx=()):
     def fn(t,T):

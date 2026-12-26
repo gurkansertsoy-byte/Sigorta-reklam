@@ -21,19 +21,21 @@ def uzak(X,Y,w,h,yan):
     for on,q in zip(yan,(X,Y,w-1-X,h-1-Y)):
         if on: d=np.minimum(d,q)
     return d
-IC,DIS_=150,300      # over how many pixels the movement at the edge fades out: inside the clip, outside in the photo
-def kenar(V,a0,fit,D,yan,j,P,x,y,dur=(),gec=None):
+IC,DIS_,KE=150,300,140      # over how many pixels the movement at the edge fades out: inside the clip, outside in the photo, towards the edge of the photo
+def kenar(V,a0,fit,D,yan,j,P,x,y,dur=(),gec=None,uzun=45):
     """People move across the border of the cut-out. There half of the clip's movement is taken back and the photo around follows the other half, both fading out: shoulders and arms go on without a seam.
     gec: (left, top, right, bottom) the sides that people really cross ; at the others nothing is bent, so that lines of the room next to a moving head stay straight. None: all sides
     -> pictures (uint8), field for the photo around: (N,gh,gw,2) at 1/8 size, its rectangle on the plate"""
-    h,w=a0.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); ic=min(IC,.36*min(w,h)); gec=yan if gec is None else tuple(bool(a and b) for a,b in zip(gec,yan)); m=.5*(1-ss((uzak(X,Y,w,h,gec)-22)/(ic-22)))
+    h,w=a0.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); ic=min(IC,.36*min(w,h)); gec=yan if gec is None else tuple(bool(a and b) for a,b in zip(gec,yan)); pw,ph=P.shape[1],P.shape[0]
+    ke=lambda a,b: np.minimum(np.minimum(ss((a+x)/KE),ss((pw-1-a-x)/KE)),np.minimum(ss((b+y)/KE),ss((ph-1-b-y)/KE)))      # a shoulder that moves away from the edge of the photo would leave a gap there: towards that edge the photo stands still and the clip takes back all of the movement
+    m=(1-.5*ke(X,Y))*(1-ss((uzak(X,Y,w,h,gec)-22)/(ic-22)))
     C=[np.clip(fit(q.astype('f4')/255)+D,0,1) for q in V]; L=[]
     for q in C: F=akis(a0,q); L.append(np.dstack([G(cv2.medianBlur(F[:,:,c].astype('f4'),5),(0,0),9) for c in(0,1)]))
-    # an arm that sweeps past the border is not a shoulder that shifts: its long way is left to the clip alone
-    kisa=lambda f: f*G(1-ss((np.hypot(f[:,:,0],f[:,:,1])-45)/30),(0,0),12)[:,:,None]
-    N=len(L); L=[kisa(.25*L[max(i-1,0)]+.5*L[i]+.25*L[min(i+1,N-1)]) for i in range(N)]; r=m>.45; mv=np.percentile([np.percentile(np.hypot(f[...,0],f[...,1])[r],98) for f in L],[50,100])
+    # an arm that sweeps past the border is not a shoulder that shifts: its long way (more than uzun px) is left to the clip alone. A whole body that leans far needs a larger uzun, or it tears apart at the border
+    kisa=lambda f: f*G(1-ss((np.hypot(f[:,:,0],f[:,:,1])-uzun)/30),(0,0),12)[:,:,None]
+    N=len(L); L=[kisa(.25*L[max(i-1,0)]+.5*L[i]+.25*L[min(i+1,N-1)]) for i in range(N)]; r=m>.45; mv=np.percentile([np.percentile(np.hypot(f[...,0],f[...,1])[r],98) for f in L],[50,100]) if r.any() else (0,0)
     R0,R1,R2,R3=max(0,x-(DIS_ if yan[0] else 0)),max(0,y-(DIS_ if yan[1] else 0)),min(P.shape[1],x+w+(DIS_ if yan[2] else 0)),min(P.shape[0],y+h+(DIS_ if yan[3] else 0)); gw,gh=(R2-R0+7)//8+1,(R3-R1+7)//8+1
-    gx,gy=np.meshgrid(R0+8.*np.arange(gw,dtype='f4')-x,R1+8.*np.arange(gh,dtype='f4')-y); e=20.; cx,cy=np.clip(gx,e,w-1-e).astype('f4'),np.clip(gy,e,h-1-e).astype('f4'); d=-uzak(gx,gy,w,h,yan); b=.5*(1-ss(d/DIS_)); far=np.clip(d/70,0,1); b=b if gec==tuple(yan) else b*(1-ss((uzak(gx,gy,w,h,gec)-22)/(ic-22)))
+    gx,gy=np.meshgrid(R0+8.*np.arange(gw,dtype='f4')-x,R1+8.*np.arange(gh,dtype='f4')-y); e=20.; cx,cy=np.clip(gx,e,w-1-e).astype('f4'),np.clip(gy,e,h-1-e).astype('f4'); d=-uzak(gx,gy,w,h,yan); b=.5*ke(gx,gy)*(1-ss(d/DIS_)); far=np.clip(d/70,0,1); b=b if gec==tuple(yan) else b*(1-ss((uzak(gx,gy,w,h,gec)-22)/(ic-22)))
     for u0,v0,u1,v1 in dur: b=b*np.clip(np.maximum(np.maximum(u0-gx-x,gx+x-u1),np.maximum(v0-gy-y,gy+y-v1))/12,0,1)      # table, glass, … in the photo: they stand still whatever moves behind them
     O=[]; B=np.zeros((N,gh,gw,2),'f4'); hx,hy=((X+x-R0)/8).astype('f4'),((Y+y-R1)/8).astype('f4'); wt=1-ss((uzak(X,Y,w,h,yan)-6)/(ic-6)); lo=lambda a: cv2.resize(G(cv2.resize(a,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(0,0),7),(w,h),interpolation=cv2.INTER_LINEAR)
     for i,(q,f) in enumerate(zip(C,L)):
@@ -56,6 +58,11 @@ def sure(n):
     return SURE.get(n)
 def make(n,th=4,up=None):
     j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); import parca; q=parca.P.get(n,{})
+    if q.get('durgun'):      # rectangles x0,y0,x1,y1 in clip pixels where nothing may move (a thing at the edge that rose and sank): they stay as in the first picture, soft edge outside the edge of the clip
+        V=np.array(V); A0=V[0].astype('f4')
+        for x0,y0,x1,y1 in q['durgun']:
+            X_,Y_=np.arange(V.shape[2]),np.arange(V.shape[1]); r=lambda t,a,b,n: np.clip(np.minimum((t-a+1)/14 if a>0 else 1.,(b-t)/14 if b<n else 1.),0,1); mm=(r(Y_,y0,y1,V.shape[1])[:,None]*r(X_,x0,x1,V.shape[2])[None])[:,:,None]; mm=(mm*mm*(3-2*mm)).astype('f4')[y0:y1,x0:x1]
+            for i in range(1,len(V)): V[i,y0:y1,x0:x1]=(V[i,y0:y1,x0:x1]*(1-mm)+A0[y0:y1,x0:x1]*mm+.5).astype('u1')
     if q.get('sil'): import klipsil; V=klipsil.sil(V,**q['sil'])      # an invented print comes off the cloth
     if q.get('kal'): import yerinde; V=yerinde.kal(V,**q['kal'])      # somebody at the edge keeps to a good stretch of the clip
     if q.get('don'): import yerinde; V=yerinde.don(V,**q['don'])      # something goes wrong later on: the clip comes to rest before that and runs softly back
@@ -66,15 +73,18 @@ def make(n,th=4,up=None):
     X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a if s>.85 else G(a,(0,0),.36/s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
     # light and colour: the first picture of the clip is the photo; whatever differs there in the large is taken off everywhere
     a0=cutout(j,x,y,w,h); b0=fit(V0.astype('f4')/255); lo=lambda a: G(a,(0,0),38); D=lo(a0)-lo(b0); B=None
-    if j.get('serbest',True): V,B,rc=kenar(V,a0,fit,D,yanlar(j,P,w,h),j,P,x,y,q.get('dur',()),q.get('gec')); fit=lambda a: a; D=D*0
+    dt=fit_sharp(a0,b0); gec=q.get('gec')
+    if q.get('govde'):      # a body that leans far goes on below the clip as a layer of its own (govde.py): the clip grows downwards and its lower border stands still
+        import govde; V,g_=govde.uzat([np.clip(fit(v.astype('f4')/255)+D,0,1) for v in V],P,x,y,w,h,q['govde']); yy=np.arange(g_.H,dtype='f4')[:,None,None]; dt=dt*(1-.6*ss((yy-h+40)/40)); h=g_.H; a0=cutout(j,x,y,w,h); fit=lambda a: a; D=np.zeros((h,w,1),'f4'); gec=tuple((1,1,1) if gec is None else gec)[:3]+(0,)
+    if j.get('serbest',True): V,B,rc=kenar(V,a0,fit,D,yanlar(j,P,w,h),j,P,x,y,q.get('dur',()),gec,q.get('uzun',45)); fit=lambda a: a; D=D*0
     ara.IZ=[]; W_=ara.retime(V,j['fps'],60,th=th) if j['fps']<59 else V; L=sorted(((round(e,2),a,b) for e,a,b in ara.IZ),reverse=True); ara.IZ=None
     if L and L[0][0]>.2: print('  SEEN DOUBLE in',sum(l[0]>.2 for l in L),'in-between pictures, strongest (how strong, x, y):',L[:3],'-> cifte.py',flush=True)
     if B is not None: q=np.clip(np.arange(len(W_))*j['fps']/60,0,len(B)-1); i0=np.floor(q).astype(int); i1=np.minimum(i0+1,len(B)-1); u=(q-i0)[:,None,None,None]; np.save(CL+n+'_60f.npy',(B[i0]*(1-u)+B[i1]*u).astype('f2'))
     if up is not None: W_=up(W_)
-    o=np.lib.format.open_memmap(CL+n+'_60.npy','w+','u1',(len(W_),h,w,3)); dt=fit_sharp(a0,b0)
+    o=np.lib.format.open_memmap(CL+n+'_60.npy','w+','u1',(len(W_),h,w,3))
     for i,q in enumerate(W_): p=fit(q.astype('f4')/255)+D; p=p+(p-G(p,(0,0),1.1))*dt; o[i]=(np.clip(p,0,1)*255+.5).astype('u1')
     q=parca.P.get(n,{}); e=dict(isik=alev.isik(o,j,x,y,**q['alev'])) if q.get('alev',{}).get('duvar') else {}; e.update({'uzat':dict(q['uzat'],k=j['k'])} if q.get('uzat') else {})
-    o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],tam=bool(S),**e,**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'speed %.2f'%(j['fps']/f0),'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%dt,'%.0fs'%(time.time()-t0),flush=True)
+    o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],tam=bool(S),**e,**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'speed %.2f'%(j['fps']/f0),'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%np.max(dt),'%.0fs'%(time.time()-t0),flush=True)
 def fit_sharp(a,b,top=.9):
     """how much fine detail the clip lost against the photo -> strength of a mild sharpening"""
     e=lambda q: float(np.std((q-G(q,(0,0),1.1))[24:-24,24:-24])); r=e(a)/max(e(b),1e-5); return float(np.clip((r-1)*.8,0,top))
