@@ -278,19 +278,20 @@ class Bolge:
         c=np.asarray(s.a[i],'f4')/255; r=a[s.y:s.y+s.h,s.x:s.x+s.w]
         if c.shape[:2]!=(s.h,s.w): c=cv2.resize(c,(s.w,s.h),interpolation=cv2.INTER_CUBIC)
         r[:]=r*(1-s.m)+c*s.m
-        if s.uz:
-            x0,y0,x1,y1,mx,my,al,on,ark,su=s.uz; q=a[y0:y1,x0:x1]; al=su(al,i); u=cv2.remap(c,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); q[:]=(q*(1-al)+np.clip(u,0,1)*al)*(1-on)+ark*on
+        if s.uz: s.uz(a,c,i)
 def uzat_hazirla(s,q):
     """The lowest rows of the clip are drawn out downwards until they lie behind something that stands in front in the photo: hair or cloth that moves sideways is not cut off in a straight line there.
-    q: ust [(x,y)] from where the rows are drawn out, alt [(x,y)] how far down they reach, on [polygons] what lies in front, sol/sag (x0,x1) soft ends left and right, son last row used of the clip, bas (i0,i1) pictures in which this sets in ; everything in pixels of the plate"""
+    q: ust [(x,y)] from where the rows are drawn out, alt [(x,y)] how far down they reach, on [polygons] what lies in front, sol/sag (x0,x1) soft ends left and right, son last row used of the clip, bas (i0,i1): from picture i0 to i1 the photo's own lower end glides down behind it ; everything in pixels of the plate"""
     P=sset(q['k']); L=lambda k,x: np.interp(x,[v[0] for v in q[k]],[v[1] for v in q[k]]); x0,x1=q['sol'][0],q['sag'][1]; y0,y1=int(min(v[1] for v in q['ust']))-4,int(max(v[1] for v in q['alt']))+30; X,Y=np.meshgrid(np.arange(x0,x1,dtype='f4'),np.arange(y0,y1,dtype='f4')); g=lambda z: (lambda c: c*c*(3-2*c))(np.clip(z,0,1))
-    ya=L('ust',X); ye=np.maximum(L('alt',X),q['son']); S=q['son']-ya; U=ye-ya; p=np.clip((Y-ya)/U,0,1); r=S/U; ys=ya+S*(3*p**2-2*p**3)+U*(p**3-2*p**2+p)+U*r*.8*(p**3-p**2); ys=np.where(Y<=ya,Y,ys)
+    ya=L('ust',X); ye=np.maximum(L('alt',X),q['son']); U=ye-ya; t=np.clip((Y-ya)/U,0,1); i0,i1=q.get('bas',(-1,0)); son=q['son']
     al=g((X-q['sol'][0])/(q['sol'][1]-q['sol'][0]))*g((q['sag'][1]-X)/(q['sag'][1]-q['sag'][0]))*g((ye-Y)/q.get('yum',18)+1); on=np.zeros(((y1-y0)*4,(x1-x0)*4),'u1')
     for v in q['on']: cv2.fillPoly(on,[np.round((np.array(v,'f4')-[x0,y0])*4).astype('i4')],255,cv2.LINE_AA)
-    on=cv2.GaussianBlur(cv2.resize(on,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA).astype('f4')/255,(0,0),.8)
-    i0,i1=q.get('bas',(-1,0)); alt=max(v[1] for v in q['alt'])+60
-    su=lambda al,i: al if i>=i1 else al*g((q['son']-30+(alt+30-q['son'])*g((i-i0)/(i1-i0))-Y)/60)[:,:,None].astype('f4')      # until picture i0 the photo's own lower end stays ; then the movement goes down through it like through hanging hair, whole at i1
-    return x0,y0,x1,y1,(X-s.x).astype('f4'),(ys-s.y).astype('f4'),al[:,:,None].astype('f4'),on[:,:,None],np.array(P[y0:y1,x0:x1],'f4'),su
+    on=cv2.GaussianBlur(cv2.resize(on,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA).astype('f4')/255,(0,0),.8)[:,:,None]; ark=np.array(P[y0:y1,x0:x1],'f4'); w=g((son+14-Y)/14)[:,:,None]; al=al[:,:,None].astype('f4'); mx=(X-x0).astype('f4'); cx,cy=(X-s.x).astype('f4'),(Y-s.y).astype('f4')
+    def ciz(a,c,i):
+        if i<=i0: return
+        p=g((i-i0)/(i1-i0)); S=(son-ya)+(1-p)*(ye-son); r=S/U; ys=ya+S*(3*t**2-2*t**3)+U*(t**3-2*t**2+t)+U*r*(.8+.2*r)*(t**3-t**2); ys=np.where(Y<=ya,Y,ys)      # one smooth stretch from ya down to ye ; at p=0 everything stays where it is
+        k=cv2.remap(c,cx,cy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*w+ark*(1-w); u=np.clip(cv2.remap(k.astype('f4'),mx,(ys-y0).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE),0,1); m=al*float(g((i-i0)/8)); b=a[y0:y1,x0:x1]; b[:]=(b*(1-m)+u*m)*(1-on)+ark*on
+    return ciz
 def bolge(n):
     if n not in _b: _b[n]=Bolge(n)
     return _b[n]
