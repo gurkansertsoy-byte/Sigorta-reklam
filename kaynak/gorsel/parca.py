@@ -13,12 +13,11 @@ P=dict(
  f4_kepenk=_p('f4_kepenk',560,800,448,512,73,(1.08,1.0),kb=(0,.9)),
  f4_dukkana=_p('f4_dukkan',0,880,384,480,73,kb=(.4,.95)),
  f4_dukkanb=_p('f4_dukkan',620,770,448,480,73,kb=(1,.5)),
- f5_muayenea=_p('f5_muayene',0,648,448,544,49,kb=(.1,.9)),
- f5_muayeneb=_p('f5_muayene',664,700,416,512,49,kb=(.7,.55)),
+ f5_muayene=dict(k='f5_muayene',x=0,y=690,w=1188.,W=1088,H=928,T=49,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # both in one picture: alone against the plain wall neither of them moved
  f5_erkek=_p('f5_erkek',304,690,448,576,41,(1.0,1.07),kb=(.55,.55)),
  f5_kadin=_p('f5_kadin',318,690,480,544,41,(1.175,1.155),(0,0),(-90,-90),kb=(.74,.74)),
  f5_cift=_p('f5_cift',240,600,672,576,41,kb=(.46,.66),bit=26),
- f5_uc=_p('f5_uc',130,660,896,608,41,(1.07,1.01),kb=(.5,.4)),
+ f5_uc=dict(k='f5_uc',x=0,y=692,w=1188.,W=1088,H=1056,T=41,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # down to the table: with hands and spoon cut off at the edge nobody moved
  f5_dort=_p('f5_dort',80,655,960,864,41,kb=(.28,.22)),
  f5_kontrol=_p('f5_kontrol',110,652,864,576,73,(1.0,1.08),kb=(.6,.42)),
  f6_kapi=_p('f6_kapi',380,680,544,544,57,(1.0,1.14),kb=(.45,1)),
