@@ -23,7 +23,7 @@ def apt_on(t0=.12): return ph('f1_apartman',**dict(APT,k=(1.09,1.03)),mix=lambda
 def F1():
     e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_alev('f1_alev',(540,285,668,425)),(.5,.60)),('SU BASKINI','f1_su2',s_water(SU1,None,SD1),(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
     sh=[(0,5.,carp('1',2.5,fx=(fx_rain(.85,base=.03),TOP(.40,820)))),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
-        (12.5,15.,live('f1_berber',k=(1.02,1.09),par=(14,0),fx=(TOP(.42),))),(15.,17.5,live('f1_aile',k=(1.10,1.02),par=(12,0),dol=.16,fx=(SKY((.22,.33,.47),.70),)),('x',.25)),(17.5,20.,live('f1_araba',k=(1.02,1.10),dx=(-8,-76),par=(18,0),fx=(TOP(.42),)),('x',.25)),(20.,e,Z.wide(),('x',.25)),(e,28.75,endshot(),('x',.30))]
+        (12.5,15.,live('f1_berberb',k=(1.02,1.09),par=(14,0),fx=(TOP(.42),))),(15.,17.5,live('f1_aile',k=(1.10,1.02),par=(12,0),dol=.16,fx=(SKY((.22,.33,.47),.70),)),('x',.25)),(17.5,20.,live('f1_araba',k=(1.02,1.10),dx=(-8,-76),par=(18,0),fx=(TOP(.42),)),('x',.25)),(20.,e,Z.wide(),('x',.25)),(e,28.75,endshot(),('x',.30))]
     tx=[AI(.0,20.),big(.30,2.44,400,('KAZALAR',200)),big(1.02,2.44,590,rb('HABERSİZ GELİR!',138),x=91),big(5.95,7.40,400,('YA EVİNİZ?',230)),
         Tag(10.25,12.4,65,432,'KONUT SİGORTASI'),big(10.35,12.4,475,('EVİNİZ GÜVENDE',165)),Tag(12.65,14.9,65,432,'İŞYERİ SİGORTASI'),big(12.75,14.9,475,('İŞYERİNİZ GÜVENDE',150)),
         Tag(15.2,17.4,65,432,'SAĞLIK SİGORTASI'),big(15.3,17.4,475,('AİLENİZ GÜVENDE',160)),Tag(17.7,19.9,65,432,'FULL KASKO SİGORTASI'),big(17.8,19.9,475,('ARACINIZ',148),('GÜVENDE',148)),

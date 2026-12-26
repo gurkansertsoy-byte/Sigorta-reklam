@@ -16,12 +16,18 @@ if __name__=='__main__':
     with Pool(4) as pool:
         for q in pool.imap(engine._w,range(i0,i1),chunksize=2): p.stdin.write(q)
     p.stdin.close(); p.wait(); mr='%dk'%min(16000,int(27.6e6*8/film.dur/1000-256))      # the same settings as in engine.run
-    e=subprocess.Popen(['ffmpeg','-y','-v','error',*raw,*sz,'-color_range','tv','-i','-','-c:v','libx264','-preset','medium','-crf','17','-maxrate',mr,'-bufsize','24M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','120','-movflags','+faststart',D+'yeni.mp4'],stdin=subprocess.PIPE)
-    for f in '123':
-        with open(D+f+'.yuv','rb') as h: shutil.copyfileobj(h,e.stdin,1<<24)
-        os.remove(D+f+'.yuv')
-    e.stdin.close(); e.wait()
-    A,B=nal(alt),nal(D+'yeni.mp4'); assert A[1:3]==B[1:3],('the stream heads differ',[x[:40] for x in A[1:3]],[x[:40] for x in B[1:3]])
+    def kod(mr,buf):
+        e=subprocess.Popen(['ffmpeg','-y','-v','error',*raw,*sz,'-color_range','tv','-i','-','-c:v','libx264','-preset','medium','-crf','17','-maxrate',mr,'-bufsize',buf,'-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','120','-movflags','+faststart',D+'yeni.mp4'],stdin=subprocess.PIPE)
+        for f in '123':
+            with open(D+f+'.yuv','rb') as h: shutil.copyfileobj(h,e.stdin,1<<24)
+        e.stdin.close(); e.wait()
+    kod(mr,'24M')
+    # the whole film stays under 30 MB: the new part may take what the old one took and what is still free
+    L=[x.split(',') for x in sor('-select_streams','v','-show_entries','packet=pts_time,size','-of','csv=p=0',alt).split()]; eskib=sum(int(x[1]) for x in L if a<=int(round(float(x[0])*FPS))<b); izin=29.8e6-os.path.getsize(alt)+eskib
+    if os.path.getsize(D+'yeni.mp4')>izin:
+        r=(izin*8*.985-3.6e6)/((b-a)/FPS); print('  part %.1f MB, allowed %.1f: again with at most %.1f Mbit/s'%(os.path.getsize(D+'yeni.mp4')/1e6,izin/1e6,r/1e6),flush=True); kod('%dk'%(r/1000),'4M')
+    for f in '123': os.remove(D+f+'.yuv')
+    A,B=([x.split(b'\x00\x00\x01')[0].rstrip(b'\x00') for x in nal(q) if x and x[0]&31 in (7,8)] for q in (alt,D+'yeni.mp4')); assert len(A)>1 and A==B,('the stream heads differ',[x[:40] for x in A],[x[:40] for x in B])
     kes=','.join('%.4f'%(k/FPS-.004) for k in (a,b) if 0<k<film.N)
     L=[D+'yeni.mp4']
     if kes:
