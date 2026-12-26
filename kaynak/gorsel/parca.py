@@ -27,14 +27,13 @@ P=dict(
  f8_ucgen=_p('f8_ucgen',350,652,384,448,73,(1.02,1.09),kb=(.45,.45)),
  f8_ara112=_p('f8_ara112',285,600,448,576,65,(1.04,1.08),(-20,-72),kb=(.6,.65)),
  f8_acente=_p('f8_acente',230,630,576,640,65,(1.02,1.09),kb=(.85,.55),bit=56),
- f9_duzena=_p('f9_duzen',80,920,384,448,73,(1.02,1.09),kb=(.7,.8)),
- f9_duzenb=_p('f9_duzen',560,720,352,448,73,(1.02,1.09),kb=(1,.5)),
+ f9_duzen=_q('f9_duzen',0,757,1088,672,73,(.1,.1),1188.),
  f10_cift=_q('f10_cift',228,761,704,544,65,(.55,.45)),
  f10_hamile=_q('f10_hamile',340,528,704,672,65,(.9,.7)),
  f10_el=_p('f10_el',440,780,512,544,49,(1.02,1.10),kb=(0,0,0)),
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.),      # the whole width: all of the sea moves
- f11_masa=_q('f11_masa',0,832,1088,608,89,(.1,.1),1188.),
- f11_sahil=_p('f11_sahil',0,0,640,1120,73,(1.10,1.16),(-40,-40),end=0,s=1188/640),
+ f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.),      # both with their hands
+ f11_sahil=_q('f11_sahil',150,845,864,1152,73,(1.,1.)),      # the camera stands still, the two walk away
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
  f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
