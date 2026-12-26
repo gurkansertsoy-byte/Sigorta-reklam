@@ -4,6 +4,7 @@ parca.py: kal=dict(cevre=[(x,y),…], kare=(0,15), tur=1)
  cevre: outline round the person, pixels of the clip, wide enough for every picture of the clip
  kare : the good stretch, first and last picture;  tur: how many times there and back
  The cloth behind is measured in every picture and the borrowed piece laid on it in step, so that no border shows."""
+import math
 import numpy as np,cv2,ara
 G=lambda a,s: cv2.GaussianBlur(a,(0,0),s)
 def kal(V,cevre,kare,tur=1,pay=14,cerceve=70):
@@ -40,3 +41,11 @@ def uc(V,x0,x1,y0,son):
             y=ke[0]+(ke[1]-ke[0])*(x-(x0-2.5))/(x1-x0+5.5); m=1. if x0<=x<=x1 else .5; e=int(y)+4; Y=np.arange(y0-2,e); al=np.clip(y-Y+.5,0,1)[:,None]; duvar=K[2*(y0-2)-Y-1,x]; kol=K[min(int(round(y))+4,K.shape[0]-1),x]
             ye=duvar*al+kol*(1-al); g=np.clip((e-Y)/2.,0,1)[:,None]*m; V[i,y0-2:e,x]=(K[y0-2:e,x]*(1-g)+ye*g+.5).clip(0,255).astype('u1')
     return V
+
+def duzle(a,x0,y0,x1,y1,up):
+    """the upper edge of a dark bar runs straight from x0,y0 to x1,y1; what stuck out above it (up to up rows) becomes the surface above it. one picture, any brightness range"""
+    a=np.array(a,'f4'); h=a.shape[0]
+    for x in range(int(math.ceil(x0)),int(x1)+1):
+        y=y0+(y1-y0)*(x-x0)/(x1-x0); u=min(1.,(x-x0)/8,(x1-x)/8); u=u*u*(3-2*u); Y=np.arange(int(y-up),min(int(y)+4,h)); q=2*(y-up)-Y; i=np.clip(q.astype(int),0,h-2); f=(q-i)[:,None]; ust=a[i,x]*(1-f)+a[i+1,x]*f
+        al=np.clip(y-Y+.5,0,1)[:,None]; a[Y,x]=a[Y,x]*(1-u)+(ust*al+a[min(int(round(y))+3,h-1),x]*(1-al))*u
+    return a
