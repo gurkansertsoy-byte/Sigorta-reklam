@@ -56,6 +56,7 @@ def sure(n):
 def make(n,th=4,up=None):
     j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); import parca; q=parca.P.get(n,{})
     if q.get('sil'): import klipsil; V=klipsil.sil(V,**q['sil'])      # an invented print comes off the cloth
+    if q.get('kal'): import yerinde; V=yerinde.kal(V,**q['kal'])      # somebody at the edge keeps to a good stretch of the clip
     V=V[:q.get('bit',10**6)+1]
     S=sure(n); f0=j['fps']; j['fps']=f0*min(1.,(len(V)-1)/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
     X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a if s>.85 else G(a,(0,0),.36/s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))

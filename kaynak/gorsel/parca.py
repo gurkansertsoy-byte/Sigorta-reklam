@@ -37,9 +37,12 @@ P=dict(
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.),      # the whole width: all of the sea moves
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.),      # both with their hands
  f11_sahil=_q('f11_sahil',150,845,864,1152,73,(1.,1.)),      # the camera stands still, the two walk away
- f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
- f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
- f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
+ f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
+ f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,
+  # the father at the right edge turns away after a second and his mouth looks odd from behind: he keeps laughing as at the beginning
+  kal=dict(kare=(0,15),cevre=[(896,496),(840,500),(790,518),(748,548),(722,592),(710,650),(700,712),(682,752),(668,796),(672,834),(694,856),(706,884),(712,934),(728,972),(762,994),(786,1006),(794,1024),(896,1024)]),
+  seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
+ f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,bit=92,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
 )
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
