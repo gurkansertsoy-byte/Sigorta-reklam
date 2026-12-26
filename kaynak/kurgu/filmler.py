@@ -3,6 +3,7 @@ from foto import *
 import zilsahne as Z
 from kazalar import carp
 from sahne8 import fold,tutanak
+import kivilcim
 INKT=(.10,.085,.085); N27=27
 def one(txt,size,col=WHT,font=None,tr=0): return (((txt,col),),size,font or BC7,tr)
 def big(t0,t1,y,*lines,x=65,align='l',**k): return Text(t0,t1,x,y,[one(*l) if isinstance(l[0],str) else l for l in lines],align=align,**k)
@@ -46,12 +47,9 @@ def F3():
     return Film('03-konut',19.,sh,tx,logo=[(.3,3.7,False),(8.3,14.2,False)])
 # ---------- 4 isyeri
 IT4=['Bina','Yangın ve Doğal Afetler','Hırsızlık ve Terör','Elektronik Cihazlar','Emtia ve Stok','3. Şahıs Mali Sorumluluk']
-SPK=((.42,.5),(.62,.35),(1.18,1.),(1.38,.6),(1.95,.9),(2.15,.5))
 def F4():
     e=12.5
-    def sparks(o,t,T,v):
-        L=min(1.2,lightning(t*1.,[(a,b) for a,b in SPK])); return o*(1+.35*L)+np.exp(-(((XX-W*.5)**2+(YY-H*.66)**2)/(2*330**2)))[:,:,None]*L*.20*np.array((1.,.55,.20),'f4')
-    sh=[(0,2.5,ph('f4_kivilcim',k=(1.0,1.12),par=(8,0),dol=.16,fx=(sparks,fx_embers((1100,1500),.55,40,300),TOP(.40)))),(2.5,5.,ph('f4_duman',k=(1.02,1.08),par=(8,0),disp=d_flame('f4a',lambda: ell(955,1310,62,66,18),11.,46,300),fx=(fx_glow('f4g',lambda: ell(CW*.50,CH*.625,430,230,80),(1.,.42,.10),lambda t,T: .55+.25*math.sin(t*19)+.20*math.sin(t*31+1),.13),fx_smoke('f4d',lambda: ell(CW*.5,CH*.62,330,360,70),.42,lit=lambda t,T:(.95,.62,.38)),TOP(.40))),('x',.20)),(5.,8.75,live('f4_kepenk',k=(1.08,1.0),par=(12,0),fx=(fx_sun(150,980,amt=.16),SKY((.17,.12,.08),.60,980))),('x',.25)),(8.75,e,live('f4_dukkan',k=(1.02,1.08),par=(14,0),fx=(TOP(.52,960),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
+    sh=[(0,2.5,ph('f4_kivilcim_t',k=(1.0,1.12),par=(8,0),dol=.16,fx=(kivilcim.fx_dumanciz,kivilcim.fx_kivilcim,TOP(.40)))),(2.5,5.,ph('f4_duman',k=(1.02,1.08),par=(8,0),disp=d_flame('f4a',lambda: ell(955,1310,62,66,18),11.,46,300),fx=(fx_glow('f4g',lambda: ell(CW*.50,CH*.625,430,230,80),(1.,.42,.10),lambda t,T: .55+.25*math.sin(t*19)+.20*math.sin(t*31+1),.13),fx_smoke('f4d',lambda: ell(CW*.5,CH*.62,330,360,70),.42,lit=lambda t,T:(.95,.62,.38)),TOP(.40))),('x',.20)),(5.,8.75,live('f4_kepenk',k=(1.08,1.0),par=(12,0),fx=(fx_sun(150,980,amt=.16),SKY((.17,.12,.08),.60,980))),('x',.25)),(8.75,e,live('f4_dukkan',k=(1.02,1.08),par=(14,0),fx=(TOP(.52,960),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,400,('TEK BİR KIVILCIM',146)),big(.95,2.42,540,rb('HER ŞEYİ DEĞİŞTİREBİLİR.',96),x=91),big(2.75,4.9,400,('İŞİNİZ',150),('AYAKTA KALSIN.',150)),Tag(5.30,12.4,65,432,'İŞYERİ SİGORTASI'),big(5.42,12.4,475,('İŞYERİNİZ GÜVENDE',150)),Ticker(6.875,65,700,IT4,dt=.9375,size=84,align='l')]+endcard(e,17.5,['İşinizi güvence altına alın,','içiniz rahat çalışın!'],size=74)
     return Film('04-isyeri',17.5,sh,tx,logo=[(.3,12.4,False)])
 # ---------- 5 saglik
