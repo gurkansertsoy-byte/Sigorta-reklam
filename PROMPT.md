@@ -67,7 +67,7 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, sokak |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |
 | 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, yeni ve yüksek bir apartman, modern yemek odası |
-| 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Bebek odası, genç bir çift |
+| 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Balkonda bebek çamaşırları, genç bir çift, sonda kucaklarında yeni doğan bebekleri |
 | 11 | Tüp bebek | Tüp bebek tedavisini sigorta karşılar mı? İstanbul'daki çiftler için "sizin için soralım" | – | Vapur, Boğaz, ev |
 | 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
 
