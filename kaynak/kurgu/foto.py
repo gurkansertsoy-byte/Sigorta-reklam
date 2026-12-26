@@ -229,6 +229,15 @@ def live(n,tail=.30,vfx=None,hiz=1.,**k):
     kk=tuple(1+(x-1)*.6 for x in k.get('k',(1.,1.06)))
     f=lambda t,T: canli(n,L,k=kk,hand=.5*k.get('hand',1.),sp=1. if all(bolge(a).tam for a in L) else min(hiz,min((bolge(a).n-1)/60 for a in L)/(T+tail)),**q)(t,T); f.klip=L; return f      # tam: src/bolge60.py has already spread the clip exactly over this shot
 
+_ys={}
+def fx_yansi(n,box,region,amt=1.):
+    """the reflection of a fire that burns in the moving cut-out n becomes brighter and darker together with it; box: x0,y0,x1,y1 of the flame on the plate"""
+    def f(o,t,T,v):
+        if not os.path.exists(f'/opt/ad/clip/{n}_60.npy'): return o
+        if n not in _ys: b=bolge(n); x0,y0,x1,y1=box; a=np.asarray(b.a[:,y0-b.y:y1-b.y,x0-b.x:x1-b.x],'f4').mean((1,2,3)); a=cv2.GaussianBlur(a[:,None],(1,0),sigmaX=1,sigmaY=1.6)[:,0]; _ys[n]=a/a.mean()
+        s=_ys[n]; return o*(1+(s[min(len(s)-1,int(round(t*60)))]-1)*amt*v.get(mask(('yn',n),region))[:,:,None])
+    return f
+
 # ---------- second version: the photo itself stays as sharp as it is, only cut-outs of it move (src/bolge.py -> src/bolge60.py: 60 pictures a second in film size)
 _b={}
 class Bolge:

@@ -9,5 +9,9 @@ while [ ! -e ystop ]; do
     for s in enc dit dec; do nice -n 3 venv/bin/python src/bolge.py $s >> logs/bolge.log 2>&1; done
   fi
   [ -e ystop ] && break
+  # every clip of bq.txt is finished: the next film of bsira.txt (one film number or clip name per line) comes in
+  if [ -s bsira.txt ] && ! awk '$1!="" && $1!~/^#/{print $1}' bq.txt | while read k; do [ -e clip/$k.npy ] || echo $k; done | grep -q .; then
+    F=$(head -1 bsira.txt); sed -i 1d bsira.txt; PYTHONPATH=src python3 src/parca.py | grep -E "^($F) " > bq.tmp; [ -s bq.tmp ] && mv bq.tmp bq.txt && echo "NEXT $F" >> logs/bolge.log
+  fi
   if [ -s kq.txt ]; then nice -n 3 venv/bin/python src/kserve.py >> logs/kserve.log 2>&1; fi; sleep 2
 done
