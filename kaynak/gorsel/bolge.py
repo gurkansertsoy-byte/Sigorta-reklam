@@ -60,7 +60,7 @@ def dit(c,batch=6,tok=16000):
             for l,v in zip(L,V): k=np.where(l['fr'])[0]; l['x'][0,k]+=(b-a)*v[0,k]
             print('  step %d sigma %.3f %.0fs  mem %.1f'%(i,a,time.time()-t,mem()),flush=True); V=None; np.savez(ck+'.tmp.npz',tags=tags,i=i,**{f'x{q}':l['x'] for q,l in enumerate(L)}); os.replace(ck+'.tmp.npz',ck)
         for j,l in zip(B,L): np.save(f(j,'_z.npy'),l['x'][0,:l['n']].T.reshape(l['shape']))
-        print('DIT',tags,'%.0fs'%(time.time()-t0),flush=True); os.remove(ck)
+        print('DIT',tags,'%.0fs'%(time.time()-t0),flush=True); os.remove(ck); return      # one batch at a time: yonet.sh turns it into pictures at once, then comes back for the next
 def dec(c):
     m={}
     for j in sorted(bjobs(),key=lambda j:(j['W'],j['H'],j['T'])):

@@ -60,11 +60,11 @@ def make(n,th=4,up=None):
     if q.get('don'): import yerinde; V=yerinde.don(V,**q['don'])      # something goes wrong later on: the clip comes to rest before that and runs softly back
     if q.get('boya'): import boya; V=boya.boya(np.array(V),**q['boya'])      # cloth that came into sight in a wrong colour
     if q.get('alev'): import alev; V=alev.yak(V,alev.kes(j),**q['alev']); j['serbest']=False      # a fire: the drift of the camera comes out, only the fire goes into the photo
-    V=V[:q.get('bit',10**6)+1]
+    V0=V[0]; V=V[q.get('bas',0):q.get('bit',10**6)+1]; j['serbest']=q.get('serbest',j.get('serbest',True))      # bas, bit: first and last picture that are used ; serbest=False: the border stands still, simply laid in
     S=sure(n); f0=j['fps']; j['fps']=f0*min(1.,(len(V)-1)/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
     X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a if s>.85 else G(a,(0,0),.36/s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
     # light and colour: the first picture of the clip is the photo; whatever differs there in the large is taken off everywhere
-    a0=cutout(j,x,y,w,h); b0=fit(V[0].astype('f4')/255); lo=lambda a: G(a,(0,0),38); D=lo(a0)-lo(b0); B=None
+    a0=cutout(j,x,y,w,h); b0=fit(V0.astype('f4')/255); lo=lambda a: G(a,(0,0),38); D=lo(a0)-lo(b0); B=None
     if j.get('serbest',True): V,B,rc=kenar(V,a0,fit,D,yanlar(j,P,w,h),j,P,x,y,q.get('dur',())); fit=lambda a: a; D=D*0
     ara.IZ=[]; W_=ara.retime(V,j['fps'],60,th=th) if j['fps']<59 else V; L=sorted(((round(e,2),a,b) for e,a,b in ara.IZ),reverse=True); ara.IZ=None
     if L and L[0][0]>.2: print('  SEEN DOUBLE in',sum(l[0]>.2 for l in L),'in-between pictures, strongest (how strong, x, y):',L[:3],'-> cifte.py',flush=True)
