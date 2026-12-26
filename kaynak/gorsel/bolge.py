@@ -42,6 +42,11 @@ def sabitle(l,j):
         for t in range(1,T):
             for y in range(h): k=t*h*w+y*w+np.arange(q[1]+b,q[1]+ww-b); l['x'][0,k]=z[:,t,y,b:ww-b].T; l['idx'][k]=0; l['fr'][k]=False
         print('  known cells %.0f %%'%(100*(1-l['fr'].mean())),flush=True)
+    q=__import__('parca').P.get(j['n'],{}).get('ic')
+    if q:      # (name, its column, its row, (x0,y0,x1,y1)): a piece of a finished clip in which only the cells x0..x1, y0..y1 are made anew (icyama.py takes it out and puts it back)
+        z=np.load(CL+q[0]+'_z.npy')[0][:,:,q[2]:q[2]+h,q[1]:q[1]+w]; assert z.shape==(128,T,h,w),z.shape; u0,v0,u1,v1=q[3]; bos=np.zeros((h,w),bool); bos[v0:v1,u0:u1]=True; r=np.where(~bos.reshape(-1))[0]; bos=np.where(bos.reshape(-1))[0]; g=np.random.default_rng(j['seed']+100)
+        for t in range(1,T): k=t*h*w+r; l['x'][0,k]=z[:,t].reshape(128,-1).T[r]; l['idx'][k]=0; l['fr'][k]=False; k=t*h*w+bos; l['x'][0,k]=g.normal(size=(len(k),128)); l['idx'][k]=1; l['fr'][k]=True
+        print('  made anew %.0f %%'%(100*l['fr'].mean()),flush=True)
     return l
 def dit(c,batch=6,tok=16000):
     D_=Dit(c); ck=CL+'bstep.npz'

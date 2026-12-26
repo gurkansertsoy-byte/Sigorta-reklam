@@ -86,6 +86,7 @@ def make(n,th=4,up=None):
     o=np.lib.format.open_memmap(CL+n+'_60.npy','w+','u1',(len(W_),h,w,3))
     for i,q in enumerate(W_): p=fit(q.astype('f4')/255)+D; p=p+(p-G(p,(0,0),1.1))*dt; o[i]=(np.clip(p,0,1)*255+.5).astype('u1')
     q=parca.P.get(n,{}); e=dict(isik=alev.isik(o,j,x,y,**q['alev'])) if q.get('alev',{}).get('duvar') else {}; e.update({'uzat':dict(q['uzat'],k=j['k'])} if q.get('uzat') else {})
+    if 'yum' in q: e['feather']=q['yum']      # soft edge of the cut-out in pixels of the plate (usual 34)
     o.flush(); json.dump(dict(x=x,y=y,w=w,h=h,k=j['k'],tam=bool(S),**e,**({'alan':[int(v) for v in rc]} if B is not None else {})),open(CL+n+'_60.json','w')); print('B60',n,o.shape,'speed %.2f'%(j['fps']/f0),'tone %.3f'%np.abs(D).mean(),'sharpen %.2f'%np.max(dt),'%.0fs'%(time.time()-t0),flush=True)
 def fit_sharp(a,b,top=.9):
     """how much fine detail the clip lost against the photo -> strength of a mild sharpening"""

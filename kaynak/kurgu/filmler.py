@@ -168,7 +168,7 @@ def fx_deniz(key,P,amp=5.):
         return cv2.remap(np.ascontiguousarray(o),(XX+(A*1.6+B)*amp*M+sw*1.2*M).astype('f4'),(YY+(A*2.4+B*1.2)*amp*M).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
     return f
 def F11():
-    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(0,16),par=(16,0),fx=(fx_deniz('f11',DZ),SKY((.36,.30,.33),.68)))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.56,1040),)),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(-40,-40),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
+    e=11.25; sh=[(0,3.,live('f11_vapur',k=(1.0,1.07),dx=(0,16),par=(16,0),fx=(fx_deniz('f11',DZ),SKY((.36,.30,.33),.68)))),(3.,7.5,live('f11_masa',k=(1.0,1.09),par=(12,0),fx=(TOP(.56,1040),)),('x',.35)),(7.5,e,live('f11_sahil',k=(1.10,1.16),dx=(0,0),par=(10,0),fx=(SKY((.40,.30,.24),.72,980),)),('x',.35)),(e,16.,endphoto('f11_sahil'),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('TÜP BEBEK TEDAVİSİNİ',118),('SİGORTA KARŞILAR MI?',118)),Tag(3.25,7.40,65,432,'TÜP BEBEK TEMİNATI'),big(3.35,7.40,475,('BAZI SAĞLIK',130),('SİGORTALARINA',130),('EKLENEBİLİR.',130),stag=.35),big(7.75,e-.08,400,('ŞARTLARI VE',128),('BEKLEME SÜRESİNİ',128)),big(8.65,e-.08,660,rb('SİZİN İÇİN SORALIM.',116),x=91)]+endlight(e,16.,['Sorularınızı','birlikte yanıtlayalım.'],size=84,legal='')
     return Film('11-tup-bebek',16.,sh,tx,logo=[(.3,e-.05,False)],vig=.20)
 # ---------- 12 hayat

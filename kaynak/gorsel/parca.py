@@ -39,7 +39,7 @@ P=dict(
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),),don=dict(tepe=70,n=89)),      # both with their hands ; the table stands still
  # replaced by f11_yurub: f11_yuru=_q('f11_sahil',150,845,864,1152,73,(.6,.6),serbest=False),      # the camera stands still, the two walk away ; seen only from behind: in an earlier clip she turned her head fast and hair and cheek fell apart for a moment
  # the middle of f11_genis: f11_yurub=_q('f11_sahil',150,845,864,1152,73,(.1,.1),serbest=False),      # f11_yuru stood frozen in the middle of a step: free borders and a text that tells of the steps
- f11_genis=dict(k='f11_sahil',x=9.2,y=845,w=1161.6,W=1056,H=1152,T=73,seed=11,st=4,txt='y_f11_yurub',end=0,kb=(0,0),serbest=False,dolu=('f11_yurub',4,1)),      # the camera walks behind them, so the ground runs towards it: f11_yurub made wider on both sides, no standing photo beside running ground
+ f11_genis=dict(k='f11_sahil',x=9.2,y=845,w=1161.6,W=1056,H=1152,T=73,seed=11,st=4,txt='y_f11_yurub',end=0,kb=(0,0),serbest=False,yum=14,dolu=('f11_yurub',4,1)),      # the camera walks behind them, so the ground runs towards it: f11_yurub made wider on both sides, no standing photo beside running ground
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,
   # the father at the right edge turns away after a second and his mouth looks odd from behind: he keeps laughing as at the beginning
@@ -47,6 +47,10 @@ P=dict(
   seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
  f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,bit=92,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
 )
+# a small part of a finished clip that went wrong is made anew, everything around it is given (icyama.py): name -> (clip, column, row, (x0,y0,x1,y1) in cells of 32 pixels), size, seed, text
+IC={f'f11_sac{i}':(('f11_yurub',0,0,(3,1,13,13)),576,544,23+i,'y_f11_yuru') for i in (1,2)}      # a lock of her hair blew over her cheek and melted: her hair hangs quietly
+for n_,(ic_,W_,H_,s_,t_) in IC.items(): b_=dict(k='f11_sahil',x=150,y=845); P[n_]=dict(k='-',x=round(b_['x']+ic_[1]*35.2,1),y=round(b_['y']+ic_[2]*35.2,1),w=round(W_*1.1,1),W=W_,H=H_,T=73,seed=s_,st=4,txt=t_,end=0,kb=(0,0),ic=ic_)
+
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
 if __name__=='__main__':
