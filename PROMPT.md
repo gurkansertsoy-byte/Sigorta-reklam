@@ -61,10 +61,10 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 1 | Tanıtım | Kazalar habersiz gelir; ev, iş, sağlık, araba için tek acente | Beyaz Fiat Egea, kırmızı Renault Clio | Yağmurlu kavşak (kaza **köşe köşeye**), antrasit ve beyaz yeni apartman, yeni mahalle |
 | 2 | Kasko | Bazen fren yetmez | Gri Volkswagen T-Roc, lacivert Nissan | Gece çevre yolu (kaza **arkadan**), yeni bir apartmanın önü |
 | 3 | Konut | Bir gecede her şey değişebilir | – | Yeni bir dairenin salonu, iki katlı beyaz bahçeli ev |
-| 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Yeni apartmanın altındaki market, kepenk |
+| 4 | İşyeri | Tek bir kıvılcım her şeyi değiştirebilir | Beyaz esnaf kamyoneti | Prizde kıvılcım, vitrinde yangın, sabah kepenk açan esnaf |
 | 5 | Sağlık | Sağlık sigortası hepiniz için: kendiniz, eşiniz, çocuklarınız ve aileniz için de | – | Erkek, kadın, karı koca, 3 kişilik ve 4 kişilik aile |
 | 6 | 27 şirket | 27 zile basmayın, tek kapıyı çalın | – | Apartman zil paneli; şirketler **tek tek** yanıyor |
-| 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, sokak |
+| 7 | Poliçe yenileme | Poliçeniz ne zaman bitiyor? | Gümüş rengi Skoda aile arabası | Mutfak duvarındaki yaprak takvim, kırmızı ışıkta geri sayım, telefonuyla arayan adam |
 | 8 | Kaza anında 5 adım | Kaza yaptınız, ilk ne yapmalısınız? | Mavi BMW 1 Serisi, bej Toyota Corolla | Gündüz, bulutlu cadde (kaza **ön çaprazdan**) |
 | 9 | DASK | DASK binanızı korur, eşyalarınızı konut sigortası | – | Sallanan avize, yeni ve yüksek bir apartman, modern yemek odası |
 | 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Balkonda bebek çamaşırları, genç bir çift, sonda kucaklarında yeni doğan bebekleri |

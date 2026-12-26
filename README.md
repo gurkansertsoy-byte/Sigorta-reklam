@@ -18,10 +18,10 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 | 1 | `01-tanitim.mp4` | 29 sn | "Kazalar habersiz gelir!": yağmurlu akşamda iki araba kavşakta gözümüzün önünde çarpışıyor, elektriği giden yeni bir apartman; berber, aile ve araba güvende; tek acente, tam 27 şirket |
 | 2 | `02-kasko.mp4` | 17,5 sn | "Bazen fren yetmez.": gece çevre yolunda öndeki araba yavaşlıyor, arkadaki duramayıp çarpıyor; çekici, full kasko teminatları |
 | 3 | `03-konut.mp4` | 19 sn | "Bir gecede her şey değişebilir.": fırtınada elektriği kesilen modern bir salon, dört afet, bahçeli evin terasında akşam çayı |
-| 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": yeni bir apartmanın altındaki market, kıvılcım, sabah kepengi açan esnaf |
+| 4 | `04-isyeri.mp4` | 17,5 sn | "Tek bir kıvılcım her şeyi değiştirebilir.": prizden uçuşan kıvılcımlar, marketin vitrininde yangın, sabah kepengini açan esnaf |
 | 5 | `05-saglik.mp4` | 18 sn | "Sağlık sigortası hepiniz için.": kendiniz için de, eşiniz için de, çocuklarınız için de, aileniz için de |
 | 6 | `06-27-sirket.mp4` | 21 sn | "Teklif için 27 zile basmayın.": 27 şirket kapı zilinde tek tek geçiyor, sonunda tek kapı |
-| 7 | `07-police-yenileme.mp4` | 14,5 sn | "Poliçeniz ne zaman bitiyor?": koparmalı takvim 5'ten 0'a iniyor, "şimdi arayın" |
+| 7 | `07-police-yenileme.mp4` | 14,5 sn | "Poliçeniz ne zaman bitiyor?": koparmalı takvim 5'ten 0'a iniyor, kırmızı ışıkta geri sayım, "şimdi arayın" |
 | 8 | `08-kaza-aninda.mp4` | 27 sn | "Kaza yaptınız. İlk ne yapmalısınız?": çarpışma baştan sona görünüyor, sonra 5 adım; katlanır telefon açılıp fotoğraf çekiyor, sizin gönderdiğiniz tutanak gerçekten dolduruluyor |
 | 9 | `09-dask.mp4` | 17,5 sn | "Deprem haber vermez.": DASK binayı korur, eşya için konut sigortası gerekir |
 | 10 | `10-dogum.mp4` | 16 sn | "Doğum teminatı ne zaman alınır?": hamilelikten önce konuşalım |
