@@ -152,18 +152,24 @@ def s_fire(region=None,amp=13.):
     def f(c,X,Y,t,h):
         k=('sfm',id(c)); M=mask(k,lambda: np.clip(gb(np.clip((c[:,:,0]-.62)*3,0,1)*np.clip((c[:,:,0]-c[:,:,2]-.22)*3,0,1),7)*1.8,0,1)); m=rs(M,X,Y); a=noise2(71,60,1500,W,3); b=noise2(72,80,1500,W,3); s=int(t*560)%1000; dx=(a[s:s+h]-.5)*amp*2*m; dy=(b[s:s+h]-.5)*amp*2.8*m; o=rs(c,X+dx,Y+dy); fl=1+.10*math.sin(t*19)+.08*math.sin(t*31+1); g=gb(np.clip(m*luma(o),0,1),60); o=o*(1+(fl-1)*(.5+m)[:,:,None])+(g*.22*fl)[:,:,None]*np.array((1.,.45,.12),'f4'); q=np.zeros((H,W,3),'f4'); q=embers(q,t,34,.8,box=(0,h+60),up=300); return o+q[:h]
     return f
-def alan(c,P,s=8):
+def alan(c,P,s=8,ad='aln'):
     """soft mask of the parts of a strip photo that may move: polygons in 0..1 of the photo (a second list = parts that stay still although they lie inside)"""
     def fn():
         h,w=c.shape[:2]; m=np.zeros((h,w),'f4'); q=lambda L: [np.array([(x*w,y*h) for x,y in p],'i4') for p in L]
         cv2.fillPoly(m,q(P[0]),1.,cv2.LINE_AA)
         if len(P)>1: cv2.fillPoly(m,q(P[1]),0.,cv2.LINE_AA)
         return gb(m,s)
-    return mask(('aln',id(c)),fn)
-def s_water(P):
-    """only the surface of the water ripples (P: see alan); furniture, walls and cars stay whole ; rain in front"""
+    return mask((ad,id(c)),fn)
+def s_water(P,yagmur=None,damla=()):
+    """only the surface of the water ripples (P: see alan); furniture, walls and cars stay whole ; yagmur: where it rains (the open door, never inside the room) ; damla: drops that fall from the ceiling, (x, from y, to y, first second) in 0..1 of the photo"""
     def f(c,X,Y,t,h):
-        M=rs(alan(c,P),X,Y); n=noise2(81,40,1500,W,2); s=int(-t*620)%1000; a=n[s:s+h]-.5; o=rs(c,X+(a*7+2.*np.sin(YY[:h]*.05+t*5))*M,Y+a*15*M); r=rain(t+1,1.,(1,2))[600:600+h]; return o+(r*(.05+gb(luma(o),40)*.34))[:,:,None]*np.array((.92,.98,1.05),'f4')
+        M=rs(alan(c,P),X,Y); n=noise2(81,40,1500,W,2); s=int(-t*620)%1000; a=n[s:s+h]-.5; o=rs(c,X+(a*7+2.*np.sin(YY[:h]*.05+t*5))*M,Y+a*15*M)
+        if yagmur: r=rain(t+1,1.,(1,2))[600:600+h]*rs(alan(c,(yagmur,),2,'yag'),X,Y); o=o+(r*(.05+gb(luma(o),40)*.34))[:,:,None]*np.array((.92,.98,1.05),'f4')
+        for x,y0,y1,t0 in damla:
+            H_,W_=c.shape[:2]; q=((t+t0)%.62)/.46      # free fall, then a short pause
+            if q>1: continue
+            y=(y0+(y1-y0)*q*q)*H_; L=3+(y1-y0)*H_*q*.06; d=np.exp(-((X-x*W_)/1.25)**2)*np.clip(1-((Y-y)/L)**2,0,1); o=o+(d*(.80-luma(o)*.35))[:,:,None]*np.array((.90,.96,1.),'f4')*.55
+        return o
     return f
 def s_storm(P,ts=((.10,1.),(1.0,.7))):
     """only leaves and branches bend in the wind (P: see alan); houses and lamp posts stay whole"""
