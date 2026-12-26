@@ -10,6 +10,7 @@ P=dict(
  f1_aile=_p('f1_aile',190,740,800,640,57,(1.10,1.02),kb=(.45,.6)),
  f1_araba=_p('f1_araba',632,560,448,640,57,(1.02,1.10),(-8,-76),kb=(.6,.6)),
  f2_cekici=_p('f2_cekici',340,715,704,512,57,(1.02,1.08),(16,-16),kb=(1,.48)),
+ f2_kedi=_q('f2_park',770,1580,384,384,121,(1.,1.)),      # the cat beside the parked car: five seconds long
  f3_aile=_q('f3_aile',0,855,1088,672,65,(.1,.1),1188.),
  f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85)),      # with both arms and the hands on the shutter
  f4_duman=_q('f4_duman',185,1075,768,448,65,(1.,1.)),      # the fire behind the shop window

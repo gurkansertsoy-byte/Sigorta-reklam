@@ -32,7 +32,7 @@ def F1():
 # ---------- 2 kasko
 IT2=['Çarpma – Çarpışma','Hırsızlık ve Anahtar Kaybı','Dolu, Sel, Fırtına, Deprem','Limitsiz İMM','Cam Kırılması ve Mini Onarım','7/24 Yol Yardım ve Çekici','15 Güne Kadar İkame Araç']
 def F2():
-    e=12.5; sh=[(0,5.,carp('2',2.5,fx=(fx_rain(.55,base=.02),TOP(.42,820)))),(5.,7.5,live('f2_cekici',k=(1.02,1.08),dx=(16,-16),fx=(SKY((.12,.19,.28),.66,860),)),('black',.12)),(7.5,e,ph('f2_park',k=(1.0,1.07),dx=(-24,24),par=(22,0),fx=(fx_shade(.58,560,1240),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
+    e=12.5; sh=[(0,5.,carp('2',2.5,fx=(fx_rain(.55,base=.02),TOP(.42,820)))),(5.,7.5,live('f2_cekici',k=(1.02,1.08),dx=(16,-16),fx=(SKY((.12,.19,.28),.66,860),)),('black',.12)),(7.5,e,live('f2_park',k=(1.0,1.09),dx=(-14,14),par=(22,0),fx=(fx_shade(.58,560,1240),)),('x',.25)),(e,17.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.44,400,('BAZEN',200)),big(.86,2.44,590,rb('FREN YETMEZ.',156),x=91),big(3.12,4.94,400,('KAZA ANINDA DEĞİL,',118)),big(3.70,4.94,530,rb('ÖNCEDEN GÜVENCEDE OLUN!',88),x=91),Tag(5.20,7.42,65,432,'FULL KASKO SİGORTASI'),big(5.32,7.42,475,('ARACINIZI VE',124),('BÜTÇENİZİ KORUYUN.',124)),big(7.62,12.42,400,('FULL KASKO',150)),Items(8.05,12.42,65,596,IT2,size=54,row=59,dt=.5)]+endcard(e,17.5,['Kaza Anında Değil,','Önceden Güvencede Olun!'])
     return Film('02-kasko',17.5,sh,tx,logo=[(.3,2.45,False),(2.7,12.5,False)])
 # ---------- 3 konut
