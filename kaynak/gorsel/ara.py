@@ -52,10 +52,13 @@ def motion(A,B,t,size=None,scales=(8,4,2,1),th=4):
     g=lambda a: cv2.copyMakeBorder(q(a),0,H_-hh,0,W_-ww,cv2.BORDER_REPLICATE).transpose(2,0,1)[None].astype('f4'); r=net(H_,W_,tuple(scales),th); r.infer(dict(a=g(A),b=g(B),t=np.array([t],'f4'))); o=r.get_output_tensor(0).data[0,:,:hh,:ww].transpose(1,2,0).copy()
     if (hh,ww)!=(h,w): o=cv2.resize(o,(w,h),interpolation=cv2.INTER_LINEAR); o[:,:,:4]*=w/ww
     return o[:,:,:2],o[:,:,2:4],o[:,:,4:]
+IZ=None      # a list here collects (how strong, x, y) of the strongest double image of every in-between picture
 def between(A,B,t,**k):
     if t<.01: return A
     if t>.99: return B
-    fa,fb,m=motion(A,B,t,**k); h,w=A.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); g=lambda a,f: cv2.remap(a,X+f[:,:,0],Y+f[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); return np.clip(g(A,fa)*m+g(B,fb)*(1-m),0,1)
+    fa,fb,m=motion(A,B,t,**k); h,w=A.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); g=lambda a,f: cv2.remap(a,X+f[:,:,0],Y+f[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); ga,gb=g(A,fa),g(B,fb)
+    if IZ is not None: d=cv2.resize(np.abs(ga-gb).max(2)*(4*m*(1-m)).reshape(h,w),(w//4,h//4),interpolation=cv2.INTER_AREA); d=cv2.GaussianBlur(d,(0,0),2.5); q=int(d.argmax()); IZ.append((float(d.flat[q]),q%(w//4)*4,q//(w//4)*4))      # where the two pictures disagree about the same thing: it would be seen twice
+    return np.clip(ga*m+gb*(1-m),0,1)
 def retime(V,src,dst,**k):
     """clip uint8 [n,h,w,3] at src pictures a second -> dst pictures a second"""
     n=len(V); N=int((n-1)/src*dst+1e-6)+1; o=np.empty((N,)+V.shape[1:],'u1')
