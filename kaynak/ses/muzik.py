@@ -104,6 +104,7 @@ def A7():
     m.pad(0,a-.1,(45,52,57,60),1.,620,.05,.3).ch('trm',.5,3.2,(57,64),54); f.add(riser(1.0,14),hit-1.05,.30).add(impact(2.4,82,33,17,.35),hit,.80).add(boom(2.6,40),hit,.5)
     m.pad(a,5*B-.05,(41,53,57,60),1.,560,.2,.4).ch('str',a,5*B,(53,57,60),56).n('pno',a+.25,1.4,72,68).n('pno',a+.85,1.4,69,70).n('pno',a+.85,1.8,41,66).n('pno',a+1.6,1.,68,62)
     f.add(street(5*B,71),a,.75).add(road(1.6,73)*np.linspace(1,.2,n_(1.6))[:,None],a,.30).add(relay(True),a+.05,.5).add(relay(False),a+.85,.7).add(powerdown(1.),a+.85,.50).add(whoosh(.7,250,5000,21,.7),bb-.45,.32)
+    [f.add(tick(True),a+q,g) for q,g in ((.02,.42),(.85,.30),(1.60,.46),(2.08,.30),(2.34,.34))]      # the countdown in the traffic light: 3, 2, 1
     f.add(ringback(.9),bb+.10,.38).add(clink(2800),bb+1.2,.16).add(pen(.7,46),bb+1.9,.55)
     for t,d,c in((bb,3*B,'Fa'),(bb+3*B,3*B,'G')):
         r,v=bed(m,t,d,c,cut=1200); [m.bass(t+k*B,B*.8,r,.9 if k%2==0 else .75) for k in range(3)]; m.arp('pno',t,d,v,(0,1,2,3,2,1),70,12,6); [m.kick(t+k*B,.6 if k else .8) for k in range(3)]; m.add(clap(1),t+B,.5)
