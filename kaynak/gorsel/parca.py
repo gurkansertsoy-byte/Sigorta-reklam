@@ -21,7 +21,7 @@ P=dict(
  f5_uc=dict(k='f5_uc',x=0,y=692,w=1188.,W=1088,H=1056,T=41,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # down to the table: with hands and spoon cut off at the edge nobody moved
  f5_dort=_p('f5_dort',80,655,960,864,41,kb=(.28,.22)),
  f5_kontrol=_p('f5_kontrol',110,652,864,576,73,(1.0,1.08),kb=(.6,.42)),
- f6_kapi=_p('f6_kapi',380,680,544,544,57,(1.0,1.14),kb=(.45,1)),
+ f6_kapi=_q('f6_kapi',273,690,832,736,65,(1.,1.)),
  f7_telefon=_q('f7_telefon',0,656,1088,1120,65,(.1,.1),1188.),      # the whole man with both hands and the phone
  f8_ucgen=_p('f8_ucgen',350,652,384,448,73,(1.02,1.09),kb=(.45,.45)),
  f8_ara112=_p('f8_ara112',285,600,448,576,65,(1.04,1.08),(-20,-72),kb=(.6,.65)),

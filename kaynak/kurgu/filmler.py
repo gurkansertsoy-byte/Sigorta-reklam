@@ -79,9 +79,21 @@ B7=13/24.
 def days():
     def cam(t,T): return (1.022+.036*t/T+(.04*math.exp(-(t-2.90)/.14) if t>2.90 else 0),9-18*t/T,0,0)
     return cg('takvim',exp=.0,bl=.03,cam=cam)
+LED={'3':'11110 00001 00001 01110 00001 00001 11110','2':'01110 10001 00001 00010 00100 01000 11111','1':'00100 01100 00100 00100 00100 00100 01110'}
+def fx_sayac(cx,cy,h,ts):
+    """red countdown of small lamps in the lower glass of a traffic light: ts = seconds at which 3, 2 and 1 light up"""
+    def dots(d):
+        q=h/7.; o=np.zeros((CH,CW),'f4'); S=4; n=int(h*2); b=np.zeros((n*S,n*S),'f4')
+        for r,row in enumerate(LED[d].split()):
+            for c,on in enumerate(row):
+                if on=='1': cv2.circle(b,(int(round((n/2+(c-2)*q*.96)*S)),int(round((n/2+(r-3)*q)*S))),int(round(q*.47*S)),1.,-1,cv2.LINE_AA)
+        b=cv2.resize(b,(n,n),interpolation=cv2.INTER_AREA); y,x=int(cy-n/2),int(cx-n/2); o[y:y+n,x:x+n]=b; return o
+    def f(o,t,T,v):
+        k=max([i for i,q in enumerate(ts) if t>=q] or [0]); d='321'[k]; a=ss(0,.05,t-ts[k]) if k or t>0 else 1.; m=v.get(mask(('led',d,cx),lambda: dots(d)))[:,:,None]*a; g=v.get(mask(('ledg',d,cx),lambda: np.clip(gb(dots(d),9)*2.2,0,1)))[:,:,None]*a; return 1-(1-np.clip(o*(1-m*.5),0,1))*(1-np.clip(np.clip(m*1.6,0,1)*np.array((1.,.34,.24),'f4')+g*np.array((1.,.07,.05),'f4')*.62,0,1))
+    return f
 def F7():
-    a,b,e=7*B7,12*B7,18*B7; sh=[(0,a,days()),(a,b,live('f7_araba',k=(1.225,1.25),dy=(80,80),par=(10,0),dol=.14,fx=(TOP(.42),)),('x',.2)),(b,e,live('f7_telefon',k=(1.02,1.08),par=(14,0),fx=(TOP(.45),)),('x',.25)),(e,e+9*B7,endshot(),('x',.30))]
-    tx=[AI(a,e),big(.10,a-.10,400,('POLİÇENİZ',130),('NE ZAMAN BİTİYOR?',130)),big(a+.25,b-.06,676,('SÜRE BİTERSE',138)),big(a+.85,b-.06,808,rb('GÜVENCE DE BİTER.',116),x=91),big(b+.25,e-.08,400,('SON GÜNE BIRAKMAYIN,',108)),big(b+.80,e-.08,508,rb('ŞİMDİ ARAYIN.',128),x=91)]+endcard(e,e+9*B7,['Yenilemeden Önce','27 Şirketi Karşılaştırın'],size=78)
+    a,b,e=7*B7,12*B7,18*B7; sh=[(0,a,days()),(a,b,live('f7_araba',k=(1.12,1.15),dy=(-110,-96),par=(10,0),dol=.14,fx=(fx_sayac(279,772,56,(0,.95,1.80)),TOP(.42))),('x',.2)),(b,e,live('f7_telefon',k=(1.02,1.08),par=(14,0),fx=(TOP(.45),)),('x',.25)),(e,e+9*B7,endshot(),('x',.30))]
+    tx=[AI(a,e),big(.10,a-.10,400,('POLİÇENİZ',130),('NE ZAMAN BİTİYOR?',130)),big(a+.25,b-.06,566,('SÜRE BİTERSE',136),x=336),big(a+.85,b-.06,684,rb('GÜVENCE DE BİTER.',92),x=358),big(b+.25,e-.08,400,('SON GÜNE BIRAKMAYIN,',108)),big(b+.80,e-.08,508,rb('ŞİMDİ ARAYIN.',128),x=91)]+endcard(e,e+9*B7,['Yenilemeden Önce','27 Şirketi Karşılaştırın'],size=78)
     return Film('07-police-yenileme',e+9*B7,sh,tx,logo=[(.3,e-.05,False)])
 # ---------- 8 kaza aninda
 def F8():      # crash seen coming (bang at 1.25) ; step 3: the phone is unfolded, then two photos ; step 4: the report is really filled in
