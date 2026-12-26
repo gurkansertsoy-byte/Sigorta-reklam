@@ -26,3 +26,17 @@ def don(V,tepe,n,yum=5):
         i=int(np.floor(p+1e-6)); f=p-i
         O.append(V[i] if f<.02 else V[i+1] if f>.98 else (np.clip(ara.between(V[i].astype('f4')/255,V[i+1].astype('f4')/255,float(f)),0,1)*255+.5).astype('u1'))
     print('  turned back at picture %.1f, last picture %.1f'%(s.max(),s[-1]),flush=True); return np.array(O)
+
+def uc(V,x0,x1,y0,son):
+    """a dark thing sticks out behind a sleeve: between the columns x0 and x1 there is only the wall from row y0 down to the sleeve (mirrored from above y0), and the edge of the sleeve runs straight from left to right of it. pictures 0..son"""
+    V=np.array(V)
+    for i in range(min(son+1,len(V))):
+        K=V[i].astype('f4'); L=K.mean(2); ke=[]
+        for a,b in ((x0-4,x0),(x1+1,x1+5)):
+            r=[]
+            for x in range(a,b): c=L[y0-20:y0+100,x]; j=int(np.where(c<110)[0][0]); r.append(y0-20+j-(110-c[j])/max(c[j-1]-c[j],1))
+            ke.append(float(np.median(r)))
+        for x in range(x0-1,x1+2):
+            y=ke[0]+(ke[1]-ke[0])*(x-(x0-2.5))/(x1-x0+5.5); m=1. if x0<=x<=x1 else .5; e=int(y)+4; Y=np.arange(y0-2,e); al=np.clip(y-Y+.5,0,1)[:,None]; duvar=K[2*(y0-2)-Y-1,x]; kol=K[min(int(round(y))+4,K.shape[0]-1),x]
+            ye=duvar*al+kol*(1-al); g=np.clip((e-Y)/2.,0,1)[:,None]*m; V[i,y0-2:e,x]=(K[y0-2:e,x]*(1-g)+ye*g+.5).clip(0,255).astype('u1')
+    return V

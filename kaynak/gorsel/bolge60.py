@@ -65,6 +65,7 @@ def make(n,th=4,up=None):
             for i in range(1,len(V)): V[i,y0:y1,x0:x1]=(V[i,y0:y1,x0:x1]*(1-mm)+A0[y0:y1,x0:x1]*mm+.5).astype('u1')
     if q.get('sil'): import klipsil; V=klipsil.sil(V,**q['sil'])      # an invented print comes off the cloth
     if q.get('kal'): import yerinde; V=yerinde.kal(V,**q['kal'])      # somebody at the edge keeps to a good stretch of the clip
+    if q.get('uc'): import yerinde; V=yerinde.uc(V,**q['uc'])      # a dark thing that sticks out behind a sleeve goes away
     if q.get('don'): import yerinde; V=yerinde.don(V,**q['don'])      # something goes wrong later on: the clip comes to rest before that and runs softly back
     if q.get('boya'): import boya; V=boya.boya(np.array(V),**q['boya'])      # cloth that came into sight in a wrong colour
     if q.get('alev'): import alev; V=alev.yak(V,alev.kes(j),**q['alev']); j['serbest']=False      # a fire: the drift of the camera comes out, only the fire goes into the photo

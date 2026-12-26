@@ -6,7 +6,7 @@ def _p(k,x,y,W,H,T,z=(1.02,1.08),dx=(0,0),dy=(0,0),seed=11,st=4,txt=None,end=0,s
     w,h=W*s,H*s; X=min(max(X-(w-W/kk)/2,0),max(0,CW-w)); Y=min(max(Y-(h-H/kk)/2,0),max(0,CH-h)); return dict(k=k,x=round(X),y=round(Y),w=round(w,1),W=W,H=H,T=T,seed=seed,st=st,txt=txt,end=end,kb=kb,**e)      # e: bit = last picture of the clip that is used
 def _q(k,x,y,W,H,T,kb,w=None,seed=11,st=4,**e): return dict(k=k,x=x,y=y,w=w or round(W*1.1,1),W=W,H=H,T=T,seed=seed,st=st,txt=None,end=0,kb=kb,**e)      # the same in pixels of the plate ; w=1188.: the whole width
 P=dict(
- f1_berber=_p('f1_berber',350,590,480,448,57,(1.02,1.09),kb=(.6,.6),uzun=95,govde=dict(son=1440,cevre=[[(370,1015),(395,1005),(440,992),(480,975),(700,975),(735,1015),(765,1035),(785,1070),(797,1110),(801,1132),(815,1155),(832,1182),(841,1206),(844,1235),(847,1280),(841,1314),(832,1320),(800,1322),(770,1338),(742,1347),(751,1372),(753,1392),(747,1416),(758,1460),(770,1510),(775,1570),(376,1570),(384,1500),(393,1440),(376,1400),(388,1360),(398,1357),(388,1340),(380,1320),(370,1290)]])),      # he turns his chest by 60 px: straps and apron have to come along
+ # replaced by f1_berberb (the straps tore off the apron when he turned): f1_berber=_p('f1_berber',350,590,480,448,57,(1.02,1.09),kb=(.6,.6),uzun=95,govde=dict(son=1440,cevre=[[(370,1015),(395,1005),(440,992),(480,975),(700,975),(735,1015),(765,1035),(785,1070),(797,1110),(801,1132),(815,1155),(832,1182),(841,1206),(844,1235),(847,1280),(841,1314),(832,1320),(800,1322),(770,1338),(742,1347),(751,1372),(753,1392),(747,1416),(758,1460),(770,1510),(775,1570),(376,1570),(384,1500),(393,1440),(376,1400),(388,1360),(398,1357),(388,1340),(380,1320),(370,1290)]])),      # he turns his chest by 60 px: straps and apron have to come along
  f1_berberb=_q('f1_berber',325,654,576,704,57,(.6,.9)),      # the same with chest, apron and folded arms inside: nothing that moves crosses the lower border
  f1_aile=_p('f1_aile',190,740,800,640,57,(1.10,1.02),kb=(.45,.6)),
  f1_araba=_p('f1_araba',632,560,448,640,57,(1.02,1.10),(-8,-76),kb=(.6,.6)),
@@ -26,7 +26,7 @@ P=dict(
   yer=[(19,762,798,815,884),(20,767,788,845,878),(21,771,779,868,877),(22,775,770,898,877),(24,786,754,906,864),(27,800,727,926,839),(30,813,708,940,820),(34,816,707,948,812),(37,808,707,936,810)])),      # down to the table: with hands and spoon cut off at the edge nobody moved
  f5_dort=_p('f5_dort',80,655,960,864,41,kb=(.28,.22)),
  f5_kontrol=_p('f5_kontrol',110,652,864,576,73,(1.0,1.08),kb=(.6,.42)),
- f6_kapi=_q('f6_kapi',273,690,832,736,65,(.9,.9),gec=(0,0,0,1)),
+ f6_kapi=_q('f6_kapi',273,690,832,736,65,(.9,.9),gec=(0,0,0,1),uc=dict(x0=453,x1=479,y0=495,son=22),don=dict(tepe=24,n=48)),      # a thing with a label comes into his other hand from picture 24 on
  f7_telefon=_q('f7_telefon',0,656,1088,1120,65,(.1,.1),1188.,dur=((770,1950,1090,2109),(0,2040,1188,2109)),gec=(0,0,0,1)),      # the whole man with both hands and the phone
  f8_ucgen=_p('f8_ucgen',350,652,384,448,73,(1.02,1.09),kb=(.45,.45)),
  f8_ara112=_p('f8_ara112',285,600,448,576,65,(1.04,1.08),(-20,-72),kb=(.6,.65),don=dict(tepe=43,n=65)),      # later on the hand sinks so far that the wrist leaves the clip
@@ -37,7 +37,8 @@ P=dict(
  f10_bebek=_q('f10_bebek',132,656,960,992,57,(.6,.1)),
  f11_vapur=_q('f11_vapur',0,745,1088,608,65,(.1,.1),1188.,bit=33,dur=((0,1435,295,1700),(1135,1395,1188,1700)),gec=(0,0,0,1)),      # the whole width: all of the sea moves ; after picture 33 she lifts her head fast and her hair is cut off at the shoulder: only the calm part, played slowly
  f11_masa=_q('f11_masa',0,895,1088,800,89,(.1,.1),1188.,dur=((150,1745,1190,2109),),don=dict(tepe=70,n=89)),      # both with their hands ; the table stands still
- f11_yuru=_q('f11_sahil',150,845,864,1152,73,(.6,.6),serbest=False),      # the camera stands still, the two walk away ; seen only from behind: in an earlier clip she turned her head fast and hair and cheek fell apart for a moment
+ # replaced by f11_yurub: f11_yuru=_q('f11_sahil',150,845,864,1152,73,(.6,.6),serbest=False),      # the camera stands still, the two walk away ; seen only from behind: in an earlier clip she turned her head fast and hair and cheek fell apart for a moment
+ f11_yurub=_q('f11_sahil',150,845,864,1152,73,(.1,.1),serbest=False),      # f11_yuru stood frozen in the middle of a step: free borders and a text that tells of the steps
  f12_bisiklet=dict(k='f12_bisiklet',x=0,y=714,w=1188.,W=1088,H=1280,T=65,bit=54,seed=11,st=4,txt=None,end=0,kb=(0,0)),      # the way rushes past below the trees: whole width, down to the lower edge, joined to the photo only at the top
  f12_cizgi=dict(k='f12_cizgi',x=190,y=723,w=985.6,W=896,H=1024,T=65,
   # the father at the right edge turns away after a second and his mouth looks odd from behind: he keeps laughing as at the beginning
