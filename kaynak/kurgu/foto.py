@@ -152,6 +152,15 @@ def s_fire(region=None,amp=13.):
     def f(c,X,Y,t,h):
         k=('sfm',id(c)); M=mask(k,lambda: np.clip(gb(np.clip((c[:,:,0]-.62)*3,0,1)*np.clip((c[:,:,0]-c[:,:,2]-.22)*3,0,1),7)*1.8,0,1)); m=rs(M,X,Y); a=noise2(71,60,1500,W,3); b=noise2(72,80,1500,W,3); s=int(t*560)%1000; dx=(a[s:s+h]-.5)*amp*2*m; dy=(b[s:s+h]-.5)*amp*2.8*m; o=rs(c,X+dx,Y+dy); fl=1+.10*math.sin(t*19)+.08*math.sin(t*31+1); g=gb(np.clip(m*luma(o),0,1),60); o=o*(1+(fl-1)*(.5+m)[:,:,None])+(g*.22*fl)[:,:,None]*np.array((1.,.45,.12),'f4'); q=np.zeros((H,W,3),'f4'); q=embers(q,t,34,.8,box=(0,h+60),up=300); return o+q[:h]
     return f
+def s_alev(n,box):
+    """flames and smoke that really burn: the moving cut-out n (src/parca.py) lies in the photo, its light falls on what is orange around it ; box: x0,y0,x1,y1 of the flames on the photo ; as long as the cut-out is missing: s_fire"""
+    old=s_fire()
+    def f(c,X,Y,t,h):
+        if not os.path.exists(f'/opt/ad/clip/{n}_60.npy'): return old(c,X,Y,t,h)
+        b=bolge(n); USED.add('b_'+n); i=min(b.n-1,int(round(t*60))); a=np.array(c,'f4'); M=mask(('orl',n),lambda: gb(np.clip((c[:,:,0]-c[:,:,2]-.06)*4,0,1).astype('f4'),22))
+        if n not in _ys: x0,y0,x1,y1=box; q=np.asarray(b.a[:,y0-b.y:y1-b.y,x0-b.x:x1-b.x],'f4').mean((1,2,3)); q=cv2.GaussianBlur(q[:,None],(1,0),sigmaX=1,sigmaY=1.6)[:,0]; _ys[n]=q/q.mean()
+        b.put(a,i); m=rs(M,X,Y); o=rs(a,X,Y)*(1+(_ys[n][i]-1)*.55*m)[:,:,None]; q=np.zeros((H,W,3),'f4'); q=embers(q,t,16,.6,box=(0,h+60),up=300); return o+q[:h]
+    return f
 def alan(c,P,s=8,ad='aln'):
     """soft mask of the parts of a strip photo that may move: polygons in 0..1 of the photo (a second list = parts that stay still although they lie inside)"""
     def fn():

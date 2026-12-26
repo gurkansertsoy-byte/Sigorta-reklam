@@ -21,7 +21,7 @@ def apt_off(t0=.95,fl=((.10,1.),(1.62,.85))):   # storm, then the power fails
     return ph('f1_apartman',**APT,mix=lambda t,T:(lambda v:(('f1_apartman',v),('f1_apt_off',1-v)))(flickoff(t,t0)),fx=(fx_flash(fl,.55),fx_rain(1.,1500,60,.35),TOP(.52)))
 def apt_on(t0=.12): return ph('f1_apartman',**dict(APT,k=(1.09,1.03)),mix=lambda t,T:(lambda v:(('f1_apt_ok',v),('f1_apt_off',(1-v)*.8)))(flick(t,t0)),fx=(TOP(.42),))
 def F1():
-    e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_fire(),(.5,.60)),('SU BASKINI','f1_su2',s_water(SU1,None,SD1),(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
+    e=23.75; st=strips((('DEPREM','f1_deprem',s_quake,(.5,.5),15),('YANGIN','f1_yangin',s_alev('f1_alev',(540,285,668,425)),(.5,.60)),('SU BASKINI','f1_su2',s_water(SU1,None,SD1),(.5,.74)),('HASTALIK','f1_hasta',s_breath,(.45,.5))),.625)
     sh=[(0,5.,carp('1',2.5,fx=(fx_rain(.85,base=.03),TOP(.40,820)))),(5.,7.5,apt_off(),('black',.10)),(7.5,10.,st),(10.,12.5,apt_on(),('x',.30)),
         (12.5,15.,live('f1_berber',k=(1.02,1.09),par=(14,0),fx=(TOP(.42),))),(15.,17.5,live('f1_aile',k=(1.10,1.02),par=(12,0),dol=.16,fx=(SKY((.22,.33,.47),.70),)),('x',.25)),(17.5,20.,live('f1_araba',k=(1.02,1.10),dx=(-8,-76),par=(18,0),fx=(TOP(.42),)),('x',.25)),(20.,e,Z.wide(),('x',.25)),(e,28.75,endshot(),('x',.30))]
     tx=[AI(.0,20.),big(.30,2.44,400,('KAZALAR',200)),big(1.02,2.44,590,rb('HABERSİZ GELİR!',138),x=91),big(5.95,7.40,400,('YA EVİNİZ?',230)),
@@ -41,7 +41,7 @@ def salon(t0=1.42,fl=((2.42,.6),)): return ph('f3_salon',**SAL,mix=lambda t,T:(l
 def ev(t0=1.5): return ph('f3_ev',k=(1.0,1.07),par=(12,0),dol=.10,hand=.7,mix=lambda t,T:(lambda v,s:(('f3_ev',v*s),('f3_ev_off',1-v*s)))(flick(t,t0),.55+.45*easeio((t-t0)/1.4)),fx=(fx_flash(((.10,1.),),.5),fx_rain(lambda t,T:1-easeio((t-t0+.3)/1.3),1500,50,.3),TOP(.44)))
 IT3=['Deprem','Yangın','Sel / Su Baskını','Dolu, Fırtına, Kar','Cam Kırılması','Elektronik Cihaz']
 def F3():
-    e=14.25; st=strips((('DEPREM','f3_deprem',s_quake,(.5,.5),15),('SEL','f3_sel',s_water(SU3,SY3),(.5,.6)),('YANGIN','f3_yangin',s_fire(),(.38,.76)),('FIRTINA','f3_firtina',s_storm(AG3),(.5,.5),7)),.75)
+    e=14.25; st=strips((('DEPREM','f3_deprem',s_quake,(.5,.5),15),('SEL','f3_sel',s_water(SU3,SY3),(.5,.6)),('YANGIN','f3_yangin',s_alev('f3_alev',(290,340,515,520)),(.38,.76)),('FIRTINA','f3_firtina',s_storm(AG3),(.5,.5),7)),.75)
     sh=[(0,3.75,salon()),(3.75,6.75,st,('black',.10)),(6.75,11.25,ev()),(11.25,e,live('f3_aile',k=(1.02,1.09),par=(14,0),fx=(TOP(.50,960),)),('x',.30)),(e,19.,endshot(),('x',.35))]
     tx=[AI(0,e),big(.15,2.05,400,('BİR GECEDE',120),('HER ŞEY DEĞİŞEBİLİR.',128)),big(2.25,3.68,400,('EVİNİZ HAZIR MI?',164)),big(8.55,14.15,400,('KONUT SİGORTASI İLE',84),((('EVİNİZ ',WHT),('GÜVENDE',WHT)),168,BC7)),Ticker(9.75,65,718,IT3,dt=.75,size=84,align='l')]+endcard(e,19.,['Konut Sigortası ile','Eviniz Güvende'])
     return Film('03-konut',19.,sh,tx,logo=[(.3,3.7,False),(8.3,14.2,False)])
