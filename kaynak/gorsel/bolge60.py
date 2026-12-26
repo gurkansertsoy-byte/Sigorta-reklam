@@ -51,7 +51,7 @@ def sure(n):
     return SURE.get(n)
 def make(n,th=4,up=None):
     j=json.load(open(CL+n+'.json')); V=np.load(CL+n+'.npy'); import parca; V=V[:parca.P.get(n,{}).get('bit',10**6)+1]; S=sure(n); f0=j['fps']; j['fps']=f0*min(1.,(len(V)-1)/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
-    X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
+    X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a if s>.85 else G(a,(0,0),.36/s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
     # light and colour: the first picture of the clip is the photo; whatever differs there in the large is taken off everywhere
     a0=cutout(j,x,y,w,h); b0=fit(V[0].astype('f4')/255); lo=lambda a: G(a,(0,0),38); D=lo(a0)-lo(b0); B=None
     if j.get('serbest',True): V,B,rc=kenar(V,a0,fit,D,yanlar(j,P,w,h),j,P,x,y); fit=lambda a: a; D=D*0

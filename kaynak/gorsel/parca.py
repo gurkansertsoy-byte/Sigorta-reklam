@@ -10,12 +10,12 @@ P=dict(
  f1_aile=_p('f1_aile',190,740,800,640,57,(1.10,1.02),kb=(.45,.6)),
  f1_araba=_p('f1_araba',632,560,448,640,57,(1.02,1.10),(-8,-76),kb=(.6,.6)),
  f2_cekici=_p('f2_cekici',340,715,704,512,57,(1.02,1.08),(16,-16),kb=(1,.48)),
- f2_kedi=_q('f2_park',770,1580,384,384,121,(1.,1.)),      # the cat beside the parked car: five seconds long
- f1_alev=_q('f1_yangin',370,100,416,384,57,(1.,1.)),      # the burning pan of the strip YANGIN in film 1
- f3_alev=_q('f3_yangin',240,66,352,448,41,(1.,1.)),      # the burning curtain of the strip YANGIN in film 3
+ f2_kedi=_q('f2_park',828,1656,512,512,97,(.9,.9),288.),      # the cat beside the parked car, made at almost twice the size (so are the two fires)
+ f1_alev=_q('f1_yangin',400,200,512,480,57,(.9,.9),320.),      # the burning pan of the strip YANGIN in film 1
+ f3_alev=_q('f3_yangin',262,271,512,512,41,(.9,.9),288.),      # the burning curtain of the strip YANGIN in film 3
  f3_aile=_q('f3_aile',0,855,1088,672,65,(.1,.1),1188.),
  f4_kepenk=_q('f4_kepenk',255,760,768,672,73,(.95,.85)),      # with both arms and the hands on the shutter
- f4_duman=_q('f4_duman',185,1075,768,448,65,(1.,1.)),      # the fire behind the shop window
+ f4_duman=_q('f4_duman',185,1075,768,448,65,(.9,.9)),      # the fire behind the shop window
  f4_dukkan=_q('f4_dukkan',0,822,1088,672,73,(.1,.1),1188.),
  f5_muayene=dict(k='f5_muayene',x=0,y=690,w=1188.,W=1088,H=928,T=49,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # both in one picture: alone against the plain wall neither of them moved
  f5_erkek=_p('f5_erkek',304,690,448,576,41,(1.0,1.07),kb=(.55,.55)),
@@ -24,7 +24,7 @@ P=dict(
  f5_uc=dict(k='f5_uc',x=0,y=692,w=1188.,W=1088,H=1056,T=41,seed=11,st=4,txt=None,end=0,kb=(.1,.1)),      # down to the table: with hands and spoon cut off at the edge nobody moved
  f5_dort=_p('f5_dort',80,655,960,864,41,kb=(.28,.22)),
  f5_kontrol=_p('f5_kontrol',110,652,864,576,73,(1.0,1.08),kb=(.6,.42)),
- f6_kapi=_q('f6_kapi',273,690,832,736,65,(1.,1.)),
+ f6_kapi=_q('f6_kapi',273,690,832,736,65,(.9,.9)),
  f7_telefon=_q('f7_telefon',0,656,1088,1120,65,(.1,.1),1188.),      # the whole man with both hands and the phone
  f8_ucgen=_p('f8_ucgen',350,652,384,448,73,(1.02,1.09),kb=(.45,.45)),
  f8_ara112=_p('f8_ara112',285,600,448,576,65,(1.04,1.08),(-20,-72),kb=(.6,.65)),
