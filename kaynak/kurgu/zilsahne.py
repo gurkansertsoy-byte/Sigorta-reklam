@@ -10,17 +10,20 @@ def win(p,cx,cy,k):
     """window 1080/k x 1920/k of a pass; the wall continues above and below the plate"""
     a=P(p); h,w=a.shape[:2]; s=1/k; x0=cx-W/2*s; y0=cy-H/2*s; X=(np.arange(W,dtype='f4')*s+x0+(s-1)/2); Y=(np.arange(H,dtype='f4')*s+y0+(s-1)/2); ya=int(max(0,math.floor(Y[0])-3)); yb=int(min(h,math.ceil(Y[-1])+4)); 
     if yb-ya<8: ya=max(0,h-600) if ya>h/2 else 0; yb=min(h,ya+600)
-    c=np.asarray(a[ya:yb],'f4'); mx=np.broadcast_to(X[None],(H,W)); my=np.broadcast_to((Y-ya)[:,None],(H,W)); return cv2.remap(c,mx.astype('f4'),my.astype('f4'),cv2.INTER_AREA if s>1.3 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
+    c=np.asarray(a[ya:yb],'f4'); c=gb(c,.42*s) if s>1.3 else c; mx=np.broadcast_to(X[None],(H,W)); my=np.broadcast_to((Y-ya)[:,None],(H,W)); return cv2.remap(c,mx.astype('f4'),my.astype('f4'),cv2.INTER_AREA if s>1.3 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
 def weights(on,cy,k):
     """per screen line: how strongly the lit pass of the row under it is switched on"""
     y=(np.arange(H,dtype='f4')-H/2)/k+cy; r=(y/SC-.65-TOPZ)/P_-.5; o=np.zeros(H,'f4'); i0=np.floor(r).astype(int); f=r-i0; f=f*f*(3-2*f); f=np.clip((f-.32)/.36,0,1); L=np.array([0.]+list(on)+[0.],'f4'); g=lambda i: L[np.clip(i+1,0,N+1)]; return g(i0)*(1-f)+g(i0+1)*f
+def etiket(cx,cy,k):
+    """screen mask of the 27 name plates"""
+    r=((np.arange(H,dtype='f4')-H/2)/k+cy)/SC; r=(r-.65-TOPZ)/P_-.5; d=np.abs(r-np.clip(np.round(r),0,N-1))*P_*SC; x=(np.arange(W,dtype='f4')-W/2)/k+cx; return (np.clip((84-d)*k/2+.5,0,1)[:,None]*np.clip(np.minimum(x-CXP+538,CXP+323-x)*k/2+.5,0,1)[None])[:,:,None]
 def shot(cam,on,amb=.42,exp=.35,sheen=lambda t,T:.0,focus=None,blur=0.,mb=None,top=None):
     """cam(t,T)->(cx,cy,k) ; on(t,T)->27 levels ; focus: screen y that stays sharp"""
     def fn(t,T):
         cx,cy,k=cam(t,T); a=val(amb,t,T); x=win('a',cx,cy,k)*np.array((.86,.94,1.08),'f4')*a; w=weights(on(t,T),cy,k)[:,None,None]; x=x+win('b',cx,cy,k)*w; s=val(sheen,t,T)
-        if s: x=x+win('c',cx,cy,k)*s
+        if s: c=win('c',cx,cy,k); m=etiket(cx,cy,k); x=x+(c*(1-m)+c/(1+c/.30)*m)*s      # the lamp mirrored in the glass of a name plate must not wash out the name
         if mb:
-            v=abs(cam(t+1/120,T)[1]-cam(t-1/120,T)[1])*k*mb*1.1      # exposure a good half of one picture: the names stay as sharp as such a fast move allows
+            v=abs(cam(t+1/120,T)[1]-cam(t-1/120,T)[1])*k*mb*1.1      # a very short exposure: the names stay sharp and readable while they move
             if v>2: x=cv2.blur(x,(1,int(v)|1),borderType=cv2.BORDER_REPLICATE)
         if blur:
             d=np.clip((np.abs(np.arange(H,dtype='f4')-focus)-250)/620,0,1)[:,None,None]*blur; b1=gb(x,5); b2=gb(x,14); x=np.where(d<.5,x*(1-d*2)+b1*d*2,b1*(2-2*d)+b2*(2*d-1))
@@ -35,18 +38,18 @@ def glide(T_,dt,k=1.0,sy=1010):
     def cam(t,T):
         i=min(N-1,int(t/dt)); f=ease((t-i*dt)/(dt*.62),3.0); y0=rowy(i-1) if i else rowy(0)-60; y=y0+(rowy(i)-y0)*f; return CXP,y-(sy-H/2)/k,k*(1+.02*t/T)
     def on(t,T): return [ (lamp(t-i*dt)*(1. if t-i*dt<dt*1.02 else .55)) for i in range(N)]
-    return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.5,sheen=lambda t,T:.03,top=(700,880,.996))
+    return shot(cam,on,amb=.34,focus=sy,blur=1.,mb=.14,sheen=lambda t,T:.03,top=(700,880,.996))
 def brand(k=.74,sy=1010): return (1.45*SC,(.65+1.62)*SC-(sy-H/2)/k,k)
-def reveal(d=.75,k0=.90,k1=.74):
-    """flies back up over the lit rows and lands on the agency's own plate"""
+def reveal(d=1.35,k0=1.02,k1=.74):
+    """draws back so that many lit rows are seen at once, rises over them and lands on the agency's own plate"""
     def cam(t,T):
-        u=easeio(t/d); a=(CXP,rowy(26)-(1010-H/2)/k0,k0); b=brand(k1); q=1+.012*max(0,t-d); return tuple(p+(q_-p)*u for p,q_ in zip(a,b))[:2]+((k0+(k1-k0)*u)*q,)
-    return shot(cam,lambda t,T:[.52]*N,amb=lambda t,T:.40+.55*easeio((t-d*.6)/.6),mb=.6,sheen=lambda t,T:.10+.5*math.exp(-((t-d-.35)/.28)**2),top=(650,900,lambda t,T:.82*easeio(t/.5)))
-def wide(d=1.95,k0=.86,k1=.74):
-    """short version for the general film: rows light up from the last to the first while the camera rises to the agency plate"""
-    def cam(t,T): u=easeio(t/d); y=rowy(26)-90; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*max(0,t-d))
-    def on(t,T): return [lamp(t-(.10+(26-i)*(d*.92)/27))*.80 for i in range(N)]
-    return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.5,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.30)/.28)**2),top=(650,900,lambda t,T:.82*easeio((t-d+.35)/.5)))
+        x=min(1,max(0,t/d)); u=.25*x+.75*x*x*(3-2*x); k=(k0+(k1-k0)*u)*(1-.42*math.sin(math.pi*u)**1.5); a=rowy(26)-(1010-H/2)/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,a+(b[1]-a)*u,k*(1+.012*max(0,t-d))
+    return shot(cam,lambda t,T:[.60]*N,amb=lambda t,T:.36+.55*easeio((t-d*.6)/.6),mb=.14,sheen=lambda t,T:.06+.5*math.exp(-((t-d-.30)/.28)**2),top=(650,900,lambda t,T:.90*easeio((t-.50)/.42)))
+def wide(d=2.2,k0=.56,k1=.74):
+    """short version for the general film: rows light up from the last to the first while the camera rises evenly to the agency plate, far enough away that the names can be read"""
+    def cam(t,T): x=min(1,max(0,t/d)); u=.42*x+.58*x*x*(3-2*x); y=rowy(26)-540/k0; b=brand(k1); return CXP+(b[0]-CXP)*u,y+(b[1]-y)*u,(k0+(k1-k0)*u)*(1+.010*max(0,t-d))
+    def on(t,T): return [lamp(t-(.02+(26-i)*(d*.86)/27))*.80 for i in range(N)]
+    return shot(cam,on,amb=lambda t,T:.34+.55*easeio((t-d*.7)/.6),mb=.14,sheen=lambda t,T:.08+.5*math.exp(-((t-d-.20)/.28)**2),top=(650,900,lambda t,T:.82*easeio((t-1.62)/.5)))
 class Names:
     """running counter: big number / 27"""
     def __init__(s,t0,t1,dt,x=65,y=400):

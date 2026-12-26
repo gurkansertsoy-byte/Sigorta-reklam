@@ -74,7 +74,7 @@ B6_=5/12
 def F6():
     t0=6*B6_; t1=t0+27*B6_; e=t1+6*B6_; D=e+5.
     sh=[(0,t0,live('f6_kapi',k=(1.0,1.14),par=(12,0),dol=.14,fx=(TOP(.45),))),(t0,t1,Z.glide(27*B6_,B6_),('x',.20)),(t1,e,Z.reveal(),('flash',.16)),(e,D,endshot(),('x',.30))]
-    tx=[AI(0,t0),big(.12,t0-.08,400,('TEKLİF İÇİN',150)),big(.80,t0-.08,548,rb('27 ZİLE BASMAYIN.',128),x=91),Z.Names(t0,t1,B6_),big(t1+.02,e-.06,400,('TEK ACENTE,',116),rb('TAM 27 ŞİRKET',136),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,D,['Tek Acente, Tam 27 Şirket'])
+    tx=[AI(0,t0),big(.12,t0-.08,400,('TEKLİF İÇİN',150)),big(.80,t0-.08,548,rb('27 ZİLE BASMAYIN.',128),x=91),Z.Names(t0,t1,B6_),big(t1+2*B6_,e-.06,400,('TEK ACENTE,',116),rb('TAM 27 ŞİRKET',136),x=W/2,align='c',anim='punch',stag=.12,gap=1.12)]+endcard(e,D,['Tek Acente, Tam 27 Şirket'])
     return Film('06-27-sirket',D,sh,tx,logo=[(.3,t0,False)])
 # ---------- 7 yenileme
 B7=13/24.
