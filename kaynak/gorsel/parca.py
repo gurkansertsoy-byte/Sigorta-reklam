@@ -47,6 +47,7 @@ P=dict(
   seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
  f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,bit=92,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
 )
+for n_ in 'f4_dukkan f5_muayene f5_dort f5_kontrol f8_ucgen f9_duzen f10_cift f10_bebek f11_vapur f11_masa f11_genis f12_bisiklet f12_sofra'.split(): P[n_]['net']=True      # scenes in which a quick movement made a face soft (netlik.py)
 # a small part of a finished clip that went wrong is made anew, everything around it is given (icyama.py): name -> (clip, column, row, (x0,y0,x1,y1) in cells of 32 pixels), size, seed, text
 IC={f'f11_sac{i}':(('f11_yurub',0,0,(3,1,13,13)),576,544,23+i,'y_f11_yuru') for i in (1,2)}      # a lock of her hair blew over her cheek and melted: her hair hangs quietly
 for n_,(ic_,W_,H_,s_,t_) in IC.items(): b_=dict(k='f11_sahil',x=150,y=845); P[n_]=dict(k='-',x=round(b_['x']+ic_[1]*35.2,1),y=round(b_['y']+ic_[2]*35.2,1),w=round(W_*1.1,1),W=W_,H=H_,T=73,seed=s_,st=4,txt=t_,end=0,kb=(0,0),ic=ic_)
