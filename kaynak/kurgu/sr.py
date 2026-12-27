@@ -21,20 +21,26 @@ def build(p=S_):
             if q.get(9)=='2': y=O.prelu(y,C([.2]))
         for j in o: T[j]=y
     assert at==len(b); return ov.Model([T['output']],[x],'x4')
-def model(shape,prec='bf16',th=4):
+def hassas():
+    """half precision only where the processor really has it (elsewhere it is imitated and slow)"""
+    try: f=open('/proc/cpuinfo').read()
+    except OSError: return 'f32'
+    return 'bf16' if 'amx_bf16' in f or 'avx512_bf16' in f else 'f32'
+def model(shape,prec=None,th=4):
+    prec=prec or hassas()
     k=(shape,prec,th)
     if k not in _c:
         _c.clear(); c=ov.Core()
         if not os.path.exists(XML): ov.save_model(build(),XML,compress_to_fp16=True)
         m=c.read_model(XML); m.reshape(shape); _c[k]=c.compile_model(m,'CPU',{'INFERENCE_PRECISION_HINT':prec,'INFERENCE_NUM_THREADS':th,'PERFORMANCE_HINT':'LATENCY'}).create_infer_request()
     return _c[k]
-def up4(rgb,prec='bf16',th=4,tile=256,pad=16):
+def up4(rgb,prec=None,th=4,tile=256,pad=16):
     """rgb float 0..1 HxWx3 -> 4x, in overlapping tiles"""
     h,w=rgb.shape[:2]; o=np.zeros((h*4,w*4,3),'f4'); n=tile+2*pad; a=cv2.copyMakeBorder(rgb.astype('f4'),pad,pad+tile,pad,pad+tile,cv2.BORDER_REFLECT_101); r=model((1,3,n,n),prec,th)
     for y in range(0,h,tile):
         for x in range(0,w,tile): r.infer([a[y:y+n,x:x+n].transpose(2,0,1)[None]]); q=r.get_output_tensor(0).data[0].transpose(1,2,0)[pad*4:-pad*4,pad*4:-pad*4]; d=o[y*4:y*4+tile*4,x*4:x*4+tile*4]; d[:]=q[:d.shape[0],:d.shape[1]]
     return np.clip(o,0,1)
-def up(rgb,W=1080,H=1920,mix=1.,prec='bf16',th=4):
+def up(rgb,W=1080,H=1920,mix=1.,prec=None,th=4):
     a=up4(rgb,prec,th); a=cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA)
     if mix<1: a=a*mix+cv2.resize(rgb.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC)*(1-mix)
     return a

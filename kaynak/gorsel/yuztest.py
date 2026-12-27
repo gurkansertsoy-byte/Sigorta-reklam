@@ -77,4 +77,4 @@ if __name__=='__main__':
     if sys.argv[1]=='klip': [klip(n) for n in sys.argv[2:]]
     else:
         a=sys.argv[2:]; yer=a.pop() if a and not a[-1].isdigit() else 'out/son'; f='/opt/ad/out/yuz/ozet.json'; os.makedirs('/opt/ad/out/yuz',exist_ok=True)
-        for nr in map(int,a or range(1,13)): O=film(nr,yer); T=json.load(open(f)) if os.path.exists(f) else {}; T={k:v for k,v in T.items() if not k.startswith(f'{nr} ')}; T.update(O); json.dump(T,open(f,'w'),indent=1)
+        for nr in map(int,a or range(1,14)): O=film(nr,yer); T=json.load(open(f)) if os.path.exists(f) else {}; T={k:v for k,v in T.items() if not k.startswith(f'{nr} ')}; T.update(O); json.dump(T,open(f,'w'),indent=1)

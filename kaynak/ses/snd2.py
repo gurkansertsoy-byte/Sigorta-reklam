@@ -56,3 +56,12 @@ def paper(d=.45,seed=33): t=T(d); r=rng(seed); e=np.interp(t,np.linspace(0,d,14)
 if __name__=='__main__':
     for k in('zil','dingdong','kepenk','spark','gull','horn','bikebell','clink','rattle','creak','screw','paper'): x=globals()[k](); print(k,x.shape,'peak %.2f rms %.3f'%(np.abs(x).max(),np.sqrt((x**2).mean())),np.isnan(x).any())
     for k in('birds','wind','street','sea'): x=globals()[k](3.); print(k,x.shape,'peak %.2f rms %.3f'%(np.abs(x).max(),np.sqrt((x**2).mean())),np.isnan(x).any())
+def motor(d,seed=61,f=41.):
+    """a lorry's diesel engine under way, heard from outside: firing pulses, turbo hiss"""
+    t=T(d); r=rng(seed); j=np.interp(t,np.linspace(0,d,int(d*6)+3),r.normal(1,.012,int(d*6)+3)); ph=2*np.pi*np.cumsum(f*j)/SR; x=sum(np.sin(k*ph+k*k)*a for k,a in((1,.55),(2,.80),(3,.42),(4,.34),(6,.20),(9,.09))); x=np.tanh(x*.8)*(.86+.14*np.sin(ph/2)); e=np.minimum(1,t/.35)*np.minimum(1,(d-t)/.35); return (st(lp(x,420)*.30)+bp(wn(d,seed+1),900,2600)*.10+bp(wn(d,seed+2),5200,8200)*.05)*e[:,None]
+def hava(d=.75,seed=63):
+    """air brake letting go"""
+    t=T(d); return rev(bp(wn(d,seed),1700,9500)*(np.minimum(1,t/.006)*np.exp(-np.maximum(0,t-.10)/.13))[:,None]*1.2,.14,.9)
+def cirt(seed=67,n=6):
+    """ratchet of a lashing strap"""
+    o=Mix(.62); [o.add(click(1900+90*k,.02,seed+k,640),.02+.085*k,.55+.05*k) for k in range(n)]; return o.b

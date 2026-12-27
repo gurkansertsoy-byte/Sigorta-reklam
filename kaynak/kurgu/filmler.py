@@ -177,7 +177,26 @@ def F12():
     e=12.; sh=[(0,3.,live('f12_bisiklet',k=(1.0,1.09),dx=(0,14),par=(16,0),fx=(fx_sun(700,470,amt=.14),SKY((.20,.27,.40),.72,900)))),(3.,6.,live('f12_cizgi',k=(1.02,1.08),par=(12,0),fx=(SKY((.26,.25,.20),.66,900),)),('x',.35)),(6.,e,live('f12_sofra',k=(1.0,1.10),par=(14,0),fx=(TOP(.52,980),)),('x',.35)),(e,16.5,endphoto('f12_bisiklet',(1.,.975,.94)),('x',.40))]
     tx=[AI(0,e),big(.15,2.90,400,('BUGÜN ONU',150),('SİZ TUTUYORSUNUZ.',130)),big(3.25,5.90,400,('YARIN DA DESTEĞİNİZ',118),('YANINDA OLSUN.',138)),Tag(6.25,11.9,65,432,'HAYAT SİGORTASI'),big(6.35,11.9,475,('SEVDİKLERİNİZE',130),('GÜVENCE BIRAKIN.',130)),Ticker(7.5,65,826,IT12,dt=1.125,size=68,align='l'),big(10.875,11.9,758,rb('KİMİN ALACAĞINI SİZ BELİRLERSİNİZ.',62),x=91)]+endlight(e,16.5,['Sevdikleriniz için','bugünden düşünün.'],size=84)
     return Film('12-hayat',16.5,sh,tx,logo=[(.3,e-.05,False)],vig=.22)
-ALL={f'f{i}':globals()[f'F{i}'] for i in range(1,13)}
+# ---------- 13 arac tasima: the lorry itself is the photo, everything it drives past is drawn anew for every picture (sahne13.py, akis.py)
+def yolda(n,fn,k=(1.0,1.04),dx=(0,0),dy=(0,0),hand=.8,fx=(),seed=1):
+    def f(t,T):
+        import foto
+        if fn not in foto._b: import sahne13,akis; foto._b[fn]=akis.Sahne(*getattr(sahne13,fn)(np.clip(np.array(sset(n)[:CH],'f4'),0,1)))
+        u=t/T; kk=max(PAY,k[0])*(max(PAY,k[1])/max(PAY,k[0]))**u; sx,sy,_=shake(t+seed*7.3,2.6*hand,seed,.42); a=np.array(sset(n)[:CH],'f4'); h=a.shape[0]; foto._b[fn].put(a,t*60); z=kk*K0
+        v=V(None,yumusak(CX+dx[0]+(dx[1]-dx[0])*u+sx,W/2/z,CW),yumusak(h/2+dy[0]+(dy[1]-dy[0])*u+sy,H/2/z,h),kk); o=np.clip(v.get(a),0,1)
+        for g in fx: o=g(o,t,T,v)
+        return np.ascontiguousarray(o.astype('f4'))
+    return f
+def F13():
+    e=17.5; ts=[2.5,5.,7.5,10.,13.75]; G=(.27,.34,.44)
+    sh=[(0,2.5,yolda('f13_yol2','yol13',k=(1.0,1.07),dy=(0,10),fx=(SKY(G,.72,820),))),(2.5,5.,yolda('f13_on2','on13',k=(1.0,1.06),fx=(SKY(G,.76,760),)),('x',.18)),(5.,7.5,live('f13_cekici2',k=(1.02,1.07),par=(12,0),fx=(SKY(G,.66,900),)),('x',.25)),
+        (7.5,10.,yolda('f13_arka','arka13',k=(1.0,1.06),fx=(SKY(G,.72,820),)),('x',.25)),(10.,13.75,yolda('f13_araclar','arac13',k=(1.0,1.08),fx=(SKY(G,.72,900),)),('x',.25)),(13.75,e,yolda('f13_yan','yan13',k=(1.0,1.05),fx=(SKY((.30,.24,.19),.66,960),)),('x',.25)),(e,22.5,endshot(),('x',.30))]
+    tx=[AI(0,e),big(.12,2.42,428,('YÜKÜNÜZ',172)),big(.80,2.42,600,('SIFIR ARAÇ.',172)),big(2.65,4.92,424,('RİSKİNİZ',128)),big(3.30,4.92,552,rb('SIFIR DEĞİL.',114),x=91),
+        Tag(5.18,7.42,65,432,'ÇEKİCİ'),big(5.28,7.42,475,('ÇEKİCİNİZ GÜVENDE',146)),Items(5.75,7.42,65,650,['Trafik Sigortası','Kasko'],size=62,row=70,dt=.625),Tag(7.68,9.92,65,432,'DORSE'),big(7.78,9.92,475,('DORSENİZ GÜVENDE',152)),Items(8.25,9.92,65,650,['Dorse Kaskosu'],size=62,row=70,dt=.5),
+        Tag(10.18,13.67,65,432,'TAŞINAN ARAÇLAR'),big(10.28,13.67,475,('YÜKÜNÜZ DE GÜVENDE',140)),small(11.0,13.67,628,'Sıfır ya da ikinci el, fark etmez.',50,col=WHT),Items(11.875,13.67,65,706,['Nakliyat Sigortası','Taşıyıcı Sorumluluk Sigortası'],size=58,row=68,dt=.625),
+        big(13.90,17.42,428,('ÜÇÜ İÇİN',160)),big(14.0,17.42,592,rb('TEK ACENTE.',156),x=91),Items(14.375,17.42,65,790,['Çekici','Dorse','Taşınan araçlar'],size=60,row=70,dt=.625)]+endcard(e,22.5,['Çekici, dorse ve','taşınan araçlar için…'],size=80)
+    return Film('13-arac-tasima',22.5,sh,tx,logo=[(.3,e-.05,False)],vig=.24)
+ALL={f'f{i}':globals()[f'F{i}'] for i in range(1,14)}
 if __name__=='__main__':
     m,n=sys.argv[1:3]; f=ALL[n]()
     if m=='sheet':

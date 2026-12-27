@@ -113,7 +113,12 @@ def venc(H,W,T=1):
     x=c3(w,silu(pn(x,1e-8)),'encoder.conv_out',True); x=O.slice(x,I([0]),I([128]),I([1]),I([1])); st=lambda k: C(w[f'per_channel_statistics.{k}-of-means'].reshape(1,-1,1,1,1)); return ov.Model([O.divide(O.subtract(x,st('mean')),st('std'))],[p],'venc')
 def patch(v): t,h,w,_=v.shape; a=(v*2-1).astype('f4').reshape(t,h//4,4,w//4,4,3).transpose(5,4,2,0,1,3); return a.reshape(1,48,t,h//4,w//4)             # channel, column, row
 def unpatch(a): _,_,t,h,w=a.shape; return np.clip(a.reshape(3,4,4,t,h,w).transpose(3,4,2,5,1,0).reshape(t,h*4,w*4,3)/2+.5,0,1)
-CFG=lambda th=4: {'INFERENCE_PRECISION_HINT':'bf16','INFERENCE_NUM_THREADS':th,'PERFORMANCE_HINT':'LATENCY'}
+def hassas():
+    """half precision only where the processor really has it (see fx2.hassas)"""
+    try: f=open('/proc/cpuinfo').read()
+    except OSError: return 'f32'
+    return 'bf16' if 'amx_bf16' in f or 'avx512_bf16' in f else 'f32'
+CFG=lambda th=4: {'INFERENCE_PRECISION_HINT':hassas(),'INFERENCE_NUM_THREADS':th,'PERFORMANCE_HINT':'LATENCY'}
 def h264(rgb,crf=33):
     """the model was trained on lightly compressed first frames; a perfectly clean one tends to freeze"""
     import subprocess; h,w=rgb.shape[:2]; r=['ffmpeg','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-i','-']; a=subprocess.run(r+['-c:v','libx264','-crf',str(crf),'-pix_fmt','yuv420p','-f','h264','-'],input=(rgb*255+.5).astype('u1').tobytes(),capture_output=True).stdout

@@ -51,7 +51,7 @@ def sure(n):
     global SURE
     if SURE is None:
         import filmler; SURE={}
-        for i in range(1,13):
+        for i in range(1,14):
             L=getattr(filmler,f'F{i}')().shots
             for q,nx in zip(L,L[1:]+[None]):
                 for a in getattr(q[2],'klip',()): SURE[a]=q[1]-q[0]+(nx[3][1] if nx and len(nx)>3 and nx[3][0]=='x' else 0)
