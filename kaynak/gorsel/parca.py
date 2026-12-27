@@ -46,6 +46,7 @@ P=dict(
   kal=dict(kare=(0,15),cevre=[(896,496),(840,500),(790,518),(748,548),(722,592),(710,650),(700,712),(682,752),(668,796),(672,834),(694,856),(706,884),(712,934),(728,972),(762,994),(786,1006),(794,1024),(896,1024)]),
   seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
  f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,bit=92,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
+ f13_cekici2=_q('f13_cekici2',233,912,704,1088,73,(.5,.5),gec=(0,0,0,1)),      # the driver with his folded arms, down to the lower edge of the picture
 )
 for n_ in 'f4_dukkan f5_muayene f5_dort f5_kontrol f8_ucgen f9_duzen f10_cift f10_bebek f11_vapur f11_masa f11_genis f12_bisiklet f12_sofra'.split(): P[n_]['net']=True      # scenes in which a quick movement made a face soft (netlik.py)
 # quiet version of a scene: the same cut-out, but a description in which every head keeps its direction (hareket.S). A head that turned far or fast lost its face: hair and outline stayed, eyes, nose and mouth slid over it.
@@ -62,7 +63,7 @@ foton('f5_kadin',son='g',seed=33)      # with .975 she closed her eyes for a sec
 foton('f1_araba',.975,'g',seed=35,bit=46)      # then a gust blows her hair about
 foton('f12_cizgi',.975,'g',seed=35,bit=50)      # then the father turns away
 foton('f12_sofra',.975,'g',seed=35); foton('f10_bebek',.975,'g',seed=35); foton('f11_vapur',.975,'g',seed=35)
-foton('f11_masa',.975,'g',seed=35); foton('f4_dukkan',.975,'g',seed=35,bit=60,ters=True)      # backwards: she listens to the old man, then she begins to smile
+foton('f13_cekici2',.975,'g',seed=35); foton('f11_masa',.975,'g',seed=35); foton('f4_dukkan',.975,'g',seed=35,bit=60,ters=True)      # backwards: she listens to the old man, then she begins to smile
 # a small part of a finished clip that went wrong is made anew, everything around it is given (icyama.py): name -> (clip, column, row, (x0,y0,x1,y1) in cells of 32 pixels), size, seed, text
 IC={f'f11_sac{i}':(('f11_yurub',0,0,(3,1,13,13)),576,544,23+i,'y_f11_yuru') for i in (1,2)}      # a lock of her hair blew over her cheek and melted: her hair hangs quietly
 # f12_bisiklet: the girl turned her head to her father and then down, both fast. Only her head and her hair are made anew, she looks ahead all the time ; bicycle, way and father stay. She comes nearer: another place in every time cell

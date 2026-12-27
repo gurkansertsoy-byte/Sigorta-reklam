@@ -83,13 +83,23 @@ def dit(c,batch=6,tok=35000):      # reading the model from the disk costs the s
             print('  step %d sigma %.3f %.0fs  mem %.1f'%(i,a,time.time()-t,mem()),flush=True); V=None; np.savez(ck+'.tmp.npz',tags=tags,i=i,**{f'x{q}':l['x'] for q,l in enumerate(L)}); os.replace(ck+'.tmp.npz',ck)
         for j,l in zip(B,L): np.save(f(j,'_z.npy'),l['x'][0,:l['n']].T.reshape(l['shape']))
         print('DIT',tags,'%.0fs'%(time.time()-t0),flush=True); os.remove(ck); return      # one batch at a time: yonet.sh turns it into pictures at once, then comes back for the next
+def coz(c,z,parca=None):
+    """latents -> pictures. In plain f32 the decoder needs twice the memory: a large clip is decoded in two parts, one above the other (or side by side), that share nine cells, and joined softly in the middle of these"""
+    _,_,t,h,w=z.shape; ax=3 if h>=w else 4; n=z.shape[ax]; iki=(hassas()=='f32' and ((t-1)*8+1)*h*w*1024>40e6) if parca is None else parca==2; L=(n+10)//2; P=[(0,L),(n-L,n)] if iki else [(0,n)]; m=None; V=[]
+    for a,b in P:
+        q=np.ascontiguousarray(z[:,:,:,a:b] if ax==3 else z[:,:,:,:,a:b])
+        if m is None: m=c.compile_model(vdec(*q.shape[2:]),'CPU',CFG()); KEEP.clear(); gc.collect()
+        V.append(unpatch(m([q])[0]))
+    if not iki: return V[0]
+    m=None; gc.collect(); y=np.arange(n*32,dtype='f4')+.5; o=(P[1][0]+P[0][1])*16; g=np.clip((y-o)/64+.5,0,1); g=g*g*(3-2*g); T,H,W=V[0].shape[0],h*32,w*32; v=np.zeros((T,H,W,3),'f4'); sl=lambda a,b: (slice(None),slice(a*32,b*32)) if ax==3 else (slice(None),slice(None),slice(a*32,b*32)); sh=(1,-1,1,1) if ax==3 else (1,1,-1,1)
+    for (a,b),q,k in zip(P,V,(1-g,g)): v[sl(a,b)]+=q*k[a*32:b*32].reshape(sh)
+    return v
 def dec(c):
     for j in sorted(bjobs(),key=lambda j:(j['W'],j['H'],j['T'])):
         if sys.argv[2:] and j['n'] not in sys.argv[2:]: continue      # dec name…: only these
         o=f(j,'.npy')
         if os.path.exists(o) or not os.path.exists(f(j,'_z.npy')): continue
-        z=np.load(f(j,'_z.npy')); q=z.shape[2:]; m=c.compile_model(vdec(*q),'CPU',CFG()); KEEP.clear(); gc.collect()
-        t=time.time(); v=unpatch(m([z])[0]); np.save(o,(v*255+.5).astype('u1')); json.dump({a:j[a] for a in('k','x','y','w','W','H','T','fps','st','seed','end','kb')},open(f(j,'.json'),'w')); print('dec',j['n'],v.shape,'%.0fs'%(time.time()-t),flush=True)
+        z=np.load(f(j,'_z.npy')); t=time.time(); v=coz(c,z); np.save(o,(v*255+.5).astype('u1')); json.dump({a:j[a] for a in('k','x','y','w','W','H','T','fps','st','seed','end','kb')},open(f(j,'.json'),'w')); print('dec',j['n'],v.shape,'%.0fs'%(time.time()-t),flush=True)
         os.execv(sys.executable,[sys.executable,*sys.argv])      # a fresh start for every clip: the memory of the last one is free again (the largest clips need nearly all of it)
 if __name__=='__main__':
     c=ov.Core(); dict(enc=enc,dit=dit,dec=dec)[sys.argv[1]](c); print('B'+sys.argv[1].upper()+'DONE',flush=True)
