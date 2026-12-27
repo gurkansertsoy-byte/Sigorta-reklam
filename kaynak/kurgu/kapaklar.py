@@ -16,7 +16,7 @@ C={
 '05-saglik':(lambda: pic('f5_erkek',1.08,dy=-68,sky=(.20,.26,.29)),.8,[tag('SAĞLIK SİGORTASI'),hd(('KENDİNİZ İÇİN DE,',142)),hd(rb('AİLENİZ İÇİN DE.',134),y=618,x=91)],1),
 '06-26-sirket':(lambda: Z.wide(),2.35,[big(*A,392,('TEK ACENTE,',116),rb(f'TAM {Z.N} ŞİRKET',128),x=W/2,align='c',gap=1.12)],0),
 '07-police-yenileme':(lambda: days(),1.55,[tag('TRAFİK VE KASKO'),hd(('POLİÇENİZ',160)),hd(rb('NE ZAMAN BİTİYOR?',118),y=640,x=91)],0),
-'08-kaza-aninda':(lambda: pic('f8_ucgen',dy=-34),.8,[tag('KAYDEDİN, LAZIM OLUR'),hd(('KAZA ANINDA',170)),hd(rb('YAPMANIZ GEREKEN 5 ŞEY',94),y=650,x=91)],1),
+'08-kaza-aninda':(lambda: pic('f8_ucgen',dy=-34),.8,[hd(('KAZA ANINDA',170)),hd(rb('YAPMANIZ GEREKEN 5 ŞEY',94),y=650,x=91)],1),
 '09-dask':(lambda: pic('f9_dagilmis',fx=(fx_dust(.20),)),.8,[tag('ZORUNLU DEPREM SİGORTASI'),hd(('DASK VAR.',180)),hd(rb('PEKİ EŞYALARINIZ?',118),y=655,x=91)],1),
 '10-dogum':(lambda: pic('f10_ip',1.03,dy=-27,sky=(.20,.36,.55)),.8,[tag('GEBELİK VE DOĞUM'),hd(('DOĞUM TEMİNATI',142)),hd(rb('NE ZAMAN ALINIR?',124),y=620,x=91)],1),
 '11-tup-bebek':(lambda: pic('f11_vapur',sky=(.36,.30,.33)),.8,[tag('TÜP BEBEK TEMİNATI'),hd(('TÜP BEBEK TEDAVİSİNİ',116)),hd(rb('SİGORTA KARŞILAR MI?',104),y=594,x=91)],1),

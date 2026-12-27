@@ -64,7 +64,7 @@ Hepsini sınırlara göre saydım: Instagram metni 72 ([kaynak](https://www.firs
 | 5 | Kendiniz, eşiniz, aileniz için sağlık sigortası teklifi alın. | Sağlık Sigortası Teklifi Alın | Muayene, tahlil, yatarak tedavi ve acil sağlık. Tek kişi, çift ya da aile için. |
 | 6 | 26 zile basmayın, tek kapıyı çalın. 26 şirketi karşılaştıralım. | 26 Şirketi Karşılaştırın | Tek acente, tam 26 şirket. İhtiyacınıza uygun teklifi birlikte bulalım. |
 | 7 | Poliçeniz ne zaman bitiyor? Yenilemeden önce bizi arayın. | Poliçeniz Bitmeden Arayın | Yenilemeden önce 26 şirketi karşılaştırın. Son güne bırakmayın. |
-| 8 | Kaza anında 5 adım. Kaydedin, lazım olur. | Kaza Anında Ne Yapmalı? | 5 adımda kaza anı rehberi. Aracınız için kasko teklifi de alabilirsiniz. |
+| 8 | Kaza anında yapmanız gereken 5 şey. | Kaza Anında Ne Yapmalı? | 5 adımda kaza anı rehberi. Aracınız için kasko teklifi de alabilirsiniz. |
 | 9 | DASK binanızı korur. Peki eşyalarınız? | DASK Var, Eşyalarınız Güvende mi? | DASK evin içindeki eşyayı kapsamaz. Deprem teminatlı konut sigortası teklifi alın. |
 | 10 | Doğum teminatı ne zaman alınır? Doğru zamanı birlikte bulalım. | Doğum Teminatı Ne Zaman Alınır? | Bekleme süresi ürüne göre değişir. Şartları önceden birlikte konuşalım. |
 | 11 | Tüp bebek tedavisini sigorta karşılar mı? Sizin için soralım. | Tüp Bebeği Sigorta Karşılar mı? | Bazı sağlık sigortalarına ek primle eklenebilir. Şartları sizin için soralım. |

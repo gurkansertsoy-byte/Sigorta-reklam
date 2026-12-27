@@ -193,7 +193,7 @@ Kaza yaptınız. İlk ne yapmalısınız?
 4️⃣ Tutanağı doldurun, iki taraf da imzalasın
 5️⃣ Sigorta acentenizi arayın
 
-Kaydedin, lazım olur. Ehliyetini yeni alan bir arkadaşınıza da gönderin. 🙏
+Ehliyetini yeni alan bir arkadaşınıza da gönderin. 🙏
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
 Yaralanma varsa ya da taraflar anlaşamıyorsa polisi ya da jandarmayı çağırın.
