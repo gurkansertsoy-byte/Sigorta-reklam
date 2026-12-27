@@ -238,7 +238,6 @@ Sormanız gereken 3 soru:
 Cevaplarını birlikte bulalım. Bize mesaj gönderin.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Doğum teminatı her üründe yoktur; şartlar poliçeye göre değişir.
 Görüntüler yapay zekâ ile oluşturulmuştur.
 
 #doğumteminatı #hamilelik #sağlıksigortası #annebaba #sigortaacentesi
@@ -254,7 +253,6 @@ Her sağlık sigortası karşılamaz. Bazı ürünlere ek primle eklenebilir. Be
 Bu soruları tek tek siz sormayın, sizin için biz soralım. Özel konuşmak isterseniz mesaj gönderin.
 📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
 
-Her üründe yoktur; ek prim, bekleme süresi ve kurum şartı olabilir.
 Görüntüler yapay zekâ ile oluşturulmuştur.
 
 #tüpbebek #tüpbebektedavisi #istanbul #sağlıksigortası #sigortaacentesi
