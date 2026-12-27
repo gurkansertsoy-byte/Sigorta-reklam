@@ -53,12 +53,16 @@ for n_ in 'f4_dukkan f5_muayene f5_dort f5_kontrol f8_ucgen f9_duzen f10_cift f1
 #   name + s: from pure noise ; name + f: from the photo standing still (foto: how much noise is laid over it, bolge.fotodan). Where the description alone did not keep the heads still, only f helps
 def sakin(n,son='s',seed=31,**e):
     q=P.pop(n); [q.pop(k_,None) for k_ in('don','bit','bas','kal','net')]; q.update(txt='y_s_'+n,seed=seed,**e); P[n+son]=q
-def foton(n,s=.909375,**e): sakin(n,'f',st=3,foto=s,**e)
+def foton(n,s=.909375,son='f',**e): sakin(n,son,st=3,foto=s,**e)
 sakin('f5_kontrol'); sakin('f5_cift',bit=26); sakin('f3_aile',bit=44)      # later on he turns to the camera ; later on she turns and looks down
-foton('f5_kadin',.975); foton('f8_ucgen',.975,bit=63)      # at the very end he looks down
-for n_ in 'f5_dort f5_muayene f1_araba f2_cekici f4_dukkan f4_kepenk f9_duzen f10_bebek f10_cift f11_masa f11_vapur f12_cizgi f12_sofra'.split(): foton(n_)
-P['f5_kading']=dict(P['f5_kadinf'],k='-',foto=.909375,seed=33)      # try
-for n_ in 'f1_araba f12_cizgi f12_sofra f11_vapur f10_bebek f4_dukkan f11_masa'.split(): P[n_+'g']=dict(P[n_+'f'],k='-',foto=.975,seed=35)      # try: a little more life
+foton('f8_ucgen',.975,bit=63)      # at the very end he looks down
+for n_ in 'f5_dort f5_muayene f2_cekici f4_kepenk f9_duzen f10_cift'.split(): foton(n_)
+# name + g: second try, another seed and mostly foto .975: with .909375 these scenes stood almost as still as the photo
+foton('f5_kadin',son='g',seed=33)      # with .975 she closed her eyes for a second
+foton('f1_araba',.975,'g',seed=35,bit=46)      # then a gust blows her hair about
+foton('f12_cizgi',.975,'g',seed=35,bit=50)      # then the father turns away
+foton('f12_sofra',.975,'g',seed=35); foton('f10_bebek',.975,'g',seed=35); foton('f11_vapur',.975,'g',seed=35)
+foton('f11_masa',.975,'g',seed=35); foton('f4_dukkan',.975,'g',seed=35,bit=60,ters=True)      # backwards: she listens to the old man, then she begins to smile
 # a small part of a finished clip that went wrong is made anew, everything around it is given (icyama.py): name -> (clip, column, row, (x0,y0,x1,y1) in cells of 32 pixels), size, seed, text
 IC={f'f11_sac{i}':(('f11_yurub',0,0,(3,1,13,13)),576,544,23+i,'y_f11_yuru') for i in (1,2)}      # a lock of her hair blew over her cheek and melted: her hair hangs quietly
 # f12_bisiklet: the girl turned her head to her father and then down, both fast. Only her head and her hair are made anew, she looks ahead all the time ; bicycle, way and father stay. She comes nearer: another place in every time cell
@@ -66,7 +70,7 @@ BAS_=[(x0-1,y0-2,x1-1,y1-2) for x0,y0,x1,y1 in ((10,5,19,21),(9,5,18,21),(8,5,18
 IC.update({f'f12_bas{i}':(('f12_bisiklet',1,2,BAS_),704,768,40+i,'y_s_f12_bisiklet') for i in (1,2)})
 YER_=dict(f11_yurub=(150,845,1.1),f12_bisiklet=(0,714,1188/1088))      # where the clip lies on the plate: x, y, size of its pixels
 for n_,(ic_,W_,H_,s_,t_) in IC.items(): x_,y_,m_=YER_[ic_[0]]; P[n_]=dict(k='-',x=round(x_+ic_[1]*32*m_,1),y=round(y_+ic_[2]*32*m_,1),w=round(W_*m_,1),W=W_,H=H_,T=73 if n_[:3]=='f11' else 65,seed=s_,st=4,txt=t_,end=0,kb=(0,0),ic=ic_)
-for n_,f_ in (('f12_basa',.909375),('f12_basb',.725)): P[n_]=dict(P['f12_bas2'],st=3,foto=f_,yol='f12_basyol',seed=43)      # f12_bas1, f12_bas2: she still turned to her father. Here the model starts from her head of the photo on her moving body (basyol.py)
+P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)      # f12_bas1, f12_bas2: she still turned to her father. Here the model starts from her head of the photo on her moving body (basyol.py) and only finishes it; with foto .725 a trace of the old helmet came back
 
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"

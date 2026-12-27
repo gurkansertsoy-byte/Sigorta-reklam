@@ -137,11 +137,14 @@ def _key(i):
     t=i/FPS; S=FILM.shots; n=[k for k,h in enumerate(S) if h[0]<=t+1e-6][-1]; return CODE[0]+''.join(CODE[1][k] for k in range(max(0,n-1),min(len(S),n+2)) if k==n or (k<n and t-S[n][0]<.5) or (k>n and S[k][0]-t<.5))
 def _wait():
     import sys; sys.path.append('/opt/ad/src'); import parca; return {v['k'] for k,v in parca.P.items() if not os.path.exists(f'/opt/ad/clip/{k}_60.npy')}      # photos still waiting for their moving parts are not worth keeping
+def _klip(p):
+    """the kept picture shows just the clips its photos have today (a photo may have got a clip with another name while the old one is still on the disk)"""
+    import sys; sys.path.append('/opt/ad/src'); import parca; B={n for n in p if n[:2]=='b_'}; return not B or B=={'b_'+a for a,q in parca.P.items() if q['k'] in p}
 def _w(i):
     b=f'{FC}{FILM.name}/{i:04d}'
     try:
         k=json.load(open(b+'.k'))
-        if k['c']==_key(i) and all(_st(n)==v for n,v in k['p'].items()):
+        if k['c']==_key(i) and _klip(k['p']) and all(_st(n)==v for n,v in k['p'].items()):
             a=cv2.imread(b+'.jpg')
             if a is not None: return a[:,:,::-1].tobytes()
     except (OSError,ValueError): pass
