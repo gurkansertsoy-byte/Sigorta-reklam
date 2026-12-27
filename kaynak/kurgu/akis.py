@@ -54,6 +54,29 @@ class Teker:
     def put(s,a,t,obtu=.55):
         N=s.N; L=max(1,int(abs(s.w)/60*obtu/(2*np.pi)*N)); d=cv2.blur(np.hstack([s.des]*3),(L,1))[:,N:2*N]; k=s.w*t/(2*np.pi)*N; X=np.mod(s.th/(2*np.pi)*N-k,N).astype('f4'); Y=(s.r/1.05*95).astype('f4'); d=np.hstack([d,d[:,:2]]); g=cv2.remap(d,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); X0=np.mod(s.th/(2*np.pi)*N,N).astype('f4'); b=cv2.remap(np.hstack([s.sab,s.sab[:,:2]]),X0,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         y0,x0=max(0,s.y0),max(0,s.x0); q=a[y0:s.y0+s.n,x0:s.x0+s.n]; oy,ox=y0-s.y0,x0-s.x0; h,w=q.shape[:2]; m=s.m[oy:oy+h,ox:ox+w]; q[:]=q*(1-m)+np.clip(g+b,0,1)[oy:oy+h,ox:ox+w]*m
+class Jant:
+    """a deep lorry rim seen at an angle: the disc with its ring of holes lies further in than the bright edge. The edge and its light stay, only the ring of holes goes round.   c,rx,ry: the disc, ag: (middle, half width, half height) of the opening it is seen through, n: holes, rd,dr: radius of the ring and of a hole (disc = 1), yon: where the lane lines meet"""
+    def __init__(s,a,c,rx,ry,ag,xv,yh,n=10,rd=.76,dr=.115,gob=.46,v=22.,R=.5,koyu=.20):
+        el=lambda q,x,y,U,V: np.stack([U-q[0],V-q[1]],-1)@np.linalg.inv(np.stack([[x,x*(yh-q[1])/(xv-q[0])],[0.,-y]],1)).T; B=int(max(rx,ry))+4; s.x0,s.y0=int(c[0])-B,int(c[1])-B; s.n=2*B+1; U,V=np.meshgrid(np.arange(s.n)+s.x0,np.arange(s.n)+s.y0); d=el(c,rx,ry,U,V); r=np.hypot(d[...,0],d[...,1]); th=np.arctan2(d[...,1],d[...,0]); o=np.hypot(*np.moveaxis(el(ag[0],ag[1],ag[2],U,V),-1,0))
+        px=1./min(rx,ry); s.m=(np.clip((1.-r)/(2.2*px)+.5,0,1)*np.clip((1.-o)/(2.2/min(ag[1],ag[2]))+.5,0,1)).astype('f4'); u=np.zeros((s.n,s.n,3),'f4'); y0,x0=max(0,s.y0),max(0,s.x0); q=a[y0:s.y0+s.n,x0:s.x0+s.n]; oy,ox=y0-s.y0,x0-s.x0; u[oy:oy+q.shape[0],ox:ox+q.shape[1]]=q; ok=(s.m>.95)&(V<a.shape[0]-1)
+        # the disc without its holes: for every radius the colour of its plain places, a little lighter where the photo is lighter
+        l=u.mean(2); K=np.linspace(0,1.,26); P=np.zeros((26,3)); W=np.zeros(26)
+        for i,k in enumerate(K):
+            e=ok&(np.abs(r-k)<.05)
+            if e.sum()<12: continue
+            z=l[e]; g=z>=np.percentile(z,50 if k>gob else 30); P[i]=u[e][g].mean(0); W[i]=1
+        i=np.where(W>0)[0]; P=np.stack([np.interp(K,K[i],P[i,j]) for j in range(3)],1); P=cv2.GaussianBlur(P.astype('f4'),(0,0),sigmaX=.01,sigmaY=1.1,borderType=cv2.BORDER_REPLICATE); b=np.stack([np.interp(r,K,P[:,j]) for j in range(3)],-1); e=ok&(r>gob)&(l>b.mean(2)*.6); A=np.stack([np.ones(e.sum()),np.cos(th[e]),np.sin(th[e])],1); w=np.linalg.lstsq(A,l[e]/b.mean(2)[e],rcond=None)[0]; s.b=(b*np.clip(w[0]+w[1]*np.cos(th)+w[2]*np.sin(th),.6,1.5)[:,:,None]).astype('f4')
+        s.r,s.th=r,th; s.N=n; s.rd,s.dr=rd,dr; s.w=v/R; s.ko=koyu
+    def put(s,a,t,obtu=.55):
+        p=2*math.pi/s.N; k=720; f=np.arange(k)/k*p; L=max(1,int(round(s.w/60*obtu/p*k))); h=np.zeros_like(s.r)
+        # share of the open shutter in which a hole stands over the place: the hole is round, so its width depends on the distance from the middle of the ring
+        g=np.sqrt(np.clip(s.dr**2-(s.r-s.rd)**2,0,None))/s.rd; x=np.mod(s.th-s.w*t+p/2,p)-p/2; e=.05
+        for j in range(-2,3): y=x+j*p; lo,hi=np.maximum(-g,y),np.minimum(g,y+s.w/60*obtu); h+=np.clip(hi-lo,0,None)
+        h=np.clip(h/(s.w/60*obtu),0,1); h=gb(h.astype('f4'),.8)[:,:,None]; o=s.b*(1-h)+s.b*s.ko*h; y0,x0=max(0,s.y0),max(0,s.x0); q=a[y0:s.y0+s.n,x0:s.x0+s.n]; oy,ox=y0-s.y0,x0-s.x0; H,W=q.shape[:2]; m=s.m[oy:oy+H,ox:ox+W,None]; q[:]=q*(1-m)+o[oy:oy+H,ox:ox+W]*m
+class Sabit:
+    """an even colour in its place, such as the beam of a guard rail, which looks the same all along the road"""
+    def __init__(s,m,renk): ys,xs=np.where(m>.003); s.y0,s.y1,s.x0,s.x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; s.m=m[s.y0:s.y1,s.x0:s.x1][:,:,None]; s.r=np.array(renk,'f4')
+    def put(s,a,t): q=a[s.y0:s.y1,s.x0:s.x1]; q[:]=q*(1-s.m)+s.r*s.m
 class Direk:
     """posts of the guard rail (every `ara` metres on an upright plane beside the road) that run past ; m: where they are seen (below the beam), ac: across of the rail"""
     def __init__(s,m,z,ac,v=22.,en=.13,ara=4.,renk=(.42,.43,.42),guc=.9,obtu=.55,faz=0.):
@@ -71,11 +94,20 @@ class Cam:
     def put(s,a,t):
         Y,X=np.mgrid[s.y0:s.y1,s.x0:s.x1].astype('f4'); n=cv2.remap(np.pad(s.t,((0,2),(0,2)),mode='wrap'),np.mod(X-s.yon[0]*t,1024),np.mod(Y-s.yon[1]*t,1024),cv2.INTER_LINEAR)[:,:,None]; q=a[s.y0:s.y1,s.x0:s.x1]; q[:]=q+s.m*s.g*np.clip(n+.4,0,2.5)*s.r*(1-.5*q)
 class Manzara:
-    """hills far behind the vehicle: everything lies Z0 metres away and gets smaller towards the vanishing point while the camera drives on.   P,al: wide picture and its outline against the sky (plate pixels; its corner (0,0) lies at `kose` when t=0), gok: the sky alone, m: where the landscape is seen"""
+    """hills far behind the vehicle: everything lies Z0 metres away, gets smaller towards the vanishing point while the camera drives on, or slides past when it looks to the side.   P,al: wide picture and its outline against the sky (plate pixels; its corner (0,0) lies at `kose` when t=0), gok: the sky alone, m: where the landscape is seen"""
     def __init__(s,m,P,al,gok,z,kose,Z0=600.,v=22.):
-        ys,xs=np.where(m>.003); s.y0,s.y1,s.x0,s.x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; k=np.s_[s.y0:s.y1,s.x0:s.x1]; s.m=m[k][:,:,None]; s.g=gok[k]; s.P=np.dstack([P*al[:,:,None],al]).astype('f4'); s.z,s.k,s.Z,s.vz=z,kose,Z0,v*z.c; s.Y,s.X=[q.astype('f4') for q in np.mgrid[s.y0:s.y1,s.x0:s.x1]]
+        ys,xs=np.where(m>.003); s.y0,s.y1,s.x0,s.x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; k=np.s_[s.y0:s.y1,s.x0:s.x1]; s.m=m[k][:,:,None]; s.g=gok[k]; s.P=np.dstack([P*al[:,:,None],al]).astype('f4'); s.z,s.k,s.Z,s.vz,s.vx=z,kose,Z0,v*z.c,v*z.s*z.f; s.Y,s.X=[q.astype('f4') for q in np.mgrid[s.y0:s.y1,s.x0:s.x1]]
     def put(s,a,t):
-        q=(s.Z+s.vz*t)/s.Z; z=s.z; o=cv2.remap(s.P,(z.xv+(s.X-z.xv)*q-s.k[0]).astype('f4'),(z.yh+(s.Y-z.yh)*q-s.k[1]).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); al=np.clip(o[:,:,3:],0,1); o=s.g*(1-al)+o[:,:,:3]; r=a[s.y0:s.y1,s.x0:s.x1]; r[:]=r*(1-s.m)+o*s.m
+        q=(s.Z+s.vz*t)/s.Z; z=s.z; o=cv2.remap(s.P,(z.cx+(s.X-z.cx)*q-s.vx*t/s.Z-s.k[0]).astype('f4'),(z.yh+(s.Y-z.yh)*q-s.k[1]).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); al=np.clip(o[:,:,3:],0,1); o=s.g*(1-al)+o[:,:,:3]; r=a[s.y0:s.y1,s.x0:s.x1]; r[:]=r*(1-s.m)+o*s.m
+class Arka:
+    """the landscape behind the vehicle on a layer of its own, a little out of focus (sig) ; m: where it is seen, gok: the sky carried on behind everything, P: hills, fields, trees, made for the whole width"""
+    def __init__(s,m,gok,P,sig=3.): ys,xs=np.where(m>.003); s.y0,s.y1,s.x0,s.x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; s.m=m[s.y0:s.y1,s.x0:s.x1][:,:,None]; s.g=gok; s.P=P; s.s=sig
+    def put(s,a,t):
+        b=s.g.copy(); [p.put(b,t) for p in s.P]; B=int(4*s.s)+1; y0,y1=max(0,s.y0-B),min(CH_,s.y1+B); b=gb(b[y0:y1],s.s)[s.y0-y0:s.y1-y0,s.x0:s.x1]; q=a[s.y0:s.y1,s.x0:s.x1]; q[:]=q*(1-s.m)+b*s.m
+def gokyuzu(a,ok,y1,y2,kis=None,us=((0,0),(1,0),(2,0),(0,1),(1,1)),esik=.055):
+    """the photo's own sky carried on behind hills and vehicle.   ok: where the sky is surely seen, y1,y2: rows that are worked out, kis: from this row on the colour stays, us: powers of (row, column) of the soft gradient"""
+    h,w=y2-y1,a.shape[1]; q=a[y1:y2]; Y,X=np.mgrid[y1:y2,0:w].astype('f8')/1000.; Y=np.minimum(Y,kis/1000.) if kis else Y; o=ok[y1:y2]>.5; yy,xx=np.where(o); i=np.random.default_rng(1).choice(len(yy),min(60000,len(yy)),False); M=lambda y,x: np.stack([y**p*x**r for p,r in us],-1); A=M(Y[yy[i],xx[i]],X[yy[i],xx[i]])
+    G=(M(Y,X)@np.stack([np.linalg.lstsq(A,q[yy[i],xx[i],c],rcond=None)[0] for c in range(3)],1)).astype('f4'); k=(o&(np.abs(gb(q,1.)-G).max(2)<esik)).astype('u1'); k=cv2.erode(cv2.morphologyEx(k,cv2.MORPH_OPEN,np.ones((9,9),'u1')),np.ones((7,7),'u1')).astype('f4'); v=np.clip(gb(k,8)*2.2-.2,0,1)[:,:,None]; s=a.copy(); s[y1:y2]=np.clip(dolgu(q,k,8.)*v+G*(1-v),0,1); s[y2:]=s[y2-1:y2]; return s
 class Cali:
     """bushes and grass close behind the guard rail, on an upright plane beside the road ; they rush past, blurred by the open shutter.   ac: across, yuk: (height of the top edge above the road, how much it goes up and down), renk: dark and light colour, taban: brightness at the foot"""
     def __init__(s,m,z,ac,v=22.,renk=((.05,.075,.03),(.20,.26,.10)),yuk=(1.6,.5),obtu=.55,seed=21,taban=.7,mm=.02):

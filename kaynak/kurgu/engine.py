@@ -131,7 +131,7 @@ def _code(film):
         q=hashlib.sha1()
         for p in L: q.update(open(p,'rb').read() if p.endswith(('.py','.json')) else str((os.stat(p).st_mtime_ns,os.stat(p).st_size)).encode() if os.path.exists(p) else b'-')
         return q.hexdigest()
-    C='/opt/ad/comp/'; I='/opt/ad/img/'; ek={'carp(':lambda: dosya(C+'carpis.py',C+'kazalar.py',*sorted(q for q in glob.glob(I+'k[128]_*') if not q.endswith('_asama.npz'))),'fold(':lambda: dosya(C+'sahne8.py',C+'telefon.py',*sorted(glob.glob(I+'y8_*')+glob.glob('/opt/ad/out/fold/*.png'))),'yolda(':lambda: dosya(C+'sahne13.py',C+'akis.py',*sorted(glob.glob('/opt/ad/sets/f13_*.npy'))),'tutanak(':lambda: dosya(C+'sahne8.py',C+'yazi.py',C+'tutanak.json',*sorted(glob.glob(I+'y8_form*')))}
+    C='/opt/ad/comp/'; I='/opt/ad/img/'; ek={'carp(':lambda: dosya(C+'carpis.py',C+'kazalar.py',*sorted(q for q in glob.glob(I+'k[128]_*') if not q.endswith('_asama.npz'))),'fold(':lambda: dosya(C+'sahne8.py',C+'telefon.py',*sorted(glob.glob(I+'y8_*')+glob.glob('/opt/ad/out/fold/*.png'))),'yolda(':lambda: dosya(C+'sahne13.py',C+'akis.py',I+'f13_tepe_11.png',*sorted(glob.glob('/opt/ad/sets/f13_*.npy'))),'tutanak(':lambda: dosya(C+'sahne8.py',C+'yazi.py',C+'tutanak.json',*sorted(glob.glob(I+'y8_form*')))}
     return h.hexdigest(),[hashlib.sha1((x+''.join(f() for k,f in ek.items() if k in x)).encode()).hexdigest()[:12] for x in E]
 def _key(i):
     t=i/FPS; S=FILM.shots; n=[k for k,h in enumerate(S) if h[0]<=t+1e-6][-1]; return CODE[0]+''.join(CODE[1][k] for k in range(max(0,n-1),min(len(S),n+2)) if k==n or (k<n and t-S[n][0]<.5) or (k>n and S[k][0]-t<.5))

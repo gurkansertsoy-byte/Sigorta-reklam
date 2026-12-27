@@ -4,11 +4,16 @@ from akis import *
 K=1.65; KAY=[0]; o_=lambda L,k=K: [(x*k,y*k+KAY[0]) for x,y in L]; P_=lambda L,s=1.2: poli([o_(l) for l in L] if isinstance(L[0],list) else o_(L),s)
 YESIL=(.33,.40,.17)
 def plaka(n): return np.clip(np.load(f'/opt/ad/sets/{n}.npy').astype('f4')[:CH_],0,1)
-def yol(a,m,z,v,serit,sil,ref,s=3.5,genis=46.,yak=70.,sol=.55,**k):
+def yol(a,m,z,v,serit,sil,ref,s=3.5,genis=46.,yak=70.,sol=.55,duz=False,**k):
     """asphalt with the lorry's own shadow but without lines (sil) and stains, then the streaming one ; ref: a bright place on the asphalt (720 pixels), there the paint has its full colour.   Further than `yak` pixels from the lorry the light is only a wide, even gradient: patches that stand still would not belong to a road that runs"""
     ok=(1-cv2.dilate(P_(sil,.8),np.ones((9,9),'u1')))*(m>.985); b=dolgu(a,ok,s); d=cv2.distanceTransform((m>.5).astype('u1'),cv2.DIST_L2,5); x,y=int(ref[0]*K),int(ref[1]*K)+KAY[0]
-    w=np.clip((d-yak*.35)/yak,0,1); w=gb((w*w*(3-2*w)).astype('f4'),14); g=dolgu(a,ok*(d>yak*.6),genis); l=g.mean(2,keepdims=True); c=np.median(g[(m>.98)&(d>yak)],0); g=l*(sol*c/c.mean()+(1-sol)*g/np.maximum(l,1e-3)); b=b*(1-w[:,:,None])+g*w[:,:,None]
+    w=np.clip((d-yak*.35)/yak,0,1); w=gb((w*w*(3-2*w)).astype('f4'),14); g=dolgu(a,ok*(d>yak*.6),genis); g=egri(g,(m>.98)&(d>yak*.6)) if duz else g; l=g.mean(2,keepdims=True); c=np.median(g[(m>.98)&(d>yak)],0); g=l*(sol*c/c.mean()+(1-sol)*g/np.maximum(l,1e-3)); b=b*(1-w[:,:,None])+g*w[:,:,None]
     b=a*(1-m[:,:,None])+b*m[:,:,None]; r=Akis(a,m,z,v,serit=serit,out=b,**k); r.ref=float(b[y-20:y+20,x-20:x+20].mean()); return r
+def egri(g,ok):
+    """one soft gradient over the whole road: no light or dark patch of the photo is left"""
+    Y,X=np.mgrid[0:CH_,0:CW_].astype('f4')/1000.; B=lambda y,x: np.stack([np.ones_like(y),y,x,y*y,x*y,x*x],-1); yy,xx=np.where(ok); i=np.random.default_rng(2).choice(len(yy),min(40000,len(yy)),False); A=B(Y[yy[i],xx[i]],X[yy[i],xx[i]]); q=g[yy[i],xx[i]]; w=np.ones(len(i))
+    for _ in range(6): c=np.linalg.lstsq(A*w[:,None],q*w[:,None],rcond=None)[0]; r=np.abs(q-A@c).mean(1); w=1/(1+(r/.012)**2)
+    o=(B(Y,X)@c).astype('f4'); return np.clip(o,q.min(0),q.max(0))
 def cimen(a,m,z,v,s=5.,gren=.05,leke=.07,sil=None): ok=(m>.985)*(1. if sil is None else 1-P_(sil,1.)); b=dolgu(a,ok.astype('f4'),s); return Akis(a,m,z,v,out=a*(1-m[:,:,None])+b*m[:,:,None],gren=gren,leke=leke)
 # ---------- 2.5-5.0: close, from the front
 ON_YOL=[(0,1096),(20,1086),(40,1076),(60,1067),(77,1061),(80,1076),(86,1084.5),(95,1088),(140,1090),(146,1093),(150,1100),(158,1107),(176,1109.5),(240,1106),(340,1102),(400,1101),(442,1097),(451,1109),(460,1118),(475,1122),(493,1123),(501,1116),(507,1100),(510,1084),(510,1068),(532,1068),(532,1036),(545,1019),(560,1002),(572,1003.5),(603,1003),(609,990),(613,975),(615,954),(622,954),(620,930),(615,890),(612,874),(664,871),(671,868),(676,856),(682,862),(689,862),(720,842),(720,1280),(0,1280)]
@@ -19,6 +24,32 @@ def on13(a,v=22.):
     A.append(cimen(a,g,z,v)); A.append(Direk(P_([(-1,1013),(78,984),(78,1008),(-1,1041)],.8),z,-6.55,v,renk=(.33,.34,.32),guc=.8))
     A.append(yol(a,m,z,v,[(-4.78,.15,None),(-1.02,.15,(4.5,13.5,2.))],[[(-6,1160),(128,1086),(152,1094),(-6,1196)],[(592,1290),(664,1126),(704,1130),(638,1290)]],(300,1170)))
     A.append(Teker(a,(497*K,1043*K+D),13.5*K,47*K,858*K,yh,v=v)); KAY[0]=0; return A
+# ---------- 7.5-10: the trailer, seen from the front of its lower deck ; the plate of this photo sits 412 pixels lower (tabak13.py kay=412)
+DOR_TAR=[[(-1,705),(79.3,705),(79,732.6),(70.5,734),(62.5,740),(57,749),(55,752),(-1,752)],[(112,705),(142.3,705),(142.6,740),(140,742),(138,748),(137.8,790.6),(97.8,793.2),(97.3,790.5),(101,782),(104.2,774),(106,757),(104.2,740.5),(101,733),(102.6,728),(107,714.5),(110.5,705)],[(96.2,705),(101.5,705),(97.2,721),(96.2,723)],
+ [(164,705),(166.4,705),(172,719.5),(164.8,737)],[(166,755),(174,734),(180,753.5),(178.7,760),(178.3,787),(166,788.7)],[(192.4,705),(267.5,705),(262,707),(255,711),(247,714.3),(242.3,722),(240.3,730),(235.8,738),(233.5,747),(233.2,770),(234.8,779),(237.8,782.8),(222,785),(209,786.6),(205.4,771),(202.4,758),(196.4,734),(192.4,718)],
+ [(628.4,712.3),(637.2,712.3),(636.9,726.8),(628.8,726.8)],[(628.9,731.2),(637,731.2),(637.3,763.5),(630.5,765.5)],[(656,712.3),(659.4,712.3),(659.8,726),(656.4,726)],[(664.9,712),(721,712),(721,754.2),(667.2,761.6),(665.2,761.6)],[(667.7,778.8),(721,770.5),(721,790.3),(668.8,800)]]
+DOR_YOL=[(280,905),(290,897),(303,890),(312,887),(316,893),(330,898.5),(350,899),(362,894),(368,886),(373,885.5),(380,893),(395,896),(420,894),(428,890),(436,889.7),(452,885.8),(480,879.3),(497,875),(512,879),(540,878),(542,888),(547,897),(570,900),(595,903.8),(601,901),(606,896),(620,895),(627,888.7),(631.3,873),(633,852),(633.6,837.2),(664,837.2),(668.2,833),(668.8,801),(695,795.7),(721,790.5),(721,1281),(250,1281),(250,1031),(258,1015),(264,995),(267.4,981.4),(285.2,981.4),(283.4,960),(278.4,925)]
+DOR_CIZ=[[(630,911),(680,880),(702,880),(702,890),(658,914),(630,914)],[(664,806),(724,788),(724,804),(664,817)],[(-4,1165),(214,1078),(250,1082),(250,1092),(-4,1204)]]
+def dorse13(a,v=22.):
+    KAY[0]=D=412; yh=712*K+D; z=Zemin(1100*K,1.95,1103*K,yh); zt=Zemin(1100*K,1.95,1103*K,703*K+D); m=P_(DOR_YOL,1.1); g=np.clip(sum(P_(l,.7) for l in DOR_TAR),0,1); A=[]
+    A.append(Titre(P_([(-60,120),(330,120),(735,500),(735,828),(560,828),(450,872),(300,872),(270,846),(120,846),(-60,850)],14)*(1-m)*(1-g),.9,.6))
+    A.append(cimen(a,g*(P_([(-1,690),(721,690),(721,768),(300,800),(-1,800)],0)>.5),zt,v)); A.append(Akis(a,g*(P_([(666,769),(722,769),(722,802),(666,802)],0)>.5),z,v,out=dolgu(a,(g>.98).astype('f4'),4.),gren=.16,leke=.16)); A.append(Direk(P_([(667.5,777.8),(721,769.6),(721,785),(668.5,793)],.6),z,-8.75,v,renk=(.62,.63,.58),guc=.8))
+    A.append(yol(a,m,z,v,[(-3.81,.15,(4.5,13.5,1.5)),(-7.28,.16,None)],DOR_CIZ,(560,985)))
+    e=lambda x,y: (x*K,y*K+D); A+=[Jant(a,e(116,980),21*K,43.6*K,(e(133.3,981.8),27.4*K,58.*K),1103*K,yh,v=v),Jant(a,e(206.5,954),16*K,37.1*K,(e(232.8,955),20.6*K,49.*K),1103*K,yh,v=v)]; KAY[0]=0; return A
+# ---------- 10-13.75: the new cars on the trailer, the camera travels with them and looks back
+ARA_FON=[(-1,-1),(721,-1),(721,725.5),(682.5,723.5),(685.5,700),(685,682.5),(681,670),(677,650),(673.7,637.5),(663.7,625),(655,608.7),(645,597),(635,591.5),(625,589),(610,588),(572,585.7),(535,584),(500,585),(477,587),(467,590.5),(460,591.5),(435,588.7),(410,586),(385,584),(360,582.5),(300,583),(250,582),(200,582),(150,583.7),(125,585.7),(110,588.7),(97,593.5),(75,601),(50,616),(25,638.7),(12,651),(-1,663)]
+ARA_TEPE=[(-1,398),(50,418),(100,425),(150,447),(230,466),(300,455),(350,452),(400,472),(450,495),(500,492),(550,517),(600,537),(640,532),(680,529),(721,542),(721,-1),(-1,-1)]
+ARA_YOL=[(330,1281),(332,1246),(420,1146),(497,1060),(560,1052),(600,1056),(622,1056),(634,1048),(643,1022),(647,985),(657,984),(664,960),(667,920),(668,888),(700,882),(721,876),(721,1281)]
+def arac13(a,v=22.,tepe=None,h=2.5):
+    yh=612*K; z=Zemin(1100*K,h,870*K,yh); f=P_(ARA_FON,1.1); A=[]; Y,X=np.mgrid[0:CH_,0:CW_].astype('f4')
+    gok=gokyuzu(a,P_(ARA_TEPE,0.),int(150*K),int(640*K),kis=575*K); P,al,kose=tepe if tepe is not None else tepe13(ufuk=548.,genis=1080.,sol=-300.,ton=(1.25,1.25,1.0),sis=(.52,(.66,.72,.76))); L=[Manzara(np.ones((CH_,CW_),'f4')*((Y>430*K)&(Y<yh+8)),P,al,gok,z,kose,2600.,v)]
+    u=np.clip((Y-yh)/(110*K),0,1)[:,:,None]; ot=np.array((.47,.54,.33),'f4')*(1-u)+np.array((.31,.41,.15),'f4')*u; yer=((Y>yh+1)&(Y<760*K)).astype('f4'); L.append(Akis(a,yer,z,v,out=ot,gren=.10,leke=.10))
+    L.append(Cali(((Y>470*K)&(Y<700*K)&(X<840*K)).astype('f4'),z,-38.,v,renk=((.06,.10,.04),(.27,.34,.13)),yuk=(4.,2.3),mm=.06))
+    # behind the lorry: verge, guard rail, hard shoulder with its line
+    kenar=lambda ac,dh: [z.res(q,ac,dh) for q in np.geomspace(8,900,60)]; L.append(Akis(a,poli(kenar(-6.6,0)+[(870*K,1300*K),(400*K,1300*K)],.8)*yer,z,v,serit=[(-4.3,.16,None)],out=np.broadcast_to(np.array((.45,.45,.46),'f4'),a.shape).copy())); L[-1].ref=.45
+    ray=poli(kenar(-6.9,.78)+kenar(-6.9,.46)[::-1],.6)*(X>560*K); L.append(Sabit(ray,(.60,.62,.64)))
+    A.append(Arka(f,gok,L,2.6)); m=P_(ARA_YOL,1.6); w=np.clip(cv2.distanceTransform((m>.5).astype('u1'),cv2.DIST_L2,5)/(130*K),0,1); w=gb((w*w*(3-2*w)).astype('f4'),12)[:,:,None]*m[:,:,None]; a=a*(1+1.1*w)+.05*w      # the photo has the road beside the trailer almost black: open shade is lighter
+    A.append(yol(a,m,z,v,[(-.80,.15,(4.5,13.5,3.)),(2.9,.15,None)],[[(610,1290),(700,1080),(726,1030),(726,1290)],[(600,1190),(690,1190),(690,1260),(600,1260)]],(560,1180),duz=True)); return A
 # ---------- 13.75-17.5: the whole lorry from the side, evening ; measured on the picture as it was made (cab on the right), then mirrored: the guard rail is on the lorry's right, as in Türkiye
 AY=lambda L: [(719-x,y) for x,y in L]
 YAN_YOL=[(0,905),(20,907),(40,909.5),(72,909.5),(73,919.5),(96,919.5),(96,929.5),(104,932),(107,939),(112,944.5),(119,947),(128,945.5),(140,946),(147,947),(153,951),(162,953.5),(172,952),(180,949),(240,953),(320,962),(330,970),(340,975.5),(350,977.5),(360,974),(366,966),(372,962),(380,962),(430,969),(452,971),(461,978),(468,977),(472,980),(476,986),(484,993.5),(494,999.5),(505,1001.5),(517,998),(526,990),(532,982),(540,976),(575,976),(580,981),(612,981),(622,973),(632,967),(650,963.5),(670,966.5),(700,972),(720,975.5),(720,1281),(0,1281)]
@@ -31,6 +62,7 @@ YAN_FON=[
  [(413,723.4),(440,721),(477.6,717),(478.4,738.6),(470,737),(465,737.2),(462,740),(459.5,746),(458,755),(456,760),(454,766),(452.7,772.6),(413,770.3)],
  [(414,776.5),(452,779),(451,785),(450,800),(449.4,820),(449,840),(448.4,867.6),(431,867.4),(433,861),(433.5,852),(434.6,846),(435,838),(433,830),(430,823),(424,815),(419,810),(415.8,807),(415,790)],
  [(494.6,700),(720.5,640),(720.5,894),(672,890.5),(671.6,872),(670,864),(667.5,858),(665.4,857.5),(664.6,848),(662,845),(660,830),(658.4,812),(657.2,798.5),(658.6,797),(658.4,795),(656,791),(655,789.5),(653,786),(649,779),(643,772.5),(635,767.4),(625,763.8),(615,760.8),(600,758.3),(585,755.8),(570,752.4),(550,749.4),(530,746.4),(510,743.8),(494.6,741.4)],
+ [(82.7,694),(77.7,690),(69,687.5),(60.2,687.5),(60.2,697.5),(65.2,709),(67.2,708.8),(67.6,706.9),(69.2,702.9),(72.5,700),(76.5,697.8),(80.2,695.6)],[(67.2,709),(66.5,711.5),(64.4,717.5),(62.5,723.8),(61.2,727.5),(71.5,726.5),(69.6,722.8),(68.4,719.4),(67.6,715)],
  [(100,855.8),(127,856),(131,860.4),(98.6,861)],[(376,859.6),(397.4,857.6),(397.4,863.6),(373,865.6)]]
 YAN_ALT=[[(-2,885.5),(43,885.5),(44,890),(40,892),(40,908),(20,905.5),(-2,903.5)],[(670,921.5),(720.5,924.5),(720.5,973),(700,969.5),(668,963.5),(669.5,955),(668,940),(669,930)]]      # grass under the beam of the guard rail
 # ---------- 0-2.5: the lorry comes along the motorway, open fields behind it
@@ -44,14 +76,15 @@ def yol13(a,v=22.):
     A.append(Direk(P_([(-1,913),(106,895.5),(107,909),(-1,926)],.7),z,-12.3,v,renk=(.33,.34,.32),guc=.8)); A.append(Direk(P_([(660,809.5),(720.5,800),(720.5,804),(660,815)],.5),z,-12.3,v,guc=.5))
     A.append(yol(a,m,z,v,[(-8.36,.16,None),(-4.70,.15,(4.5,13.5,0.)),(-.72,.16,None)],YOL_CIZ,(330,1140)))
     A+=[Teker(a,(343*K,933*K),13*K,28*K,860*K,772*K,v=v),Teker(a,(447.5*K,898*K),8.2*K,22*K,860*K,772*K,v=v),Teker(a,(471.5*K,890.5*K),7*K,21*K,860*K,772*K,v=v)]; return A
-def tepe13(yol='/opt/ad/img/f13_tepe_11.png',ufuk=722.,genis=1010.,ton=None):
-    """the evening hills on their own: colour, outline against the sky and where the picture lies.   ufuk: where the middle of the skyline comes to lie (720 pixels), genis: width of the picture (720 pixels)"""
+def tepe13(yol='/opt/ad/img/f13_tepe_11.png',ufuk=722.,genis=1010.,ton=None,sis=None,sol=-160.):
+    """the evening hills on their own: colour, outline against the sky and where the picture lies.   ufuk: where the middle of the skyline comes to lie, genis: width of the picture, sol: its left edge (720 pixels)"""
     b=cv2.imread(yol)[:,:,::-1].astype('f4')/255; k=genis*K/b.shape[1]; b=cv2.resize(b,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC if k>1 else cv2.INTER_AREA); h,w=b.shape[:2]; l=gb(b,1.2)
     # sky: everything from the top down that still looks like the sky (light and warm)
     u=np.median(l[:max(8,h//40)],(0,1)); d=(l.mean(2)>.62*u.mean())&(l[:,:,0]-l[:,:,2]>-.02); d=cv2.morphologyEx(d.astype('u1'),cv2.MORPH_OPEN,np.ones((5,5),'u1')); y=np.argmin(d,0).astype('f4'); y=np.where(d.min(0)>0,h,y); y=np.minimum(y,cv2.erode(cv2.dilate(y[None],np.ones((1,9)),borderType=cv2.BORDER_REPLICATE),np.ones((1,9)),borderType=cv2.BORDER_REPLICATE)[0]); al=np.clip((np.arange(h)[:,None]-y[None])/1.6+.5,0,1).astype('f4'); al=gb(al,.7)
     c=dolgu(b,(al>.98).astype('f4'),2.); b=b*al[:,:,None]+c*(1-al[:,:,None])      # no light rim of the old sky along the ridge
-    if ton is not None: g=np.array(ton,'f4'); b=np.clip(b*g,0,1)
-    return b,al,(int((-160)*K),int(ufuk*K-np.median(y)))
+    if ton is not None: b=np.clip(b*np.array(ton,'f4'),0,1)
+    if sis is not None: b=b*(1-sis[0])+np.array(sis[1],'f4')*sis[0]      # morning haze: (how much, colour)
+    return b,al,(int(sol*K),int(ufuk*K-np.median(y)))
 # the land behind it: f13_tepe, scaled so that its skyline lies where the hills of the photo lie
 def yan13(a,v=22.,tepe=None):
     z=Zemin(1100*K,2.5,(719+760)*K,826*K); m=P_(AY(YAN_YOL),1.1); f=np.clip(sum(P_(AY(l),.8) for l in YAN_FON),0,1); g=np.clip(sum(P_(AY(l),.9) for l in YAN_ALT),0,1); A=[]
@@ -60,7 +93,7 @@ def yan13(a,v=22.,tepe=None):
     G=Mt(YY,XX)@np.stack([np.linalg.lstsq(M,q[yy[i],xx[i],c],rcond=None)[0] for c in range(3)],1); G=G.astype('f4'); ok=((np.abs(gb(q,1.)-G).max(2)<.055)&(YY<.735*K)).astype('u1'); ok=cv2.erode(cv2.morphologyEx(ok,cv2.MORPH_OPEN,np.ones((9,9),'u1')),np.ones((7,7),'u1')).astype('f4'); o=np.clip(gb(ok,8)*2.2-.2,0,1)[:,:,None]; sky=a.copy(); sky[y1:y2]=np.clip(dolgu(q,ok,8.)*o+G*(1-o),0,1)
     P,al,kose=tepe if tepe is not None else tepe13(); A.append(Manzara(f,P,al,sky,z,kose,600.,v))
     r=((.035,.055,.02),(.17,.22,.075)); A.append(Cali(f*P_([(-1,840),(720.5,840),(720.5,900),(-1,900)],6),z,-28.,v,renk=r,yuk=(2.2,.7))); A.append(Cali(g,z,-25.,v,renk=((.04,.055,.02),(.20,.22,.08)),yuk=(3.,.1),seed=31)); A.append(Direk(P_(AY([(-1,885.5),(43,885.5),(43,899),(-1,897)]),.7)+P_(AY([(669,921.5),(720.5,924.5),(720.5,956),(669,948)]),.7),z,-24.,v,renk=(.20,.21,.20),guc=.85))
-    A.append(yol(a,m,z,v,[(-15.5,.20,None),(-11.15,.17,(4.5,13.5,6.))],[AY([(-6,908),(98,920),(98,930),(-6,919)]),AY([(125,960),(262,981),(262,992),(125,972)]),AY([(536,970),(724,986),(724,1000),(536,981)])],(240,1080)))
+    A.append(yol(a,m,z,v,[(-15.5,.20,None),(-11.15,.17,(4.5,13.5,6.))],[AY([(-6,908),(98,920),(98,930),(-6,919)]),AY([(125,960),(262,981),(262,992),(125,972)]),AY([(536,970),(724,986),(724,1000),(536,981)])],(240,1080),duz=True))
     A+=[Teker(a,((719-x)*K,y*K),rx*K,ry*K,z.xv,z.yh,v=v) for x,y,rx,ry in ((500.3,960.4,17.7,23.6),(345.5,941,12.5,21),(158,923.6,9.6,17.6),(116.6,918.6,8.2,16))]
     # what the three ticks speak of: tractor unit, trailer, cars
     Y=np.arange(CH_)[:,None]; tir=np.where(Y<745*K,np.clip((np.abs(gb(a,.8)-sky).max(2)-.05)*20,0,1),1.)*(1-g)*(1-m); tir[:int(600*K)]=0; tir=cv2.morphologyEx(tir.astype('f4'),cv2.MORPH_CLOSE,np.ones((15,15),'u1'))*np.where(Y>610*K,1-f,1.); B=lambda L: P_(AY(L),1.5)
