@@ -67,10 +67,10 @@ foton('f11_masa',.975,'g',seed=35); foton('f4_dukkan',.975,'g',seed=35,bit=60,te
 IC={f'f11_sac{i}':(('f11_yurub',0,0,(3,1,13,13)),576,544,23+i,'y_f11_yuru') for i in (1,2)}      # a lock of her hair blew over her cheek and melted: her hair hangs quietly
 # f12_bisiklet: the girl turned her head to her father and then down, both fast. Only her head and her hair are made anew, she looks ahead all the time ; bicycle, way and father stay. She comes nearer: another place in every time cell
 BAS_=[(x0-1,y0-2,x1-1,y1-2) for x0,y0,x1,y1 in ((10,5,19,21),(9,5,18,21),(8,5,18,21),(8,5,17,22),(7,5,17,22),(5,4,16,22),(4,4,15,22),(3,4,15,22))]
-IC.update({f'f12_bas{i}':(('f12_bisiklet',1,2,BAS_),704,768,40+i,'y_s_f12_bisiklet') for i in (1,2)})
+IC['f12_bas2']=(('f12_bisiklet',1,2,BAS_),704,768,42,'y_s_f12_bisiklet')
 YER_=dict(f11_yurub=(150,845,1.1),f12_bisiklet=(0,714,1188/1088))      # where the clip lies on the plate: x, y, size of its pixels
 for n_,(ic_,W_,H_,s_,t_) in IC.items(): x_,y_,m_=YER_[ic_[0]]; P[n_]=dict(k='-',x=round(x_+ic_[1]*32*m_,1),y=round(y_+ic_[2]*32*m_,1),w=round(W_*m_,1),W=W_,H=H_,T=73 if n_[:3]=='f11' else 65,seed=s_,st=4,txt=t_,end=0,kb=(0,0),ic=ic_)
-P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)      # f12_bas1, f12_bas2: she still turned to her father. Here the model starts from her head of the photo on her moving body (basyol.py) and only finishes it; with foto .725 a trace of the old helmet came back
+P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)      # f12_bas2: she still turned to her father. Here the model starts from her head of the photo on her moving body (basyol.py) and only finishes it; with foto .725 a trace of the old helmet came back
 
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
