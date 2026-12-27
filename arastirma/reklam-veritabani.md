@@ -1,6 +1,6 @@
 # Sigorta reklamları veritabanı
 
-24 Aralık 2026 tarihinde hazırlandı. İnternette sigorta reklamlarının nasıl yapıldığını araştırdım, tek tek not ettim ve 12 filmi bu notlara göre kurdum.
+24 Aralık 2026 tarihinde hazırlandı. İnternette sigorta reklamlarının nasıl yapıldığını araştırdım, tek tek not ettim ve filmleri bu notlara göre kurdum.
 
 **Neyi göremedim:** Instagram ve Facebook sayfalarını buradan doğrudan açamadım. O bilgiler arama sonuçlarındaki özetlerden geliyor. Takipçi ve izlenme sayıları o özetlerin çekildiği güne ait, bugün farklı olabilir. Doğrulayamadığım her şeyin yanına "doğrulanmadı" yazdım.
 
@@ -195,3 +195,15 @@ Filmlere yalnızca birden fazla kaynakta geçen, ürüne göre değişmeyen bilg
 Deprem Haftası her yıl 1-7 Mart ([Hürriyet](https://www.hurriyet.com.tr/galeri-deprem-haftasi-ne-zaman-42016097), [Haberler.com](https://www.haberler.com/guncel/afad-baskani-pehlivan-dan-deprem-haftasi-19622791-haberi/)). DASK filmi bu yüzden 2 Mart 2027'ye konuldu.
 
 **26 şirket:** 24 isim kartvizitinizin arkasından; Referans Sigorta ve Eureko Sigorta'yı siz eklettiniz, Ankara Sigorta ile Magdeburger Sigorta'yı siz çıkarttırdınız. [Eureko Sigorta](https://sigortafinansakademi.com/sigorta-sirketleri-bilgi-merkezi/eureko-sigorta/) bu adla çalışıyor. Referans Sigorta için resmî bir ürün sayfası bulamadım, adın yazılışını bir kez kontrol edin.
+
+## 13. Araç taşıma filmindeki bilgilerin kaynağı
+
+Sektörde **çekici** öndeki motorlu kısmın, **dorse** (yarı römork) arkadaki yük taşıyan kısmın adıdır. Film üç şeyi ayrı ayrı söylüyor.
+
+| Ne için | Filmde ne diyor? | Dikkat | Kaynak |
+|---|---|---|---|
+| Çekici | Trafik sigortası ve kasko | Trafik sigortası zorunlu ve yalnızca karşı tarafın zararını öder. Çekiciye bağlı dorsenin başkasına verdiği zarar da çekicinin trafik sigortasına girer. Kendi hasarı için kasko gerekir | [Trafik sigortası genel şartları](https://www.alomaliye.com/2015/05/14/karayollari-motorlu-araclar-zorunlu-mali-sorumluluk-sigortasi-genel-sartlari/amp/), [AXA](https://www.axasigorta.com.tr/TrafikOnline/Trafik/trafik.pdf), [Allianz çekici kaskosu](https://www.allianz.com.tr/tr_TR/urunler/arac-sigortalari/kasko-sigortasi/kasko-sigortasi-markali-paket/f-trucks-kasko.html) |
+| Dorse | Dorse kaskosu | Kasko genel şartları römorkları da sayıyor ama kasko yalnızca poliçede yazılı aracı korur; dorsenin poliçesi ayrıca yapılmalı | [Kasko genel şartları](https://www.lexpera.com.tr/mevzuat/genel-sartlar/kara-araclari-kasko-sigortasi-genel-sartlari), [Türkiye Sigorta](https://www.turkiyesigorta.com.tr/urunlerimiz/arac-sigortalari/genisletilmis-kasko), [Allianz römork](https://www.allianz.com.tr/tr_TR/seninle-guzel/romork-sigortasi-yaptirirken-dikkat-edilmesi-gerekenler.html), [Ray Sigorta](https://www.raysigorta.com.tr/Cms_Data/Contents/RaySigortaDB/Media/doc/Kasko_Police_Kapsamindaki_Ucretsiz_Hizmetler_RBEI_vF_012023.pdf) |
+| Taşınan araçlar | Nakliyat sigortası, taşıyıcı sorumluluk sigortası | Nakliyat sigortası yükün sahibini, taşıyıcı sorumluluk sigortası nakliyeciyi korur. Şartlar ve istisnalar poliçeye göre değişir; araç taşıyan firmalar için özel şart olup olmadığını sigorta şirketine sorun | [Allianz nakliyat](https://www.allianz.com.tr/tr_TR/urunler/diger-urunler/kurumsal-sigortalar/nakliyat-sigortasi.html), [Türkiye Sigorta](https://www.turkiyesigorta.com.tr/blog/yasam-diger/nakliyat-sirasinda-urun-zarar-gorurse-hangi-sigorta-devreye-girer), [Mapfre](https://mapfre.com.tr/sigorta-tr/media/Yurtici-Tasiyici-Mali-Mesuliyet-bilgilendirmeformu.pdf), [Quick Sigorta](https://quicksigorta.com/doc/bilgilendirmeler/tasiyici-sorumluluk-abonman-bilgilendirme-formu.pdf) |
+
+Araç taşıyan firmalara özel bir ürün sayfası bulamadım; bu yüzden filmde ürünlerin genel adları geçiyor, tutar ve "her durumda karşılanır" gibi bir söz yok.

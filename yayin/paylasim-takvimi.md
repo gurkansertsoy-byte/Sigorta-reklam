@@ -1,6 +1,6 @@
 # Paylaşım takvimi ve hazır metinler
 
-12 film, haftada en fazla iki paylaşım. Haftada bir film isterseniz aynı sırayla her salı paylaşın.
+13 film, haftada en fazla iki paylaşım. Haftada bir film isterseniz aynı sırayla her salı paylaşın.
 
 | Tarih | Saat | Film | Neden bu gün |
 |---|---|---|---|
@@ -15,6 +15,7 @@
 | 29 Ocak 2027 Cuma | 19.30 | 10. Gebelik ve doğum | Yarıyıl tatili, akşam saatleri sakin |
 | 2 Şubat 2027 Salı | 12.30 | 12. Hayat sigortası | Ay başı, bütçe konuşulan günler |
 | 9 Şubat 2027 Salı | 19.30 | 11. Tüp bebek | İstanbul'a özel; reklamı da yalnızca İstanbul'a verin |
+| 16 Şubat 2027 Salı | 12.30 | 13. Araç taşıma | Nakliyecilerin ve galericilerin öğle arası |
 | 2 Mart 2027 Salı | 12.30 | 9. DASK | 1-7 Mart Deprem Haftası |
 
 **6 Şubat haftasında deprem içerikli reklam paylaşmayın.** 6 Şubat 2023 depremlerinin yıl dönümü; o hafta satış mesajı yerine sessiz kalmak daha doğru. DASK filmi bu yüzden Deprem Haftası'na konuldu ([Hürriyet](https://www.hurriyet.com.tr/galeri-deprem-haftasi-ne-zaman-42016097)).
@@ -276,4 +277,23 @@ Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Görüntüler yapay zekâ ile oluşturulmuştur.
 
 #hayatsigortası #aile #sigorta #gelecek #sigortaacentesi
+```
+
+## 13. Araç taşıma: `13-arac-tasima.mp4`
+
+```
+Yükünüz sıfır araç. Riskiniz sıfır değil. 🚛
+
+Araç taşıyorsanız üçünün de sigortasını yapıyoruz:
+✔️ Çekici: trafik sigortası ve kasko
+✔️ Dorse: dorse kaskosu
+✔️ Taşınan araçlar: nakliyat sigortası, taşıyıcı sorumluluk sigortası
+
+Üstündeki araç sıfır da olsa ikinci el de olsa fark etmez. Üçü için tek acente: bize mesaj gönderin.
+📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
+
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
+Görüntüler yapay zekâ ile oluşturulmuştur.
+
+#araçtaşıma #ototaşıma #nakliye #dorse #nakliyatsigortası #sigortaacentesi
 ```

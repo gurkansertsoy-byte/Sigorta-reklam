@@ -46,7 +46,7 @@ P=dict(
   kal=dict(kare=(0,15),cevre=[(896,496),(840,500),(790,518),(748,548),(722,592),(710,650),(700,712),(682,752),(668,796),(672,834),(694,856),(706,884),(712,934),(728,972),(762,994),(786,1006),(794,1024),(896,1024)]),
   seed=11,st=4,txt=None,end=0,kb=(1,.1)),      # with both raised hands and the pencil
  f12_sofra=dict(k='f12_sofra',x=0,y=878,w=1188.,W=1088,H=512,T=105,bit=92,seed=11,st=4,txt=None,end=0,kb=(.22,0)),
- f13_cekici2=_q('f13_cekici2',233,912,704,1088,73,(.5,.5),gec=(0,0,0,1)),      # the driver with his folded arms, down to the lower edge of the picture
+ f13_cekici2=_q('f13_cekici2',357,950,448,512,65,(.7,.7)),      # the driver: head, collar and the beginning of his shoulders ; arms and lorry stand still anyway
 )
 for n_ in 'f4_dukkan f5_muayene f5_dort f5_kontrol f8_ucgen f9_duzen f10_cift f10_bebek f11_vapur f11_masa f11_genis f12_bisiklet f12_sofra'.split(): P[n_]['net']=True      # scenes in which a quick movement made a face soft (netlik.py)
 # quiet version of a scene: the same cut-out, but a description in which every head keeps its direction (hareket.S). A head that turned far or fast lost its face: hair and outline stayed, eyes, nose and mouth slid over it.

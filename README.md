@@ -1,6 +1,6 @@
 # Demirağ Sigorta Acenteliği reklam filmleri
 
-Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi sesli ve yazılı; ses kapalıyken de anlaşılıyor.
+Instagram Reels, Facebook ve YouTube Shorts için 13 dikey reklam filmi. Hepsi sesli ve yazılı; ses kapalıyken de anlaşılıyor.
 
 ## Nereden başlamalı?
 
@@ -27,6 +27,7 @@ Instagram Reels, Facebook ve YouTube Shorts için 12 dikey reklam filmi. Hepsi s
 | 10 | `10-dogum.mp4` | 16 sn | "Doğum teminatı ne zaman alınır?": hamilelikten önce konuşalım |
 | 11 | `11-tup-bebek.mp4` | 16 sn | "Tüp bebek tedavisini sigorta karşılar mı?": İstanbul'da bir çift, "sizin için soralım" |
 | 12 | `12-hayat.mp4` | 16,5 sn | "Bugün onu siz tutuyorsunuz.": baba ve kızı, hayat sigortası |
+| 13 | `13-arac-tasima.mp4` | 22,5 sn | "Yükünüz sıfır araç. Riskiniz sıfır değil.": sıfır araç taşıyan tır güvenle yolda; çekici, dorse ve üstündeki araçlar için tek acente |
 
 Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviyesi. Müzik ve efektler bu filmler için üretildi; dışarıdan alınmış şarkı yok.
 
@@ -40,7 +41,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 | Aynı ofis 1 ve 4. filmdeydi | Berber dükkânı ve mahalle marketi |
 | Sağlık filmi yalnızca çocuklar içindi | Erkek, kadın, evli çift, 3 ve 4 kişilik aile |
 | 6. filmde kartvizitinizin fotoğrafı vardı | Kartvizit yok; 26 şirketin adı tek tek geçiyor. Referans Sigorta ve Eureko Sigorta eklendi, Ankara Sigorta ve Magdeburger Sigorta çıkarıldı |
-| DASK, doğum, tüp bebek ve hayat yoktu | Dört yeni film |
+| DASK, doğum, tüp bebek, hayat ve araç taşıma yoktu | Beş yeni film |
 
 ## Yayından önce
 
@@ -49,6 +50,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 - 6. filmdeki 26 şirket adını bir kez okuyun; Referans Sigorta ve Eureko Sigorta'nın yazılışını özellikle kontrol edin.
 - 8. filmin sonunda "7/24 destek" yazıyor; bu söz eski filmde de vardı. Gece aranınca telefon açılmıyorsa değiştirilmesi gerekir.
 - 11. filmi yayınlamadan önce hangi şirketinizin tüp bebek teminatı verdiğini teyit edin. Çoğu poliçe karşılamıyor; film "karşılanır" demiyor, "sizin için soralım" diyor.
+- 13. filmi yayınlamadan önce hangi şirketlerinizin dorse kaskosu ve araç taşıyan firmalar için taşıyıcı sorumluluk sigortası verdiğini teyit edin; her şirket her aracı ve her yükü kabul etmeyebilir.
 
 ## Kullanılan kaynaklar
 

@@ -14,7 +14,8 @@ YUZ={'f1_berberb':dict(berber=(437,738,152)),'f1_aile':dict(cocuk=(507,823,95),a
  'f7_telefon':dict(adam=(389,895,341)),'f8_ucgen':dict(adam=(471,797,170)),'f8_ara112':dict(kadin=(424,855,197)),'f8_acente':dict(adam=(413,840,253)),'f9_duzen':dict(kadin=(309,1085,185),adam=(515,939,215)),
  'f10_cift':dict(kadin=(355,918,201),adam=(559,885,216)),'f10_hamile':dict(kadin=(498,836,252)),'f10_bebek':dict(anne=(330,1041,269),baba=(584,908,240),bebek=(611,1379,143)),
  'f11_vapur':dict(kadin=(461,1042,152),adam=(599,842,161)),'f11_masa':dict(adam=(695,997,187),kadin=(270,1011,156)),'f12_bisiklet':dict(kiz=(417,1003,115),baba=(627,869,136)),
- 'f12_cizgi':dict(kiz=(428,1217,208),anne=(656,998,202),baba=(873,1358,235)),'f12_sofra':dict(kiz=(608,1122,140),anne=(782,1038,160),baba=(354,992,176),nine=(129,1070,138))}
+ 'f12_cizgi':dict(kiz=(428,1217,208),anne=(656,998,202),baba=(873,1358,235)),'f12_sofra':dict(kiz=(608,1122,140),anne=(782,1038,160),baba=(354,992,176),nine=(129,1070,138)),
+ 'f13_cekici2':dict(sofor=(443,1000,210))}
 yuzler=lambda k: YUZ.get(k) or YUZ.get(k[:-1]) or {}      # the quiet version of a clip has an s at the end of its name
 SERT=[168,6,197,195,5,4,1,2,98,327,33,133,362,263,10,151,9,8,109,338,67,297,103,332,54,284,21,251,162,389,127,356,234,454,93,323]
 _l=None

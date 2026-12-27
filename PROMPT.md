@@ -1,6 +1,6 @@
 # PROMPT – Demirağ Sigorta Instagram Reklam Filmi Serisi (3. sürüm)
 
-> Bu dosya, ilk serinin üzerinden konuştuğumuz değişikliklerin toparlanmış halidir. 12 filmin hepsi bu prompt'a göre üretildi.
+> Bu dosya, ilk serinin üzerinden konuştuğumuz değişikliklerin toparlanmış halidir. 13 filmin hepsi bu prompt'a göre üretildi.
 > 3. sürümde evler ve mahalleler, gönderdiğin örnek fotoğraflara göre yenilendi: yeni, bakımlı apartmanlar, bahçeli modern evler, geniş ve ağaçlı caddeler.
 > Seriyi ileride devam ettirmek istersen bu metni olduğu gibi tekrar kullanabilirsin.
 
@@ -70,6 +70,10 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 10 | Gebelik ve doğum | Doğum teminatı ne zaman alınır? Hamilelikten önce konuşalım | – | Balkonda bebek çamaşırları, genç bir çift, sonda kucaklarında yeni doğan bebekleri |
 | 11 | Tüp bebek | Tüp bebek tedavisini sigorta karşılar mı? İstanbul'daki çiftler için "sizin için soralım" | – | Vapur, Boğaz, ev |
 | 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
+| 13 | Araç taşıma | Yükünüz sıfır araç, riskiniz sıfır değil; çekici, dorse ve taşınan araçlar için tek acente | Beyaz çekici, koyu kırmızı iki katlı dorse, üstünde markası belli olmayan küçük sıfır araçlar | Sabah güneşinde otoyol, gün batımında otoyol |
+
+### 13. film için özel not
+**Çekici** öndeki motorlu kısım, **dorse** arkadaki yük taşıyan kısımdır. Tır yolda ve güvende görünür; kaza, devrilme ya da hasarlı araç görüntüsü **yok**. Dorse iki katlıdır, üstünde en fazla sekiz dokuz araç durur ve hepsi bağlıdır. Şoför kırk beş yaşlarında, kısa kır sakallı ve turuncu yeleklidir; direksiyonda da portrede de aynı kişidir. Üç şey ayrı ayrı söylenir: çekicinin sigortası, dorsenin sigortası, taşınan araçların (sıfır ya da ikinci el) sigortası.
 
 ### 6. film için özel not
 Kartvizit fotoğrafı gösterilmez. Çalışılan şirketlerin adı **tek tek** okunur. **Referans Sigorta** ve **Eureko Sigorta** eklenir; **Ankara Sigorta** ve **Magdeburger Sigorta** listede yoktur. Başka hiçbir şirket çıkarılmaz. Toplam 26:
@@ -97,6 +101,7 @@ Referans Sigorta.
   - **Doğum teminatı** çoğu üründe hamilelikten önce alınır; bekleme süresi ürüne göre değişir.
   - **Tüp bebek** çoğu poliçede yoktur, bazı ürünlere ek primle eklenebilir. "Karşılanır" diye söz verilmez; "sizin için soralım" denir.
   - **Hayat sigortasında** ana teminat vefattır; maluliyet ve tehlikeli hastalıklar isteğe bağlıdır.
+  - **Araç taşımada** trafik sigortası çekici için zorunludur; çekicinin ve dorsenin kendi hasarı için ayrı ayrı kasko gerekir; taşınan araçlar nakliyat ya da taşıyıcı sorumluluk sigortasıyla güvenceye alınır.
 - Reklam izleyenin sağlığını sormaz: "Hamile misiniz?", "Tüp bebek mi düşünüyorsunuz?" yerine soru ürüne sorulur. Meta öbürünü reddedebilir.
 - Kapanışta: "Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir."
 - Her filmde okunaklı biçimde: "Görüntüler yapay zekâ ile oluşturulmuştur."
@@ -109,7 +114,7 @@ Referans Sigorta.
 - İlk 1–2 saniyede dikkat çekecek bir açılış.
 
 ## 6. Teslim edilecekler
-1. 12 hazır MP4 film ve her biri için kapak görseli
+1. 13 hazır MP4 film ve her biri için kapak görseli
 2. Güncellenmiş araştırma veritabanı (yeni konuların kaynakları)
 3. Paylaşım takvimi, her film için açıklama metni ve etiketler
 4. Sponsorlu reklam için kısa ayar notları
