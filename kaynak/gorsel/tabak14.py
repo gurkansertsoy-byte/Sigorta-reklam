@@ -1,0 +1,41 @@
+"""plates of film 14: one photo of a building site and the edits of this photo (empty plot, formwork, storm, finished house). The picture model moves everything by a pixel or two when it edits: every edit is first laid exactly over the photo, then enlarged like the plates of film 13.   tabak14.py [name...]"""
+import sys,os; sys.path[:0]=['/opt/ad/src','/opt/ad/comp']
+import numpy as np,cv2
+IMG,SETS='/opt/ad/img/','/opt/ad/sets/'; KAY=248; W,H=1188,2112
+ANA='f14_iskelet_12.png'
+KAT={'f14_a':ANA,'f14_b':'e14_bos_21.png','f14_c':'e14_kalip_21.png','f14_f':'e14_bitmis_21.png','f14_s':'e14_firtina_21.png'}
+# what is the same in the photo and in the edit (720 x 1280): the neighbouring houses, for the building itself its own corner and ends
+KOMSU=[[(0,540),(128,575),(128,700),(0,690)],[(612,575),(719,535),(719,735),(612,720)]]
+CIT=[[(0,945),(160,945),(170,1090),(0,1020)],[(170,945),(560,945),(560,1100),(380,1140),(170,1090)]]
+BINA=[[(125,250),(610,250),(610,880),(125,880)]]
+ORT={'f14_b':KOMSU+CIT,'f14_c':KOMSU+CIT+BINA,'f14_f':KOMSU,'f14_s':KOMSU+BINA}
+oku=lambda f: cv2.imread(IMG+f)[:,:,::-1].astype('f4')/255
+def kenar(a):
+    g=cv2.GaussianBlur(a.mean(2),(0,0),1.); g=g/np.maximum(cv2.GaussianBlur(g,(0,0),18),.04); e=np.hypot(cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1)); return cv2.GaussianBlur(np.minimum(e,1.2),(0,0),.8)
+def hizala(e,a,P,ad=''):
+    """edit e laid over the photo a ; P: outlines of the unchanged parts"""
+    m=np.zeros(a.shape[:2],'u1'); [cv2.fillPoly(m,[np.array(p,'i4')],255) for p in P]; A,E=kenar(a),kenar(e); M=np.eye(2,3,dtype='f4')
+    for s in(9,5,1):
+        try: _,M=cv2.findTransformECC(A,E,M,cv2.MOTION_AFFINE,(3,150,1e-6),m,s)
+        except cv2.error as x: print(ad,'no match',s,str(x)[:60])
+    k=np.array([[0,0,1],[719,0,1],[0,1279,1],[719,1279,1],[360,250,1],[130,850,1],[600,850,1]],'f4'); d=k@M.T-k[:,:2]; print(ad,'moved by',np.round(d,1).tolist(),flush=True)
+    return cv2.warpAffine(e,M,(a.shape[1],a.shape[0]),flags=cv2.INTER_LANCZOS4|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE).clip(0,1),m
+def renk(e,a,m):
+    """same light as in the photo, judged by the unchanged parts"""
+    q=m>0; f=lambda z: np.percentile(z[q],[5,25,50,75,95],axis=0); x,y=f(e),f(a); o=np.empty_like(e)
+    for c in range(3): k=np.polyfit(x[:,c],y[:,c],1); o[:,:,c]=e[:,:,c]*k[0]+k[1]
+    print('  light',np.round((y-x).mean(0),3)); return o.clip(0,1)
+def buyut(a,kay=KAY):
+    import sr; l=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.85; u=sr.up(a,W,H)*.30+l*.70
+    t=np.array([u[y:y+8].mean(0) for y in range(0,240,8)]); t=cv2.GaussianBlur(t,(0,0),sigmaX=60,sigmaY=3); y=np.arange(kay)-kay; d=(t[0]-t[-1])/232.; sky=np.clip(t[0][None]+(-y)[:,None,None]*d[None]*np.linspace(.5,1,kay)[:,None,None],0,1).astype('f4'); b=np.vstack([sky,u[:H-kay]]); q=60; w=np.linspace(0,1,q)[:,None,None]; b[kay:kay+q]=b[kay:kay+q]*w+np.repeat(sky[-1:],q,0)*(1-w); return b
+if __name__=='__main__':
+    a=oku(ANA); r=np.random.default_rng(13); g=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*.013
+    for n in sys.argv[1:] or KAT:
+        f=IMG+KAT[n]
+        if not os.path.exists(f): print('missing',f); continue
+        e=oku(KAT[n])
+        if n!='f14_a':
+            e,m=hizala(e,a,ORT[n],n)
+            if n!='f14_s': e=renk(e,a,m)
+            cv2.imwrite(IMG+n+'_hiza.png',(e[:,:,::-1]*255+.5).astype('u1'))
+        u=buyut(e); np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)

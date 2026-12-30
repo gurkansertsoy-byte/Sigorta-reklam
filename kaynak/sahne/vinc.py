@@ -1,0 +1,66 @@
+# film 14: a tower crane that really turns, drawn with the camera of the photo of the building site and laid between the neighbouring houses and the building.
+#   vinc.py outdir name frames(a-b[:step]) W H SPP mood(gun|firtina)      picture i: angle, trolley and rope from yol(name,i/60) ; RGBA PNG, straight colours (view "Standard")
+import sys; sys.path.insert(0,'/opt/ad/scenes')
+from lib import *
+F_,CX,CY,PW,PH=919*1.65,594.,1759.,1188,2112      # focal length, middle of the lens (= horizon) in pixels of the plate ; measured on the slab edges of f14_iskelet_12.png
+H0=2.2      # height of the camera, m
+MAST=(11.6,37.,33.)      # place of the mast (right, away) and height of the jib
+def tup(a,b,r,mat,kare=False):
+    a,b=Vector(a),Vector(b); d=b-a; bpy.ops.mesh.primitive_cube_add(size=1) if kare else bpy.ops.mesh.primitive_cylinder_add(radius=1,depth=1,vertices=8); o=bpy.context.object; o.scale=(r*2,r*2,d.length) if kare else (r,r,d.length); o.location=(a+b)/2; o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.data.materials.append(mat); return o
+def kutu(c,s,mat): bpy.ops.mesh.primitive_cube_add(size=1,location=c); o=bpy.context.object; o.scale=s; o.data.materials.append(mat); return o
+def birles(L,ad):
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active=L[0]; bpy.ops.object.join(); o=bpy.context.object; o.name=ad; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); return o
+def kur():
+    sari,_=principled('sari',(.80,.42,.015),.45); koyu,_=principled('koyu',(.05,.05,.055),.5); gri,_=principled('gri',(.36,.35,.33),.85); cam_,_=principled('cam',(.02,.03,.04),.08); celik,_=principled('celik',(.10,.10,.11),.4); ahsap,_=principled('ahsap',(.42,.24,.09),.7)
+    mx,my,hz=MAST; w=.85; L=[]
+    for sx in(-w,w):
+        for sy in(-w,w): L.append(tup((sx,sy,-1),(sx,sy,hz-1.),.085,sari,True))
+    n=int((hz-1)/1.7); h=(hz-1.)/n
+    for i in range(n):
+        z0,z1=i*h,(i+1)*h
+        for k,(p,q) in enumerate((((-w,-w),(w,-w)),((w,-w),(w,w)),((w,w),(-w,w)),((-w,w),(-w,-w)))):
+            L.append(tup((*p,z1),(*q,z1),.035,sari)); a,b=(p,q) if (i+k)%2 else (q,p); L.append(tup((*a,z0),(*b,z1),.035,sari))
+    mast=birles(L,'mast'); mast.location=(mx,my,0)
+    # everything that turns, the jib along +X
+    R=[]; bpy.ops.mesh.primitive_cylinder_add(radius=1.25,depth=.7,vertices=32,location=(0,0,-.6)); o=bpy.context.object; o.data.materials.append(koyu); R.append(o)
+    R.append(kutu((0,0,.1),(2.1,2.1,.8),sari)); T=7.2
+    for sx in(-.8,.8):
+        for sy in(-.8,.8): R.append(tup((sx,sy,.4),(0,sy*.25,T),.085,sari,True))
+    for z in(2.,3.6,5.2):
+        k=1-z/T; e=[(-.8*k,-.8*k-.2*(1-k)),(.8*k,-.8*k-.2*(1-k)),(.8*k,.8*k+.2*(1-k)),(-.8*k,.8*k+.2*(1-k))]; [R.append(tup((*e[i],z),(*e[(i+1)%4],z),.04,sari)) for i in range(4)]
+    R.append(kutu((1.5,-1.75,-.15),(1.9,1.3,1.9),cam_)); R.append(kutu((1.5,-1.75,.86),(2.05,1.45,.14),sari)); R.append(kutu((1.5,-1.75,-1.14),(2.05,1.45,.14),sari)); R.append(kutu((.56,-1.75,-.15),(.10,1.38,2.),sari))
+    J=31.; m=22; d=J/m; yy=.62; zt=1.15; z0=.35      # jib: two chords below, one above
+    for sy in(-yy,yy): R.append(tup((1.,sy,z0),(1+J,sy,z0),.075,sari,True))
+    R.append(tup((1.,0,z0+zt),(1+J-d,0,z0+zt),.075,sari,True))
+    for i in range(m):
+        x0,x1=1+i*d,1+(i+1)*d; xm=(x0+x1)/2; R.append(tup((x1,-yy,z0),(x1,yy,z0),.03,sari)); R.append(tup((x0,-yy if i%2 else yy,z0),(x1,yy if i%2 else -yy,z0),.025,sari))
+        for sy in(-yy,yy):
+            R.append(tup((x0,sy,z0),(xm,0,z0+zt),.032,sari))
+            R.append(tup((xm,0,z0+zt),(x1,sy,z0),.032,sari))
+    G=11.
+    for sy in(-.7,.7): R.append(tup((-1.,sy,z0),(-1-G,sy,z0),.10,sari,True)); R.append(tup((-1.,sy,z0+1.05),(-1-G,sy,z0+1.05),.025,sari)); [R.append(tup((-1-G*k/6,sy,z0),(-1-G*k/6,sy,z0+1.05),.025,sari)) for k in range(7)]
+    for k in range(9): R.append(tup((-1-G*k/8,-.7,z0),(-1-G*k/8,.7,z0),.04,sari))
+    for k in range(4): R.append(kutu((-G+.1-k*.48+.9,0,-.55),(.42,1.35,2.5),gri))
+    R.append(kutu((-5.2,0,.85),(1.7,1.1,.95),koyu))
+    for x in(12.5,24.): R.append(tup((0,0,T),(1+x,0,z0+zt),.045,celik))
+    for sy in(-.6,.6): R.append(tup((0,0,T),(-G+.6,sy,z0),.045,celik))
+    don=birles(R,'don'); don.location=(mx,my,hz)
+    ar=birles([kutu((0,0,0),(1.5,1.35,.30),koyu)],'araba'); ar.parent=don; ha=birles([tup((-.18,-.18,0),(-.18,-.18,-1),.022,celik),tup((.18,.18,0),(.18,.18,-1),.022,celik)],'halat'); ha.parent=don
+    Y=[kutu((0,0,-.35),(.42,.22,.7),sari),tup((0,0,-.7),(-1.5,0,-2.3),.018,celik),tup((0,0,-.7),(1.5,0,-2.3),.018,celik)]+[kutu((0,0,-2.42-k*.16),(4.2,1.2,.13),ahsap) for k in range(5)]
+    yk=birles(Y,'yuk'); yk.parent=don; return don,ar,ha,yk
+def yol(ad,t):
+    """angle of the jib (degrees, 0 = to the right, 90 = away from the camera), distance of the trolley, length of the rope, angle of the load"""
+    if ad=='gun':      # time-lapse: quick swings, to and fro, never quite still
+        P=((-.4,206.),(.35,196.),(1.05,152.),(1.75,214.),(2.45,168.),(3.2,196.)); i=max(0,min(len(P)-2,sum(t>=p[0] for p in P)-1)); (a,x),(b,y)=P[i],P[i+1]; u=min(1,max(0,(t-a)/(b-a))); u=u*u*(3-2*u); g=x+(y-x)*u; return g,17+7*math.sin(t*2.6),9+5*math.sin(t*3.4+1),g*.6
+    return 186+4.5*math.sin(t*.9),15.,4.,186*.6+16*math.sin(t*1.1)
+if __name__=='__main__':
+    out,ad,rng,W,H,SPP,hava=sys.argv[1:8]; W,H,SPP=int(W),int(H),int(SPP); os.makedirs(out,exist_ok=True); s=reset(); setup(s,W,H,SPP,thr=.06,bounces=3,film_transparent=True); s.view_settings.view_transform='Standard'; s.view_settings.look='None'
+    don,ar,ha,yk=kur(); mx,my,hz=MAST
+    d=bpy.data.cameras.new('C'); c=bpy.data.objects.new('C',d); s.collection.objects.link(c); s.camera=c; c.location=(0,0,H0); c.rotation_euler=(math.radians(90),0,0); d.sensor_fit='HORIZONTAL'; d.sensor_width=36; d.lens=F_/PW*36; d.shift_x=(PW/2-CX)/PW; d.shift_y=(CY-PH/2)/PW; d.clip_end=500
+    gun=hava=='gun'; world_color(s,(.42,.58,.85) if gun else (.17,.20,.25),.95 if gun else 1.0)
+    l=bpy.data.lights.new('S','SUN'); l.energy=3.4 if gun else .25; l.angle=math.radians(.6 if gun else 40); l.color=(1.,.94,.84) if gun else (.8,.9,1.); o=bpy.data.objects.new('S',l); s.collection.objects.link(o); o.rotation_euler=Vector((.62,.55,-.62)).to_track_quat('-Z','Y').to_euler()
+    a,_,b=rng.partition('-'); b,_,st=b.partition(':')
+    for i in range(int(a),int(b or a)+1,int(st or 1)):
+        p=f'{out}/{ad}_{i:04d}.png'
+        if os.path.exists(p): continue
+        g,x,r,y=yol(ad,i/60); don.rotation_euler=(0,0,math.radians(g)); ar.location=(x,0,.12); ha.location=(x,0,0); ha.scale=(1,1,r); yk.location=(x,0,-r); yk.rotation_euler=(0,0,math.radians(y-g)); t=time.time(); s.render.filepath=p; bpy.ops.render.render(write_still=True); print('RENDERED',p,'%.1fs'%(time.time()-t),flush=True)

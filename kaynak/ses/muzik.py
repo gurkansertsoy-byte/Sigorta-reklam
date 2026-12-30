@@ -176,6 +176,37 @@ def A13():      # car transporter: engine and open road, one breath at "not zero
     ticks(f,[5.75,6.375,8.25,11.875,12.5],.20); [m.n('mar',t,.5,p,86,0) for t,p in ((5.75,81),(6.375,86),(8.25,83),(11.875,86),(12.5,91))]
     f.add(impact(1.8,88,40,149,.35),14.0,.40); [(f.add(relay(True),t,.42),f.add(ding(mf(p+12),1.4),t+.02,.11),m.n('mar',t,.6,p,92,0),m.n('cel',t,.8,p+12,60,0)) for t,p in ((14.375,79),(15.,83),(15.625,86))]; f.add(riser(1.1,150),16.37,.26)
     end(m,f,e,D,'D'); return finish('13-arac-tasima',m,f,1.,1.,[(2.60,3.0,.06)])
+def A14():      # the building grows: five storeys land on five rising notes (three to two beats) ; the same five notes come back when the house is finished
+    from snd3 import tak,demir,beton,tente,adim,kilit,kepce,geri
+    D=22.5; e=17.5; m=Mu(D); f=Mix(D); b=.625; q=b*2/3; KAT=[q*k for k in range(1,6)]; YUK=(62,66,69,74,78)
+    # 0-2.5: the site in fast motion
+    f.add(street(2.6,151),0,.26).add(birds(2.2,152,1.2),0,.22).add(wind(2.6,153,620),0,.16); r,v=bed(m,0,2.45,'D',.8,58,1000,.05)
+    for k,t in enumerate(KAT):
+        f.add(beton(k,50+3*k),t-.012,.62+.05*k).add(demir(k,1.+.10*k),t+.03,.26).add(whoosh(.26,500,6000,160+k,.8),t-.24,.16); [f.add(tak(k*4+j,1+.06*k),t-.30+j*.075,.20+.04*j) for j in range(3)]
+        m.n('pno',t,1.3,YUK[k],86+k*3,0).n('pno',t,1.3,YUK[k]+12,66+k*3,0).n('mar',t,.6,YUK[k]+12,84,0).ch('str',t,q*.95,[YUK[k]-12,YUK[k]-5 if k!=1 else 57],60+k*5,0).n('low',t,q*.9,(38,38,45,45,50)[k],92,0); m.kick(t,.55+.08*k)
+    [m.add(shaker(k),k*b/4,.20+.012*k) for k in range(15)]; m.arp('piz',0,2.5,v,(0,1,2,3,2,1,2,3),58,0,8); f.add(riser(.5,154),1.98,.18)
+    # 2.5-5: storm over the same site, the line climbs by half tones
+    f.add(thunder(3.4,155,1.),2.50,1.05).add(rain(2.6,156,.8),2.46,.92).add(wind(2.7,157,430),2.45,.62).add(impact(2.2,80,34,158,.4),2.5,.50).add(thunder(2.4,159,.5),4.02,.62).add(creak(1.1,240,160),2.95,.26).add(creak(.9,205,161),4.05,.22).add(tente(2.4,162),2.55,.20).add(demir(9,.62,1.2),3.30,.12).add(demir(12,.55,1.2),4.42,.12)
+    m.pad(2.5,2.4,(35,47,54,59,62),1.,640,.03,.25).ch('trm',2.5,2.4,(47,54,59),66); [m.n('str',3.125+k*b/2,b/2*1.1,62+k,70+k*4,0).n('str',3.125+k*b/2,b/2*1.1,50+k,66+k*4,0).n('pno',3.125+k*b/2,.5,74+k,68+k*4,0) for k in range(6)]; [m.n('tim',2.5+k*b/2,.4,35+(12 if k%4==0 else 0),70+k*4) for k in range(8)]; f.add(riser(1.1,163),3.9,.30)
+    # 5-7.5: four risks, four hits
+    stabs(m,f,5.,b); f.add(wind(.75,164,520),5.,.85).add(tente(.7,165,8.),5.,.62).add(rain(.8,166,.6),5.,.40).add(fire(.95),5.625,1.30).add(whoosh(.5,120,1500,167,.4),5.625,.40).add(kilit(3),6.27,.62).add(adim(.62,168,3.2),6.33,.66).add(water(.95,169),6.875,2.5).add(rain(.8,170,.6),6.875,.45).add(whoosh(.7,250,6000,171,.75),7.0,.40)
+    # 7.5-13.75: the site is insured: warm and steady ; hammer and steel become the rhythm
+    for t,d,c in [(7.5,2.5,'D'),(10.,1.25,'Bm'),(11.25,1.25,'G'),(12.5,1.25,'A')]:
+        r,v=bed(m,t,d,c,st_=68,a=.08,r=.3); n=int(round(d/(b/2)))
+        for k in range(n): m.bass(t+k*b/2,b/2*.86,r if r>35 else r+12,.95 if k%4==0 else .70)
+        m.arp('pno',t,d,v,(0,1,2,3,2,1,2,3)[:n],70,12,n)
+    for t,p in((7.62,78),(8.75,81),(9.37,83),(10.12,86),(11.37,83),(12.,86),(12.62,88),(13.25,85)): m.n('vib',t,1.2,p-12,66).n('pno',t,1.3,p,80)
+    m.beat(7.5,2,2.5,g=.80).beat(12.5,1,1.25,kp=(0,),cp=(2,),hats=4,g=.8); [f.add(tak(30+k,1.1),7.5+k*b/2+(0 if k%3 else .01),.13 if k%4 else .20) for k in range(1,20) if k%4 in(1,3)]; [f.add(demir(40+k,1.5),7.5+b*(1.5+4*k),.10) for k in range(3)]
+    f.add(ding(1174.7,1.6),7.62,.18).add(birds(3.4,172,2.),7.6,.34).add(street(3.6,173),7.5,.20); ticks(f,[8.75,9.375,10.,10.625],.18); [m.n('mar',t,.5,p,84,0) for t,p in((8.75,81),(9.375,83),(10.,85),(10.625,86))]
+    f.add(whoosh(.6,300,5600,174),10.95,.30).add(motor(2.7,175,36.),11.1,.46).add(kepce(1.3,176),12.0,.46).add(geri(3),11.45,.16); ticks(f,[11.875,12.5,13.125],.18); [m.n('mar',t,.5,p,84,0) for t,p in((11.875,83),(12.5,85),(13.125,88))]
+    # 13.75-17.5: storey by storey the house is finished: the five notes of the beginning, now with the whole band
+    f.add(whoosh(.7,250,6000,177),13.40,.36).add(birds(3.6,178,2.2),13.9,.30)
+    for k in range(5):
+        t=13.75+q*(k+1); f.add(beton(20+k,58+3*k,.7),t-.012,.34).add(whoosh(.3,700,7500,180+k,.8),t-.26,.18).add(ding(mf(YUK[k]+12),1.4),t+.01,.13); m.n('pno',t,1.4,YUK[k]+12,90+k*2,0).n('cel',t,1.2,YUK[k]+24,60+k*4,0).n('mar',t,.6,YUK[k]+12,82,0)
+    for t,d,c in [(13.75,1.25,'G'),(15.,1.25,'D'),(16.25,1.25,'A')]:
+        r,v=bed(m,t,d,c,1.05,74,a=.06,r=.3); [m.bass(t+k*b/2,b/2*.86,r if r>35 else r+12,.95 if k%4==0 else .72) for k in range(4)]; m.ch('hrn',t,d*.95,(r+12 if r<40 else r,r+19 if r<40 else r+7),62).ch('pno',t,d,[r+12]+list(v),74,0)
+    m.beat(13.75,1,2.5,g=.95); [m.kick(16.25+k*b,.7) for k in range(2)]; [m.add(clap(9),16.25+k*b/2,.18+.07*k) for k in range(4)]; f.add(impact(1.8,88,40,186,.35),15.84,.36).add(riser(1.1,187),16.37,.26); m.n('pno',16.25,1.2,85,84).n('pno',16.87,1.,88,86)
+    end(m,f,e,D,'D'); return finish('14-insaat',m,f,1.,1.,[(2.50,2.9,.10)])
 if __name__=='__main__':
     import time
     for k in sys.argv[1:]: t=time.time(); globals()['A'+k](); print('film',k,'%.1fs'%(time.time()-t),flush=True)
