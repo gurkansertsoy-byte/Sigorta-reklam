@@ -206,7 +206,7 @@ def F14():
         Tag(7.75,11.17,65,432,'İNŞAAT ALL RISK SİGORTASI'),big(7.85,11.17,475,('İNŞAATINIZ GÜVENDE',146)),Items(8.125,11.17,65,650,['Yangın, sel ve fırtına','Hırsızlık','Deprem','Dikkatsizlik ve insan hatası'],size=60,row=70,dt=.625),
         Tag(11.45,14.92,65,432,'EK TEMİNATLARLA'),Items(11.875,14.92,65,510,['İş makineleri ve ekipman','Üçüncü kişilere verilen zarar','Enkaz kaldırma masrafları'],size=60,row=72,dt=.625),
         big(15.2,18.67,400,('TEMELDEN',150)),big(15.6,18.67,555,rb('ANAHTAR TESLİMİNE.',118),x=91)]+endcard(e,23.75,['Temelden anahtar teslimine,','inşaatınız güvencede.'],size=74)
-    return Film('14-insaat',23.75,sh,tx,logo=[(.3,e-.05,False)],vig=.24)
+    return Film('14-insaat',23.75,sh,tx,logo=[(.3,4.95,False),(7.6,e-.05,False)],vig=.24)
 ALL={f'f{i}':globals()[f'F{i}'] for i in range(1,15)}
 if __name__=='__main__':
     m,n=sys.argv[1:3]; f=ALL[n]()

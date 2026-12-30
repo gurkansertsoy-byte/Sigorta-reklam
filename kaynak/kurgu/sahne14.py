@@ -34,9 +34,13 @@ def agacsiz():
     """the finished house without the young tree in front of its right-hand bay (while the storeys appear one after the other half a tree would hang on the wall). That bay of the third and second storey is the one of the fourth storey, set between their own slabs ; what one sees through it is the photo of the empty plot ; on the ground floor it is still the shell"""
     F,A=[q.copy() for q in kat('f')]; Fb,Ab=kat('b'); Fa,Aa=kat('a'); Y4,Y3=hat(UST[4],_x),hat(UST[3],_x); L4,R4=497.,596.
     for k in(3,2):
-        L_,R_=KOLON[k][3][1],KOLON[k][4][1]; x0,x1=int(L_*K)-1,int(R_*K)+6; y0,y1=int(UY[k][x0:x1].min())-3,int(UY[k-1][x0:x1].max())+3; X,Y=np.meshgrid(np.arange(x0,x1,dtype='f4'),np.arange(y0,y1,dtype='f4')); xs=L4*K+(X[0]-L_*K)*(R4-L4)/(R_-L_); a,b=np.interp(xs,_x,Y4),np.interp(xs,_x,Y3); u,v=UY[k][x0:x1],UY[k-1][x0:x1]
+        L_,R_=KOLON[k][3][1],KOLON[k][4][1]; x0,x1=int(L_*K)-1,int(R_*K)+14; y0,y1=int(UY[k][x0:x1].min())-3,int(UY[k-1][x0:x1].max())+3; X,Y=np.meshgrid(np.arange(x0,x1,dtype='f4'),np.arange(y0,y1,dtype='f4')); xs=L4*K+(X[0]-L_*K)*(R4-L4)/(R_-L_); a,b=np.interp(xs,_x,Y4),np.interp(xs,_x,Y3); u,v=UY[k][x0:x1],UY[k-1][x0:x1]
         ys=a[None]+(Y-u[None])*((b-a)/(v-u))[None]; q=np.s_[y0:y1,x0:x1]; m=(ke(Y-u[None]+.5)*ke(v[None]+1.5-Y)*np.clip(X-x0,0,1))[:,:,None]; g=lambda z: cv2.remap(z,np.broadcast_to(xs[None],X.shape).astype('f4'),ys.astype('f4'),cv2.INTER_CUBIC); f,t=g(F),np.clip(g(A[:,:,0]),0,1)[:,:,None]
-        d=ke((v[None]-14-Y)/6)[:,:,None]; F[q]=F[q]*(1-m)+(f+t*(Fb[q]*d+(1-d)*np.array((.50,.64,.78),'f4')))*m; A[q]=A[q]*(1-m)+t*d*Ab[q]*m
+        d=ke((v[None]-14-Y)/6)[:,:,None]; f=f+t*(Fb[q]*d+(1-d)*np.array((.50,.64,.78),'f4')); t=t*d*Ab[q]
+        r=int(R_*K)-x0; T=np.clip(g(A[:,:,0]),0,1)[:,r-14:]; e=np.array([r-14+np.argmax(z>.12) if (z>.12).any() else np.nan for z in T]); j=np.isfinite(e); c=np.polyfit(Y[j,0],e[j],1)
+        for _ in range(3): i=np.abs(np.polyval(c,Y[:,0])-e)<2.5; c=np.polyfit(Y[i&j,0],e[i&j],1)
+        o=ke(X-x0-np.polyval(c,Y[:,0]).astype('f4')[:,None]+1.6)[:,:,None]; f=f*(1-o)+Fb[q]*o; t=t*(1-o)+Ab[q]*o      # beside the outer column: the empty plot, no blue rim
+        F[q]=F[q]*(1-m)+f*m; A[q]=A[q]*(1-m)+t*m
     x0,x1=int(500*K),int(601*K)+6; y0,y1=int(UY[1][x0:x1].min())-3,int(UY[0].max()); X,Y=np.meshgrid(np.arange(x0,x1,dtype='f4'),np.arange(y0,y1,dtype='f4')); u=UY[1][x0:x1][None]; q=np.s_[y0:y1,x0:x1]; g=lambda z: cv2.remap(z,(X-4*K).astype('f4'),(Y-u+np.interp(X[0]-4*K,_x,Y4)[None]).astype('f4'),cv2.INTER_CUBIC)
     m=ke(Y-u+.5)*ke(u+13.5*K-Y); m=m[:,:,None]; F[q]=F[q]*(1-m)+g(F)*m; A[q]=A[q]*(1-m); m=(ke(Y-u-13.5*K)*ke(X-519*K))[:,:,None]; F[q]=F[q]*(1-m)+Fa[q]*m; A[q]=A[q]*(1-m)+Aa[q]*m
     return F,A
@@ -177,6 +181,11 @@ def salla(o,t,bolge,amp,seed):
     n1=noise2(seed,120,900,2600,3); n2=noise2(seed+1,46,900,2600,2); s=int(t*210)%1300; q=int(t*420)%1300; f=.55+.45*math.sin(t*2.7+seed)
     dx=((n1[:h,s:s+w]-.42)*amp*2.6*f+(n2[:h,q:q+w]-.5)*amp*1.1)*m; dy=(n2[300:300+h,q:q+w]-.5)*amp*.8*m; o[y0:y1,x0:x1]=cv2.remap(o[y0:y1,x0:x1],X-dx.astype('f4'),Y-dy.astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
 CITF=((0,898),(130,894),(240,890.5),(430,886),(640,892.5),(720,897))      # upper edge of the fence in the storm picture
+def tas(o,k=.74):
+    """what the lightning makes brighter than white bends softly towards white and keeps its hue (values above 1 would tip over in the colour curve of the film)"""
+    m=o.max(2); i=m>k
+    if i.any(): q=o[i]; v=m[i][:,None]; y=k+(1-k)*(1-np.exp(-(v-k)/(1-k))); q=q*(y/v); o[i]=q+(y-q)*np.clip((v-1.)*.55,0,.6)
+    return o
 def firtinada(gok='m_gok14f',vin='firtina',isik=((.10,1.),(1.52,.85)),**kw):
     S={}
     def ciz(t):
@@ -192,7 +201,7 @@ def firtinada(gok='m_gok14f',vin='firtina',isik=((.10,1.),(1.52,.85)),**kw):
         d=S['yol']; f=o[1985:].copy(); o[1985:]=cv2.remap(f,(S['x']+d*(2.6*np.sin(S['y']*.16+t*7.)+1.8*np.sin(S['y']*.07-t*4.3+S['x']*.02))).astype('f4'),(S['y']-1985+d*1.6*np.sin(S['x']*.05+t*5.1)).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         v=vinc(vin,t)
         if v is not None: k=1-S['on']; q=v[0].mean(2,keepdims=True); o=o*(1-v[1]*k)+(v[0]*.62+q*.30)*np.array((.70,.80,.98),'f4')*k*(1+.9*L)
-        return o
+        return tas(o) if L>.02 else o
     return kameram(ciz,**kw)
 # ---------- 13.75-17.5: the frame becomes a house, storey by storey ; at the end the fence goes and the garden comes
 GOK['f']=GOK['g']=[GOK['a'][0],[(497,398),(577,398),(577,495),(497,452)],[(524,500),(579,500),(579,607),(524,582)]]
