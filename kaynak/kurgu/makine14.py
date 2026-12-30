@@ -1,5 +1,5 @@
 # film 14, the excavator: arm and bucket are cut out of the photo and turn in their joints like the real machine -- steel stays steel, nothing melts.
-# Behind the arm lies the same photo without an arm (sets/f14_kolsuz.npy, see gorsel/tabak14.py) ; earth trickles out of the bucket.  The driver moves in a clip of the picture model (f14_sofor)
+# What comes into sight behind the arm is filled in from its surroundings ; earth trickles out of the bucket.  The driver moves in a clip of the picture model (f14_sofor)
 from foto import *
 KOL=[(335,1695),(340,1660),(358,1588),(382,1480),(398,1400),(422,1335),(468,1278),(512,1238),(534,1188),(548,1170),(635,1085),(650,1068),(678,1076),(696,1050),(690,1028),(708,1018),(724,1028),(714,1000),(742,978),(798,964),(838,910),(858,878),(878,882),(902,900),(920,884),(934,912),(968,916),(996,946),(1000,1022),(988,1076),(930,1126),(890,1134),(830,1152),(780,1166),(726,1198),(718,1224),(686,1234),(672,1231),(628,1274),(601,1303),(571,1333),(541,1361),(528,1378),(518,1393),(506,1414),(496,1431),(490,1450),(482,1460),(464,1560),(448,1690),(430,1760),(392,1760),(392,1720)]
 KEPCE=[(724,1052),(716,1024),(712,1000),(742,976),(798,962),(838,908),(858,876),(878,880),(902,898),(920,882),(936,910),(970,914),(998,944),(1002,1022),(990,1078),(932,1128),(890,1138),(828,1156),(762,1152),(752,1142),(738,1106),(730,1076)]
@@ -13,19 +13,22 @@ def kes(P,poly,ic=17):
 def hazir():
     if _mk: return _mk
     P=np.array(sset('f14_makine')[:CH],'f4'); K=kes(P,KOL); dol=lambda L: cv2.fillPoly(np.zeros_like(K),[np.round((np.array(L,'f4')-(KX0,KY0))*8).astype('i4')],1.,cv2.LINE_AA,3); b=dol(KEPCE); l=dol(BAG)*(1-b); h,w=K.shape; c=P[KY0:KY1,KX0:KX1]
-    f='/opt/ad/sets/f14_kolsuz.npy'
-    if os.path.exists(f):      # same light as in the photo, judged by everything around the arm
-        B=np.load(f).astype('f4')[KY0:KY1,KX0:KX1]; dis=1-cv2.dilate(K,np.ones((13,13),'u1')); lo=lambda q,s_: gb(q*dis[:,:,None],s_)/np.maximum(gb(dis,s_),1e-4)[:,:,None]; t_=np.clip(gb(dis,26)*3,0,1)[:,:,None]; B=np.clip(B+(lo(c,26)-lo(B,26))*t_+(lo(c,90)-lo(B,90))*(1-t_),0,1)
-    elif 0: B=cv2.inpaint((c*255).astype('u1'),cv2.dilate(K,np.ones((7,7),'u1')).astype('u1'),9,cv2.INPAINT_TELEA).astype('f4')/255
-    else: B=c.copy()
+    # behind the left edge of the arm: the lines of the house go on in their direction, the leaves are mirrored
+    B=c.copy(); d_=cv2.dilate(K,np.ones((9,9),'u1')); X_,Y_=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); xb=np.where(d_.any(1),d_.argmax(1),w).astype('f4'); xb=cv2.GaussianBlur(cv2.medianBlur(xb[:,None],5),(1,0),sigmaX=1,sigmaY=2.)[:,0]; x_=X_-xb[:,None]
+    def cizgi(eg):      # the row where the line through (x,y) meets the edge of the arm
+        yk_=Y_.copy()
+        for _ in range(6): yk_=Y_+eg*(X_-np.interp(yk_,np.arange(h),xb).astype('f4'))
+        xk=np.interp(yk_,np.arange(h),xb).astype('f4')-3.; return cv2.remap(cv2.GaussianBlur(c,(0,0),.8),xk,yk_.astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    ev=cizgi(.46); yap=cv2.remap(c,(2*(xb[:,None]-2.)-X_).astype('f4'),Y_+18*np.clip((1530-KY0-Y_)/50,0,1),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); g1=np.clip((Y_+KY0-1326)/16,0,1)[:,:,None]; dol_=ev*(1-g1)+yap*g1; dol_=dol_+(gb(np.random.default_rng(8).normal(0,1,(h,w)).astype('f4'),.8)*.010)[:,:,None]*(1-g1); m_=((x_>-1)&(x_<70)&(Y_+KY0>1165)&(Y_+KY0<1700)).astype('f4')[:,:,None]; B=B*(1-m_)+np.clip(dol_,0,1)*m_
     yk=cv2.dilate(K,np.ones((15,15),'u1')); gok=dol([(270,780),(CW,780),(CW,1010),(1010,1030),(880,1160),(700,1160),(640,1180),(470,1236),(430,1330),(300,1500),(270,1500)])*(1-yk); f,g_=c*0,gok*0      # sky: pulled together from larger and larger surroundings
     for s_ in (6,14,30,60,120): q=gb(gok,s_)[:,:,None]; v=gb(c*gok[:,:,None],s_)/np.maximum(q,1e-6); t_=np.clip(q*40,0,1)*(1-g_[:,:,None]); f+=v*t_; g_+=t_[:,:,0]
-    f+=v*(1-g_[:,:,None]); sis=np.random.default_rng(3).normal(0,1,K.shape).astype('f4'); f=f+(gb(sis,.8)*.010)[:,:,None]; ust=gb(dol([(270,780),(CW,780),(CW,1060),(880,1130),(690,1150),(600,1180),(520,1190),(470,1230),(446,1290),(400,1420),(270,1420)]),2.)*np.clip(gb(yk,3.)*1.5,0,1); B=B*(1-ust[:,:,None])+f*ust[:,:,None]
+    f+=v*(1-g_[:,:,None]); sis=np.random.default_rng(3).normal(0,1,K.shape).astype('f4'); f=f+(gb(sis,.8)*.010)[:,:,None]; ust=gb(dol([(270,780),(CW,780),(CW,1060),(880,1130),(690,1150),(600,1180),(520,1190),(470,1230),(446,1290),(400,1420),(270,1420)]),2.)*np.clip(gb(yk,3.)*1.5,0,1); nok=((np.abs(gb(c,.8)-f).max(2)>.045)&(cv2.erode(dol([(270,780),(CW,780),(CW,985),(1010,1000),(880,1130),(700,1130),(640,1150),(470,1215),(300,1380),(270,1380)]),np.ones((9,9),'u1'))>.5)&(cv2.dilate(K,np.ones((141,141),'u1'))>0)).astype('u1'); nok=np.clip(gb(cv2.dilate(nok,np.ones((9,9),'u1')).astype('f4'),1.5)*1.5,0,1); ust=np.maximum(ust,nok); B=B*(1-ust[:,:,None])+f*ust[:,:,None]
     # soft edge ; the outermost pixel still holds light of the old background: its colour comes from further inside
     al=np.clip(gb(K,.8)*1.5-.35,0,1); ic=cv2.erode(K,np.ones((5,5),'u1')); w1=gb(ic,1.6)[:,:,None]; renk=gb(c*ic[:,:,None],1.6)/np.maximum(w1,1e-3); e=np.clip((1-ic)*np.clip(w1[:,:,0]*6,0,1),0,1)[:,:,None]*.75; F=c*(1-e)+renk*e
     y,x=np.mgrid[KY0:KY1,KX0:KX1].astype('f4'); s=np.clip((1652-y)/170,0,1); s=s*s*(3-2*s)      # the foot disappears in the machine: there the turn fades out
-    z=al*0; yk=dil=cv2.dilate(K,np.ones((9,9),'u1')); hb=np.clip(gb(yk,2.)*1.6,0,1)      # where the photo is replaced by the picture without an arm
-    ek=np.clip((1700-y)/60,0,1); _mk.update(P=P,B=B,F=F,al=al,b=np.minimum(b,1),l=l,lw=np.clip((x-650)/72,0,1)**.8,X=x,Y=y,s=s,hb=(hb*ek)[:,:,None],h=h,w=w); return _mk
+    z=al*0; yk=dil=cv2.dilate(K,np.ones((9,9),'u1')); hb=np.maximum(np.clip(gb(yk,2.)*1.6,0,1),nok)      # where the photo is replaced by the picture without an arm
+    ek=np.clip((1700-y)/60,0,1); kc=cv2.erode(np.maximum(np.maximum(b,l),1-K),np.ones((7,7),'u1'))*cv2.dilate(np.maximum(b,l),np.ones((11,11),'u1'));      # under the bucket and the link the arm goes on for three pixels, but only where they touch it
+    _mk.update(P=P,B=B,F=F,al=al,al1=al*(1-kc),b=np.minimum(b,1),l=l,lw=np.clip((x-650)/72,0,1)**.8,X=x,Y=y,s=s,hb=(hb*ek)[:,:,None],h=h,w=w); return _mk
 def don(X,Y,m,a):
     """where the point that now lies at X,Y was before the turn by a (radian, clockwise) around m"""
     c,s=math.cos(a),math.sin(a); dx,dy=X-m[0],Y-m[1]; return m[0]+c*dx+s*dy,m[1]-s*dx+c*dy
@@ -37,7 +40,7 @@ def kol(o,t,T):
     d=hazir(); ka,kb=(math.radians(z) for z in aci(t,T)); X,Y=d['X'],d['Y']; o=o.copy(); r=o[KY0:KY1,KX0:KX1]; r[:]=r*(1-d['hb'])+d['B']*d['hb']
     g=lambda A,x,y: cv2.remap(A,(x-KX0).astype('f4'),(y-KY0).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT)
     s=d['s']; c,n=np.cos(ka*s),np.sin(ka*s); dx,dy=X-AYAK[0],Y-AYAK[1]; x1,y1=AYAK[0]+c*dx+n*dy,AYAK[1]-n*dx+c*dy      # back from the turned arm to the photo
-    f=np.clip(g(d['F'],x1,y1),0,1); a=np.clip(g(d['al']*(1-d['b'])*(1-d['l']),x1,y1),0,1)[:,:,None]; r[:]=r*(1-a)+f*a
+    f=np.clip(g(d['F'],x1,y1),0,1); a=np.clip(g(d['al1'],x1,y1),0,1)[:,:,None]; r[:]=r*(1-a)+f*a
     kl=kb*g(d['lw'],x1,y1); c,n=np.cos(kl),np.sin(kl); dx,dy=x1-PIM[0],y1-PIM[1]; x3,y3=PIM[0]+c*dx+n*dy,PIM[1]-n*dx+c*dy; f=np.clip(g(d['F'],x3,y3),0,1); a=np.clip(g(d['al']*d['l'],x3,y3),0,1)[:,:,None]; r[:]=r*(1-a)+f*a      # the link
     x2,y2=don(x1,y1,PIM,kb); f=np.clip(g(d['F'],x2,y2),0,1); a=np.clip(g(d['al']*d['b'],x2,y2),0,1)[:,:,None]; r[:]=r*(1-a)+f*a
     toprak(o,t,T); return o
