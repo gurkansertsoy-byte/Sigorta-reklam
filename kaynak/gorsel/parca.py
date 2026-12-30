@@ -73,10 +73,11 @@ YER_=dict(f11_yurub=(150,845,1.1),f12_bisiklet=(0,714,1188/1088))      # where t
 for n_,(ic_,W_,H_,s_,t_) in IC.items(): x_,y_,m_=YER_[ic_[0]]; P[n_]=dict(k='-',x=round(x_+ic_[1]*32*m_,1),y=round(y_+ic_[2]*32*m_,1),w=round(W_*m_,1),W=W_,H=H_,T=73 if n_[:3]=='f11' else 65,seed=s_,st=4,txt=t_,end=0,kb=(0,0),ic=ic_)
 P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)      # f12_bas2: she still turned to her father. Here the model starts from her head of the photo on her moving body (basyol.py) and only finishes it; with foto .725 a trace of the old helmet came back
 
-# film 14: both faces with the helmets ; arm, bucket and cab of the excavator ; the strips as a whole (1188 px wide plates)
-P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),f14_makine=_q('f14_makine',240,830,736,768,97,(1.,.55),w=940.),
+# film 14: both faces with the helmets ; the driver in the cab (the arm of the machine turns in kurgu/makine14.py) ; the strips as a whole (1188 px wide plates)
+P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),f14_sofor=_q('f14_makine',432,1424,512,512,97,(.5,.5),w=384.),
  f14_firtina=_q('f14_s_firtina',0,0,1088,512,65,(.5,.5),w=1188.),f14_yangin=_q('f14_s_yangin',0,0,1088,512,49,(.5,.5),w=1188.),f14_hirsiz=_q('f14_s_hirsiz',0,0,1088,512,33,(.5,.5),w=1188.))
 foton('f14_ekip',.975,'g',seed=35)
+P['f14_ekiph']=dict(P['f14_ekipg'],seed=52)
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
 if __name__=='__main__':

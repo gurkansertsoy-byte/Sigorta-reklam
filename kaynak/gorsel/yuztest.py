@@ -7,7 +7,7 @@ import numpy as np,cv2
 from scipy.ndimage import gaussian_filter1d as G1, median_filter as MF
 cv2.setNumThreads(2); HIZ,DONUS=60.,20.      # above this a face is looked at by eye: speed, turn
 # where the faces are half a second after the shot begins: x, y, width in pixels of the film
-YUZ={'f1_berberb':dict(berber=(437,738,152)),'f1_aile':dict(cocuk=(507,823,95),anne=(708,960,106),baba=(332,893,124)),'f1_araba':dict(kadin=(773,713,146)),'f2_cekici':dict(adam=(710,869,168)),'f14_ekip':dict(kadin=(312,1225,170),adam=(838,1240,190)),
+YUZ={'f1_berberb':dict(berber=(437,738,152)),'f1_aile':dict(cocuk=(507,823,95),anne=(708,960,106),baba=(332,893,124)),'f1_araba':dict(kadin=(773,713,146)),'f2_cekici':dict(adam=(710,869,168)),'f14_ekip':dict(kadin=(336,1220,165),adam=(764,1199,200)),
  'f3_aile':dict(adam=(651,957,154),kadin=(300,972,134)),'f4_kepenk':dict(kadin=(638,917,166)),'f4_dukkan':dict(kadin=(194,1013,157),adam=(736,982,174)),'f5_muayene':dict(adam=(752,866,251),doktor=(211,869,215)),
  'f5_erkek':dict(adam=(448,851,216)),'f5_kadin':dict(kadin=(472,852,189)),'f5_cift':dict(kadin=(605,864,143),adam=(391,790,155)),'f5_uc':dict(bebek=(462,1051,159),anne=(633,1037,201),baba=(240,885,228)),
  'f5_dort':dict(kiz=(418,988,169),anne=(614,866,186),oglan=(767,1041,169),baba=(192,834,206)),'f5_kontrol':dict(hemsire=(213,955,167),kadin=(526,1056,163),adam=(744,837,181)),'f6_kapi':dict(adam=(507,839,90)),

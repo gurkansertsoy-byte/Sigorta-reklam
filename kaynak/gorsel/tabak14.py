@@ -38,11 +38,15 @@ def firtina_temiz(e):
     q=(e[:,:,::-1]*255+.5).astype('u1'); d=cv2.fastNlMeansDenoisingColored(q,None,6,6,5,15); e=.15*e+.85*d[:,:,::-1].astype('f4')/255; Y,X=np.mgrid[0:e.shape[0],0:e.shape[1]].astype('f4')
     r=lambda x0,y0,x1,y1,f: (np.clip((X-x0)/f+.5,0,1)*np.clip((x1-X)/f+.5,0,1)*np.clip((Y-y0)/f+.5,0,1)*np.clip((y1-Y)/f+.5,0,1))[:,:,None]
     m=r(336,884,353,908,2.); e=e*(1-m)+np.roll(e,(-1,19),(0,1))*m; m=r(290,898,342,940,8.); c=e[900:930,245:285].reshape(-1,3).mean(0); g=e.mean(2,keepdims=True); return (e*(1-m)+g*(c/c.mean())*m).astype('f4')
+def kolsuz():
+    """what lies behind the arm of the excavator: the photo once more without the arm, laid exactly over the photo ; the light is matched in kurgu/makine14.py, which uses only the parts behind the arm"""
+    import subprocess; a,e=oku('f14_makine_11.png'),oku('e14_kolsuz_21.png'); e,_=hizala(e,a,[[(0,520),(120,560),(120,900),(0,900)],[(585,430),(719,330),(719,1000),(480,1000),(480,700)],[(0,1000),(719,1000),(719,1200),(0,1200)]],'f14_kolsuz'); cv2.imwrite(IMG+'e14_kolsuz_ham.png',(e[:,:,::-1]*255+.5).astype('u1')); subprocess.run([sys.executable,'/opt/ad/src/tabak13.py','f14_kolsuz',IMG+'e14_kolsuz_ham.png','kay=170'],check=True)
 SERIT=dict(f14_s_yangin=(70,52,890,419,True),f14_s_hirsiz=(0,0,1088,512,True))      # cut-out x,y,w,h of the picture ; mirrored, because the label stands on the left
 def serit(n):
     """wide picture for one of the four strips: 1188 px wide"""
     import sr; a=oku(n+'_11.png'); x,y,w,h,f=SERIT.get(n,(0,0,a.shape[1],a.shape[0],False)); a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
 if __name__=='__main__':
+    if 'f14_kolsuz' in sys.argv: kolsuz(); sys.exit()
     for n in [q for q in sys.argv[1:] if q[:6]=='f14_s_']: serit(n)
     if any(q[:6]=='f14_s_' for q in sys.argv[1:]): sys.exit()
     a=oku(ANA); r=np.random.default_rng(13); g=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*.013

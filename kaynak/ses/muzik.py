@@ -198,7 +198,7 @@ def A14():      # the building grows: five storeys land on five rising notes (th
     for t,p in((7.62,78),(8.75,81),(9.37,83),(10.12,86),(11.37,83),(12.,86),(12.62,83),(13.25,86),(13.87,88),(14.5,85)): m.n('vib',t,1.2,p-12,66).n('pno',t,1.3,p,80)
     m.beat(7.5,3,2.5,g=.80); [f.add(tak(30+k,1.1),7.5+k*b/2+(0 if k%3 else .01),.13 if k%4 else .20) for k in range(1,24) if k%4 in(1,3)]; [f.add(demir(40+k,1.5),7.5+b*(1.5+4*k),.10) for k in range(3)]
     f.add(ding(1174.7,1.6),7.62,.18).add(birds(3.4,172,2.),7.6,.34).add(street(3.6,173),7.5,.20); ticks(f,[8.125,8.75,9.375,10.],.18); [m.n('mar',t,.5,p,84,0) for t,p in((8.125,81),(8.75,83),(9.375,85),(10.,86))]
-    f.add(whoosh(.6,300,5600,174),10.95,.30).add(motor(4.,175,36.),11.1,.46).add(kepce(1.3,176),12.0,.46).add(kepce(1.2,190),13.55,.36).add(geri(3),11.45,.16); ticks(f,[11.875,12.5,13.125],.18); [m.n('mar',t,.5,p,84,0) for t,p in((11.875,83),(12.5,85),(13.125,88))]
+    f.add(whoosh(.6,300,5600,174),10.95,.30).add(motor(4.,175,36.),11.1,.46).add(kepce(2.2,176),12.42,.46).add(kepce(1.3,190),13.38,.32).add(geri(3),11.45,.16); ticks(f,[11.875,12.5,13.125],.18); [m.n('mar',t,.5,p,84,0) for t,p in((11.875,83),(12.5,85),(13.125,88))]
     # 15.0-18.75: storey by storey the house is finished: the five notes of the beginning, now with the whole band
     f.add(whoosh(.7,250,6000,177),14.65,.36).add(birds(3.6,178,2.2),15.15,.30)
     for k in range(5):
