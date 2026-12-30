@@ -76,6 +76,7 @@ P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)    
 # film 14: both faces with the helmets ; the driver in the cab (the arm of the machine turns in kurgu/makine14.py) ; the strips as a whole (1188 px wide plates)
 P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),f14_sofor=_q('f14_makine',432,1424,512,512,65,(.5,.5),w=384.),
  f14_firtina=_q('f14_s_firtina',0,0,1088,512,57,(.5,.5),w=1188.),f14_yangin=_q('f14_s_yangin',0,0,1088,512,49,(.5,.5),w=1188.),f14_hirsiz=_q('f14_s_hirsiz',0,0,1088,512,33,(.5,.5),w=1188.))
+for _k,_s in (('f14_firtina',2.5),('f14_yangin',1.9),('f14_hirsiz',1.3)): P[_k]['sure']=_s      # seconds the strip is in sight
 foton('f14_ekip',.975,'g',seed=35)
 P['f14_ekiph']=dict(P['f14_ekipg'],seed=52)
 def satir(n):
