@@ -1,6 +1,6 @@
 # Demirağ Sigorta Acenteliği reklam filmleri
 
-Instagram Reels, Facebook ve YouTube Shorts için 13 dikey reklam filmi. Hepsi sesli ve yazılı; ses kapalıyken de anlaşılıyor.
+Instagram Reels, Facebook ve YouTube Shorts için 14 dikey reklam filmi. Hepsi sesli ve yazılı; ses kapalıyken de anlaşılıyor.
 
 ## Nereden başlamalı?
 
@@ -28,6 +28,7 @@ Instagram Reels, Facebook ve YouTube Shorts için 13 dikey reklam filmi. Hepsi s
 | 11 | `11-tup-bebek.mp4` | 16 sn | "Tüp bebek tedavisini sigorta karşılar mı?": İstanbul'da bir çift, "sizin için soralım" |
 | 12 | `12-hayat.mp4` | 16,5 sn | "Bugün onu siz tutuyorsunuz.": baba ve kızı, hayat sigortası |
 | 13 | `13-arac-tasima.mp4` | 22,5 sn | "Yükünüz sıfır araç. Riskiniz sıfır değil.": sıfır araç taşıyan tır güvenle yolda; çekici, dorse ve üstündeki araçlar için tek acente |
+| 14 | `14-insaat.mp4` | 24 sn | "Bina yükseliyor. Risk de yükseliyor.": boş arsada kat kat yükselen bina, aynı şantiye fırtınada, dört risk; ana ve ek teminatlar, sonunda bitmiş bina |
 
 Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviyesi. Müzik ve efektler bu filmler için üretildi; dışarıdan alınmış şarkı yok.
 
@@ -41,7 +42,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 | Aynı ofis 1 ve 4. filmdeydi | Berber dükkânı ve mahalle marketi |
 | Sağlık filmi yalnızca çocuklar içindi | Erkek, kadın, evli çift, 3 ve 4 kişilik aile |
 | 6. filmde kartvizitinizin fotoğrafı vardı | Kartvizit yok; 26 şirketin adı tek tek geçiyor. Referans Sigorta ve Eureko Sigorta eklendi, Ankara Sigorta ve Magdeburger Sigorta çıkarıldı |
-| DASK, doğum, tüp bebek, hayat ve araç taşıma yoktu | Beş yeni film |
+| DASK, doğum, tüp bebek, hayat, araç taşıma ve inşaat yoktu | Altı yeni film |
 
 ## Yayından önce
 
@@ -51,6 +52,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 - 8. filmin sonunda "7/24 destek" yazıyor; bu söz eski filmde de vardı. Gece aranınca telefon açılmıyorsa değiştirilmesi gerekir.
 - 11. filmi yayınlamadan önce hangi şirketinizin tüp bebek teminatı verdiğini teyit edin. Çoğu poliçe karşılamıyor; film "karşılanır" demiyor, "sizin için soralım" diyor.
 - 13. filmi yayınlamadan önce hangi şirketlerinizin dorse kaskosu ve araç taşıyan firmalar için taşıyıcı sorumluluk sigortası verdiğini teyit edin; her şirket her aracı ve her yükü kabul etmeyebilir.
+- 14. filmi yayınlamadan önce hangi şirketlerinizin İnşaat All Risk sigortası verdiğini teyit edin. Deprem, iş makineleri, üçüncü kişilere verilen zarar ve enkaz kaldırma teminatlarının teklife dahil olup olmadığını da sorun; şirketten şirkete değişiyor.
 
 ## Kullanılan kaynaklar
 
@@ -60,7 +62,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 | Görüntülerin hareketi | [LTX-2.3](https://huggingface.co/Lightricks/LTX-2.3), Lightricks | LTX-2 Community License (yıllık geliri 10 milyon doların altındaki işletmelere ücretsiz ticari kullanım; yapay zekâ olduğu belirtilmeli) |
 | Ara kareler (60 kare) | [RIFE](https://github.com/hzwer/ECCV2022-RIFE) | MIT |
 | Büyütme | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD 3-Clause |
-| Logo, zil paneli, takvim ve katlanır telefon (3 boyutlu) | [Blender](https://www.blender.org) Cycles | GPL (yalnızca program için, filmleri kapsamaz) |
+| Logo, zil paneli, takvim, katlanır telefon ve kule vinç (3 boyutlu) | [Blender](https://www.blender.org) Cycles | GPL (yalnızca program için, filmleri kapsamaz) |
 | Yazı tipleri | Barlow ve Barlow Condensed, The Barlow Project Authors | SIL Open Font License |
 | Enstrüman sesleri | MuseScore General; S. Christian Collins, Frank Wen ve katkıda bulunanlar | MIT, bazı bölümler CC0 ve kamu malı |
 

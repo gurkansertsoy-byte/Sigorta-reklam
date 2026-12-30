@@ -10,7 +10,7 @@ def tup(a,b,r,mat,kare=False):
 def kutu(c,s,mat): bpy.ops.mesh.primitive_cube_add(size=1,location=c); o=bpy.context.object; o.scale=s; o.data.materials.append(mat); return o
 def birles(L,ad):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active=L[0]; bpy.ops.object.join(); o=bpy.context.object; o.name=ad; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); return o
-def kur():
+def kur(yuklu=True):      # in a storm nothing hangs on the hook, the trolley stands near the mast and the jib turns freely with the wind
     sari,_=principled('sari',(.80,.42,.015),.45); koyu,_=principled('koyu',(.05,.05,.055),.5); gri,_=principled('gri',(.36,.35,.33),.85); cam_,_=principled('cam',(.02,.03,.04),.08); celik,_=principled('celik',(.10,.10,.11),.4); ahsap,_=principled('ahsap',(.42,.24,.09),.7)
     mx,my,hz=MAST; w=.85; L=[]
     for sx in(-w,w):
@@ -46,21 +46,25 @@ def kur():
     for sy in(-.6,.6): R.append(tup((0,0,T),(-G+.6,sy,z0),.045,celik))
     don=birles(R,'don'); don.location=(mx,my,hz)
     ar=birles([kutu((0,0,0),(1.5,1.35,.30),koyu)],'araba'); ar.parent=don; ha=birles([tup((-.18,-.18,0),(-.18,-.18,-1),.022,celik),tup((.18,.18,0),(.18,.18,-1),.022,celik)],'halat'); ha.parent=don
-    Y=[kutu((0,0,-.35),(.42,.22,.7),sari),tup((0,0,-.7),(-1.5,0,-2.3),.018,celik),tup((0,0,-.7),(1.5,0,-2.3),.018,celik)]+[kutu((0,0,-2.42-k*.16),(4.2,1.2,.13),ahsap) for k in range(5)]
+    Y=[kutu((0,0,-.35),(.42,.22,.7),sari),tup((0,0,-.7),(0,0,-1.05),.07,koyu)]
+    if yuklu: Y+=[tup((0,0,-.7),(-1.5,0,-2.3),.018,celik),tup((0,0,-.7),(1.5,0,-2.3),.018,celik)]+[kutu((0,0,-2.42-k*.16),(4.2,1.2,.13),ahsap) for k in range(5)]
     yk=birles(Y,'yuk'); yk.parent=don; return don,ar,ha,yk
 def yol(ad,t):
     """angle of the jib (degrees, 0 = to the right, 90 = away from the camera), distance of the trolley, length of the rope, angle of the load"""
     if ad=='gun':      # time-lapse: quick swings, to and fro, never quite still
         P=((-.4,206.),(.35,196.),(1.05,152.),(1.75,214.),(2.45,168.),(3.2,196.)); i=max(0,min(len(P)-2,sum(t>=p[0] for p in P)-1)); (a,x),(b,y)=P[i],P[i+1]; u=min(1,max(0,(t-a)/(b-a))); u=u*u*(3-2*u); g=x+(y-x)*u; return g,17+7*math.sin(t*2.6),9+5*math.sin(t*3.4+1),g*.6
-    return 186+4.5*math.sin(t*.9),15.,4.,186*.6+16*math.sin(t*1.1)
+    return 190+5.5*math.sin(t*.8+.3)+.7*math.sin(t*5.1),6.5,3.2+.05*math.sin(t*4),(190+22*math.sin(t*1.3))*1.
 if __name__=='__main__':
     out,ad,rng,W,H,SPP,hava=sys.argv[1:8]; W,H,SPP=int(W),int(H),int(SPP); os.makedirs(out,exist_ok=True); s=reset(); setup(s,W,H,SPP,thr=.06,bounces=3,film_transparent=True); s.view_settings.view_transform='Standard'; s.view_settings.look='None'
-    don,ar,ha,yk=kur(); mx,my,hz=MAST
+    don,ar,ha,yk=kur(hava=='gun'); mx,my,hz=MAST
     d=bpy.data.cameras.new('C'); c=bpy.data.objects.new('C',d); s.collection.objects.link(c); s.camera=c; c.location=(0,0,H0); c.rotation_euler=(math.radians(90),0,0); d.sensor_fit='HORIZONTAL'; d.sensor_width=36; d.lens=F_/PW*36; d.shift_x=(PW/2-CX)/PW; d.shift_y=(CY-PH/2)/PW; d.clip_end=500
     gun=hava=='gun'; world_color(s,(.42,.58,.85) if gun else (.17,.20,.25),.95 if gun else 1.0)
     l=bpy.data.lights.new('S','SUN'); l.energy=3.4 if gun else .25; l.angle=math.radians(.6 if gun else 40); l.color=(1.,.94,.84) if gun else (.8,.9,1.); o=bpy.data.objects.new('S',l); s.collection.objects.link(o); o.rotation_euler=Vector((.62,.55,-.62)).to_track_quat('-Z','Y').to_euler()
-    a,_,b=rng.partition('-'); b,_,st=b.partition(':')
-    for i in range(int(a),int(b or a)+1,int(st or 1)):
+    a,_,b=rng.partition('-'); b,_,st=b.partition(':'); a,b=int(a),int(b or a); s.render.use_motion_blur=True; s.render.motion_blur_shutter=.55; s.render.use_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=0,1,1-1980/PH,1      # below that is the fence
+    for i in range(a-1,b+2):      # keys for every picture: with them the quick swings get their motion blur
+        g,x,r,y=yol(ad,i/60); don.rotation_euler=(0,0,math.radians(g)); ar.location=(x,0,.12); ha.location=(x,0,0); ha.scale=(1,1,r); yk.location=(x,0,-r); yk.rotation_euler=(0,0,math.radians(y-g))
+        for o,k in ((don,'rotation_euler'),(ar,'location'),(ha,'location'),(ha,'scale'),(yk,'location'),(yk,'rotation_euler')): o.keyframe_insert(k,frame=i)
+    for i in range(a,b+1,int(st or 1)):
         p=f'{out}/{ad}_{i:04d}.png'
         if os.path.exists(p): continue
-        g,x,r,y=yol(ad,i/60); don.rotation_euler=(0,0,math.radians(g)); ar.location=(x,0,.12); ha.location=(x,0,0); ha.scale=(1,1,r); yk.location=(x,0,-r); yk.rotation_euler=(0,0,math.radians(y-g)); t=time.time(); s.render.filepath=p; bpy.ops.render.render(write_still=True); print('RENDERED',p,'%.1fs'%(time.time()-t),flush=True)
+        s.frame_set(i); t=time.time(); s.render.filepath=p; bpy.ops.render.render(write_still=True); print('RENDERED',p,'%.1fs'%(time.time()-t),flush=True)

@@ -179,5 +179,6 @@ P.update({
 P.update({
 'm_gok14':"Photo of nothing but sky, looking up at about thirty-five degrees from a street: many separate white fair-weather cumulus clouds with soft light-grey undersides on a clear medium-blue sky, large ones near the top of the picture, smaller and closer together towards the bottom edge, sunlight from the left. Natural colours, sharp cloud edges. No horizon, no buildings, no birds, no sun disc, no text.",
 'm_gok14f':"Photo of nothing but sky, looking up at about thirty-five degrees from a street during a severe thunderstorm: heavy, low, torn storm clouds, dark slate-blue and charcoal grey with a few paler gaps, thick rolling structure, darkest at the top of the picture, a slightly lighter grey-green band towards the bottom edge. Natural colours. No horizon, no buildings, no lightning, no birds, no text.",
+'m_gok14b':"Photo of nothing but sky, looking up at about thirty-five degrees from a street on a calm bright afternoon: a clear, deep, even blue sky with only a few small soft white clouds and two thin feathery streaks of high cloud, sunlight from the left. Natural colours. No horizon, no buildings, no birds, no sun disc, no text.",
 })
-RAW=RAW+('m_gok14','m_gok14f')
+RAW=RAW+('m_gok14','m_gok14b','m_gok14f')

@@ -28,6 +28,16 @@ def renk(e,a,m):
 def buyut(a,kay=KAY):
     import sr; l=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.85; u=sr.up(a,W,H)*.30+l*.70
     t=np.array([u[y:y+8].mean(0) for y in range(0,240,8)]); t=cv2.GaussianBlur(t,(0,0),sigmaX=60,sigmaY=3); y=np.arange(kay)-kay; d=(t[0]-t[-1])/232.; sky=np.clip(t[0][None]+(-y)[:,None,None]*d[None]*np.linspace(.5,1,kay)[:,None,None],0,1).astype('f4'); b=np.vstack([sky,u[:H-kay]]); q=60; w=np.linspace(0,1,q)[:,None,None]; b[kay:kay+q]=b[kay:kay+q]*w+np.repeat(sky[-1:],q,0)*(1-w); return b
+def yagmursuz(a,alt=935):
+    """the picture model painted falling rain into the storm: thin, bright, nearly upright lines that would stand still in the film. They are replaced by what lies beside them (the rain of the film is a moving one) ; alt: below this row is the wet road with its rings"""
+    a=a*255; g=a.mean(2); yan=lambda z,n: np.median(np.stack([np.roll(z,k,1) for k in range(-n,n+1)]),0); d=g-yan(g,5); ince=(d>7).astype('f4'); b=np.zeros_like(g)
+    for e in np.arange(-.35,.36,.1): k=np.zeros((25,25),'f4'); k[np.arange(25),np.round(12+e*(np.arange(25)-12)).astype(int)]=1/25; b=np.maximum(b,cv2.filter2D(ince,-1,k))
+    m=(b>.62)&(d>4); m[alt:]=False; m=cv2.GaussianBlur(cv2.dilate(m.astype('u1'),np.ones((3,3),'u1')).astype('f4'),(0,0),.7)[:,:,None]; return ((a*(1-m)+np.stack([yan(a[:,:,c],6) for c in range(3)],-1)*m)/255).astype('f4')
+def firtina_temiz(e):
+    """storm: less grain on the wet concrete ; a white label and a red patch come off the fence"""
+    q=(e[:,:,::-1]*255+.5).astype('u1'); d=cv2.fastNlMeansDenoisingColored(q,None,6,6,5,15); e=.15*e+.85*d[:,:,::-1].astype('f4')/255; Y,X=np.mgrid[0:e.shape[0],0:e.shape[1]].astype('f4')
+    r=lambda x0,y0,x1,y1,f: (np.clip((X-x0)/f+.5,0,1)*np.clip((x1-X)/f+.5,0,1)*np.clip((Y-y0)/f+.5,0,1)*np.clip((y1-Y)/f+.5,0,1))[:,:,None]
+    m=r(336,884,353,908,2.); e=e*(1-m)+np.roll(e,(-1,19),(0,1))*m; m=r(290,898,342,940,8.); c=e[900:930,245:285].reshape(-1,3).mean(0); g=e.mean(2,keepdims=True); return (e*(1-m)+g*(c/c.mean())*m).astype('f4')
 if __name__=='__main__':
     a=oku(ANA); r=np.random.default_rng(13); g=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*.013
     for n in sys.argv[1:] or KAT:
@@ -35,7 +45,9 @@ if __name__=='__main__':
         if not os.path.exists(f): print('missing',f); continue
         e=oku(KAT[n])
         if n!='f14_a':
+            if n=='f14_s': e=yagmursuz(e)
             e,m=hizala(e,a,ORT[n],n)
             if n!='f14_s': e=renk(e,a,m)
+            else: e=firtina_temiz(e)
             cv2.imwrite(IMG+n+'_hiza.png',(e[:,:,::-1]*255+.5).astype('u1'))
         u=buyut(e); np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)

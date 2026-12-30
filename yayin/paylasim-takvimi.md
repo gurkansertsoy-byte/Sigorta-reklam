@@ -1,6 +1,6 @@
 # Paylaşım takvimi ve hazır metinler
 
-13 film, haftada en fazla iki paylaşım. Haftada bir film isterseniz aynı sırayla her salı paylaşın.
+14 film, haftada en fazla iki paylaşım. Haftada bir film isterseniz aynı sırayla her salı paylaşın.
 
 | Tarih | Saat | Film | Neden bu gün |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | 2 Şubat 2027 Salı | 12.30 | 12. Hayat sigortası | Ay başı, bütçe konuşulan günler |
 | 9 Şubat 2027 Salı | 19.30 | 11. Tüp bebek | İstanbul'a özel; reklamı da yalnızca İstanbul'a verin |
 | 16 Şubat 2027 Salı | 12.30 | 13. Araç taşıma | Nakliyecilerin ve galericilerin öğle arası |
+| 23 Şubat 2027 Salı | 12.30 | 14. İnşaat sigortası | Bahar öncesi, şantiyeler yeni sezona hazırlanıyor |
 | 2 Mart 2027 Salı | 12.30 | 9. DASK | 1-7 Mart Deprem Haftası |
 
 **6 Şubat haftasında deprem içerikli reklam paylaşmayın.** 6 Şubat 2023 depremlerinin yıl dönümü; o hafta satış mesajı yerine sessiz kalmak daha doğru. DASK filmi bu yüzden Deprem Haftası'na konuldu ([Hürriyet](https://www.hurriyet.com.tr/galeri-deprem-haftasi-ne-zaman-42016097)).
@@ -294,4 +295,29 @@ Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Görüntüler yapay zekâ ile oluşturulmuştur.
 
 #araçtaşıma #ototaşıma #nakliye #dorse #nakliyatsigortası #sigortaacentesi
+```
+
+## 14. İnşaat sigortası: `14-insaat.mp4`
+
+```
+Bina yükseliyor. Risk de yükseliyor. 🏗️
+
+İnşaat All Risk sigortası, şantiyenizi ani ve beklenmedik zararlara karşı güvenceye alır:
+✔️ Yangın, sel ve fırtına
+✔️ Hırsızlık
+✔️ Deprem
+✔️ Dikkatsizlik ve insan hatası
+
+Ek teminatlarla:
+✔️ İş makineleri ve ekipman
+✔️ Üçüncü kişilere verilen zarar
+✔️ Enkaz kaldırma masrafları
+
+Temelden anahtar teslimine, inşaatınız için teklif alın. Bize mesaj gönderin.
+📞 0541 198 02 98 · Demirağ Sigorta Acenteliği
+
+Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
+Görüntüler yapay zekâ ile oluşturulmuştur.
+
+#inşaatsigortası #inşaatallrisk #müteahhit #şantiye #sigortaacentesi
 ```

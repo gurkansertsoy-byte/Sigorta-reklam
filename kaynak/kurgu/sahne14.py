@@ -31,15 +31,16 @@ def kat(n):
     return _L[n]
 # ---------- the sky: clouds that race past (clip of the picture model), laid behind everything
 class Gok:
-    """n: clip (60 pictures a second) of nothing but sky, seen up to 49 degrees ; hiz: how fast it runs, t0: where it begins"""
-    def __init__(s,n,hiz=1.,t0=0.,h=1242+EK,yedek=None):
-        f=f'/opt/ad/clip/{n}_60.npy'; s.v=np.load(f,mmap_mode='r') if os.path.exists(f) else None; s.h,s.hiz,s.t0=h,hiz,t0
-        if s.v is None: a=cv2.imread(f'/opt/ad/img/{yedek or n}_11.png'); s.a=(a[:,:,::-1].astype('f4')/255 if a is not None else np.full((8,8,3),(.45,.62,.85),'f4'))
+    """a photo of nothing but clouds, taken as a flat layer of cloud high above the street: the layer moves (geri: towards the viewer, yan: to the side ; parts of the height of the horizon a second), so what is overhead rushes past and what stands above the roofs hardly moves, like in a time-lapse film. kabar: how much the clouds swell and curl while they move"""
+    UF=1919.      # row of the horizon
+    def __init__(s,n,geri=.11,yan=.16,kabar=13.,t0=0.,h=1242+EK,pay=1.34,yedek=None):
+        f=next((q for q in (f'/opt/ad/sets/{n}.npy',f'/opt/ad/img/{n}_11.png',f'/opt/ad/img/{yedek}_11.png') if os.path.exists(q)),None); a=np.load(f).astype('f4') if f and f.endswith('.npy') else cv2.imread(f)[:,:,::-1].astype('f4')/255 if f else np.full((64,64,3),(.45,.62,.85),'f4')
+        s.a=np.ascontiguousarray(a.astype('f4')); s.geri,s.yan,s.kabar,s.t0,s.h=geri,yan,kabar,t0,h; s.k=a.shape[1]/(CW*pay); s.y0=(a.shape[0]/s.k-h)*.35; s.X,s.Y=np.meshgrid(np.arange(0,CW+4,4,dtype='f4'),np.arange(0,h+4,4,dtype='f4')); s.q=None if n.endswith('b') else 1
     def __call__(s,t):
-        if s.v is None: h,w=s.a.shape[:2]; k=1.25*CW/w; M=np.array([[1/k,0,20+t*30.],[0,1/k,30]],'f4'); q=cv2.warpAffine(s.a,M,(CW,s.h),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT_101)
-        else:
-            i=min(max(0.,(s.t0+t)*60*s.hiz),len(s.v)-1.001); j=int(i); f=i-j; q=s.v[j].astype('f4')*(1-f)+s.v[j+1].astype('f4')*f if f>.01 else s.v[j].astype('f4'); q=np.clip(q/255.,0,1) if s.v.dtype==np.uint8 else q; q=cv2.resize(q,(CW,s.h),interpolation=cv2.INTER_CUBIC)
-        o=np.empty((HH,CW,3),'f4'); o[:s.h]=np.clip(q,0,1); o[s.h:]=o[s.h-1]; return o
+        t=t+s.t0; d=(s.UF-s.Y)/s.UF; v=1/d+s.geri*t; Y=s.UF*(1-1/v); X=594+(s.X-594)/(d*v)-s.yan*t*s.UF/v*.5      # where this piece of the layer was at t=0
+        h,w=s.X.shape; z=t*.35; i=int(z); f=yum(z-i); N=lambda q: noise2(q,34,h,w,3)-.42; G=lambda k: N(71+2*k)*(1-f)+N(73+2*k)*f; b=s.kabar/v; X=X+(G(i)*2*b).astype('f4'); Y=Y+((N(171+2*i)*(1-f)+N(173+2*i)*f)*2*b).astype('f4')
+        mx=(X-594)*s.k+s.a.shape[1]/2; my=(Y+s.y0)*s.k; u=lambda q: cv2.resize(q.astype('f4'),(w*4,h*4),interpolation=cv2.INTER_LINEAR)[2:s.h+2,2:CW+2]
+        q=cv2.remap(s.a,u(mx),u(my),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101); o=np.empty((HH,CW,3),'f4'); o[:s.h]=np.clip(q,0,1); o[s.h:]=o[s.h-1]; return o
 def vinc(ad,t):
     """picture of the crane (premultiplied colour, cover)"""
     f=f'/opt/ad/out/vinc_{ad}/{ad}_{max(0,int(round(t*60))):04d}.png'; a=cv2.imread(f,-1)
@@ -113,22 +114,53 @@ def yukselen(gok='m_gok14',vin='gun',**kw):
     return kameram(ciz,**kw)
 # ---------- 2.5-5.0: the same site in a storm. The building is only wet, nothing breaks
 BINA_=[(137,431),(376.9,248.6),(596.6,382),(603,851.5),(603,941),(130,941),(130,854)]
-def firtinada(gok='m_gok14f',vin='firtina',isik=((.12,1.),(1.52,.75)),**kw):
+def simsek(seed,a,b,dal=6,pay=.17):
+    """a bolt of lightning from a to b (pixels of the picture): bright core, thinner branches, glow -> brightness (HH x CW)"""
+    r=np.random.default_rng(seed)
+    def cizgi(a,b,n,d):
+        P=[np.array(a,'f8'),np.array(b,'f8')]
+        for _ in range(n):
+            Q=[P[0]]
+            for p,q in zip(P,P[1:]): v=q-p; Q+=[(p+q)/2+np.array((-v[1],v[0]))*r.normal(0,d),q]
+            P=Q
+        return np.array(P)
+    m=np.zeros((HH,CW),'f4'); k=np.zeros((HH,CW),'f4'); A=cizgi(a,b,7,pay); L=float(np.hypot(*(np.array(b)-a)))
+    def ek(P,g,w): q=np.zeros((HH,CW),'u1'); cv2.polylines(q,[np.round(P*16).astype('i4')],False,255,g,cv2.LINE_AA,4); np.maximum(m,q/255.*w,out=m)
+    for i in range(0,len(A)-1,8): ek(A[i:i+9],4 if i<len(A)*.45 else 3,1.)
+    for _ in range(dal):
+        i=int(r.integers(len(A)//8,len(A)*3//4)); w=math.atan2(*(np.array(b)-a)[::-1])+r.choice((-1,1))*r.uniform(.35,.85); l=L*r.uniform(.12,.30); B=cizgi(A[i],A[i]+l*np.array((math.cos(w),math.sin(w))),5,pay)
+        for q in range(0,len(B)-1,4): ek(B[q:q+5],2,.55*(1-q/len(B)))
+    return (np.minimum(1,gb(m,.8)*1.25)+gb(m,7)*1.1+gb(m,34)*1.7)[:,:,None]
+def salla(o,t,bolge,amp,seed):
+    """leaves in the storm: only this rectangle (x0,y0,x1,y1) of the picture moves, softly up to its border, most at the top"""
+    x0,y0,x1,y1=bolge; h,w=y1-y0,x1-x0; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); m=mask(('salla',bolge),lambda: (yum((X+(1e4 if x0<=0 else 0))/40)*yum((w-1-X+(1e4 if x1>=CW else 0))/40)*yum(Y/50)*yum((h-1-Y)/90)).astype('f4'))
+    n1=noise2(seed,120,900,2600,3); n2=noise2(seed+1,46,900,2600,2); s=int(t*210)%1300; q=int(t*420)%1300; f=.55+.45*math.sin(t*2.7+seed)
+    dx=((n1[:h,s:s+w]-.42)*amp*2.6*f+(n2[:h,q:q+w]-.5)*amp*1.1)*m; dy=(n2[300:300+h,q:q+w]-.5)*amp*.8*m; o[y0:y1,x0:x1]=cv2.remap(o[y0:y1,x0:x1],X-dx.astype('f4'),Y-dy.astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
+CITF=((0,898),(130,894),(240,890.5),(430,886),(640,892.5),(720,897))      # upper edge of the fence in the storm picture
+def firtinada(gok='m_gok14f',vin='firtina',isik=((.10,1.),(1.52,.85)),**kw):
     S={}
     def ciz(t):
         if not S:
-            S['g']=Gok(gok); a=np.zeros((HH,CW,3),'f4'); a[EK:]=np.load('/opt/ad/sets/f14_s.npy'); A=kat('a')[1]; S['a'],S['A']=a*(1-A),A; b=pol([BINA_],.6); S['on']=np.maximum(b*(1-A[:,:,0]),cit()[:,:,0]*np.ones((1,CW),'f4'))[:,:,None]
-        L=lightning(t,isik); g=S['g'](t); g=g*(1+1.5*L)+L*np.array((.10,.12,.17),'f4'); o=S['a']+g*S['A']; v=vinc(vin,t)
-        if v is not None: k=1-S['on']; o=o*(1-v[1]*k)+v[0]*k
+            S['g']=Gok(gok,geri=.07,yan=.22,kabar=17.); a=np.zeros((HH,CW,3),'f4'); a[EK:]=np.load('/opt/ad/sets/f14_s.npy'); A=kat('a')[1]; S['a'],S['A']=a*(1-A),A; y=np.arange(HH,dtype='f4')[:,None]; m=(ke(UY[5][XA:XB][None]-1.5-y)*(y>UY[5][XA:XB][None]-140))[:,:,None]; q=S['a'][:,XA:XB]; q[:]=q*(1-m)+(1-A[:,XA:XB])*np.array((.105,.115,.135),'f4')*m; b=pol([BINA_],.6); S['on']=np.maximum(b*(1-A[:,:,0]),ke(y-np.interp(_x,[p[0]*K for p in CITF],[p[1]*K+D for p in CITF]).astype('f4')[None]))[:,:,None]
+            S['s']=[simsek(31,(300,-10),(95,1290)),simsek(43,(1010,60),(1105,1240))]
+            Y=np.arange(HH,dtype='f4')[:,None]; S['x'],S['y']=np.meshgrid(np.arange(CW,dtype='f4'),np.arange(1985,HH,dtype='f4')); S['yol']=yum((S['y']-1985)/60)
+        L=lightning(t,isik); g=S['g'](t); g=g*(1+1.1*L)+L*np.array((.07,.09,.13),'f4')
+        for (t0,w),q in zip(isik,S['s']):
+            if 0<=t-t0<.5: g=g+q*min(1.,1.25*lightning(t,((t0,w),)))*np.array((.86,.93,1.10),'f4')
+        o=S['a'].copy(); salla(o,t,(0,1590,215,1905),13,61); salla(o,t,(1000,1560,CW,1905),14,67)
+        o=o*(1+.95*L)+(1-S['A'])*L*np.array((.030,.036,.05),'f4')+g*S['A']
+        d=S['yol']; f=o[1985:].copy(); o[1985:]=cv2.remap(f,(S['x']+d*(2.6*np.sin(S['y']*.16+t*7.)+1.8*np.sin(S['y']*.07-t*4.3+S['x']*.02))).astype('f4'),(S['y']-1985+d*1.6*np.sin(S['x']*.05+t*5.1)).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        v=vinc(vin,t)
+        if v is not None: k=1-S['on']; q=v[0].mean(2,keepdims=True); o=o*(1-v[1]*k)+(v[0]*.62+q*.30)*np.array((.70,.80,.98),'f4')*k*(1+.9*L)
         return o
     return kameram(ciz,**kw)
 # ---------- 13.75-17.5: the frame becomes a house, storey by storey ; at the end the fence goes and the garden comes
 GOK['f']=GOK['g']=[GOK['a'][0]]
 def bit14(t,adim=.4167): return [float(np.clip((t-(k*adim-.30))/.30,0,1)) for k in range(1,6)],float(np.clip((t-2.12)/.60,0,1))
-def bitiyor(gok='m_gok14',t0=0.,**kw):
+def bitiyor(gok='m_gok14b',t0=0.,**kw):
     S={}
     def ciz(t):
-        if not S: S['g']=Gok(gok,hiz=.5,t0=t0); S['k']={k:Kat(k) for k in range(1,6)}; S['b']=pol([BINA_],1.)[:,:,None]; S['x'],S['y']=np.meshgrid(np.arange(CW,dtype='f4'),np.arange(HH,dtype='f4'))
+        if not S: S['g']=Gok(gok,geri=.02,yan=.035,kabar=4.,t0=t0); S['k']={k:Kat(k) for k in range(1,6)}; S['b']=pol([BINA_],1.)[:,:,None]; S['x'],S['y']=np.meshgrid(np.arange(CW,dtype='f4'),np.arange(HH,dtype='f4'))
         kt,ba=bit14(t); g=S['g'](t); L=bulut_golge(t*.6+.5,guc=.22)[:,:,None]; L=L+(1-L)*yum((t-2.)/.8); Fa,Aa=kat('a'); Fg,Ag=kat('g' if os.path.exists('/opt/ad/sets/f14_g.npy') else 'f'); o=Fa*L+g*Aa; alt=UY[0][XA:XB]
         for k,u in enumerate(kt,1):
             if u<=0: break

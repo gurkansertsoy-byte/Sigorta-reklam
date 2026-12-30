@@ -27,6 +27,7 @@ Hukuki danışmanlık değildir. Ekranlar değişebileceği için son sözü her
 | 4 | 8. Kaza anında | Görüntülenme, takipçi | Ucuz izlenme ve paylaşım getirir |
 | 5 | 9. DASK | Mesaj | "DASK eşyayı kapsamaz" bilgisi konut sigortası sattırır |
 | Kitlesine göre | 3, 4, 5, 10, 12 | Mesaj | Konut, esnaf, aile, genç çift ve ebeveyn kitlesine ayrı ayrı |
+| Müteahhitlere | 14. İnşaat sigortası | Mesaj ya da arama | Kitleyi inşaat, müteahhitlik ve mimarlık ilgi alanlarıyla daraltın; konum kendi iliniz ve çevresi |
 | Yalnızca İstanbul | 11. Tüp bebek | Mesaj | Konumu İstanbul seçin; konu hassas olduğu için yorum değil mesaj isteyin |
 
 **Başlangıç yöntemi:** 2. ve 6. filme aynı günlük bütçeyi verin, 5-7 gün dokunmayın. Hangisi daha ucuza mesaj ya da arama getiriyorsa bütçeyi ona kaydırın. Aynı film birkaç hafta sonra yorulur, sıradaki filme geçin.
@@ -69,6 +70,8 @@ Hepsini sınırlara göre saydım: Instagram metni 72 ([kaynak](https://www.firs
 | 10 | Doğum teminatı ne zaman alınır? Doğru zamanı birlikte bulalım. | Doğum Teminatı Ne Zaman Alınır? | Bekleme süresi ürüne göre değişir. Şartları önceden birlikte konuşalım. |
 | 11 | Tüp bebek tedavisini sigorta karşılar mı? Sizin için soralım. | Tüp Bebeği Sigorta Karşılar mı? | Bazı sağlık sigortalarına ek primle eklenebilir. Şartları sizin için soralım. |
 | 12 | Sevdikleriniz için bugünden düşünün. Hayat sigortası teklifi alın. | Hayat Sigortası Teklifi Alın | Sevdiklerinize güvence bırakın. Kimin alacağını siz belirlersiniz. Teklif alın. |
+| 13 | Yükünüz sıfır araç. Riskiniz sıfır değil. Üçü için tek acente. | Çekici, Dorse ve Yük Sigortası | Çekici ve dorse için kasko, taşınan araçlar için nakliyat sigortası. Teklif alın. |
+| 14 | Bina yükselirken risk de yükselir. İnşaat All Risk teklifi alın. | İnşaat All Risk Teklifi Alın | Yangın, sel, fırtına, hırsızlık ve deprem. Şantiyeniz için sigorta teklifi alın. |
 
 ## Haftada bir bakılacak 4 rakam
 
