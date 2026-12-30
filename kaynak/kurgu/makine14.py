@@ -85,7 +85,7 @@ def makine(k=(1.02,1.07),dx=(0,0),dy=(0,0),fx=(),hand=.5,seed=3):
         for g in fx: o=g(o,t,T,v)
         return np.ascontiguousarray(o.astype('f4'))
     return fn
-CAM=[(498,1470),(560,1462),(690,1478),(712,1530),(738,1660),(742,1770),(560,1776),(498,1760)]      # glass of the cab
+CAM=[(486,1474),(560,1462),(690,1478),(712,1530),(738,1660),(742,1770),(560,1776),(498,1764),(472,1730),(471,1560),(478,1500)]      # glass of the cab, with the window behind the post: his arm is there
 def kabin(a,t):
     if not os.path.exists('/opt/ad/clip/f14_sofor_60.npy'): return
-    b=bolge('f14_sofor'); USED.add('b_f14_sofor'); c=a.copy(); b.put(c,min(b.n-1,int(round(t*60)))); m=mask(('cam14',),lambda: pol([CAM],5.))[:,:,None]; a[:]=a*(1-m)+c*m
+    b=bolge('f14_sofor'); USED.add('b_f14_sofor'); c=a.copy(); b.put(c,min(b.n-1,int(round(t*60)))); m=mask(('cam14',),lambda: poly(CAM,3.))[:,:,None]; a[:]=a*(1-m)+c*m
