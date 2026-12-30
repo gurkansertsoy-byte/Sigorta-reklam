@@ -2,7 +2,7 @@
 #   vinc.py outdir name frames(a-b[:step]) W H SPP mood(gun|firtina)      picture i: angle, trolley and rope from yol(name,i/60) ; RGBA PNG, straight colours (view "Standard")
 import sys; sys.path.insert(0,'/opt/ad/scenes')
 from lib import *
-F_,CX,CY,PW,PH=919*1.65,594.,1759.,1188,2112      # focal length, middle of the lens (= horizon) in pixels of the plate ; measured on the slab edges of f14_iskelet_12.png
+F_,CX,CY,PW,PH=919*1.65,594.,1919.,1188,2272      # focal length, middle of the lens (= horizon) in pixels of the plate ; measured on the slab edges of f14_iskelet_12.png
 H0=2.2      # height of the camera, m
 MAST=(11.6,37.,33.)      # place of the mast (right, away) and height of the jib
 def tup(a,b,r,mat,kare=False):

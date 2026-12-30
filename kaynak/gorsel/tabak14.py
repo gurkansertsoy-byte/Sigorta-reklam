@@ -3,12 +3,12 @@ import sys,os; sys.path[:0]=['/opt/ad/src','/opt/ad/comp']
 import numpy as np,cv2
 IMG,SETS='/opt/ad/img/','/opt/ad/sets/'; KAY=248; W,H=1188,2112
 ANA='f14_iskelet_12.png'
-KAT={'f14_a':ANA,'f14_b':'e14_bos_21.png','f14_c':'e14_kalip_21.png','f14_f':'e14_bitmis_21.png','f14_s':'e14_firtina_21.png'}
+KAT={'f14_a':ANA,'f14_b':'e14_bos_21.png','f14_c':'e14_kalip_21.png','f14_f':'e14_bitmis_21.png','f14_s':'e14_firtina_21.png','f14_g':'e14_agacsiz_21.png'}
 # what is the same in the photo and in the edit (720 x 1280): the neighbouring houses, for the building itself its own corner and ends
 KOMSU=[[(0,540),(128,575),(128,700),(0,690)],[(612,575),(719,535),(719,735),(612,720)]]
 CIT=[[(0,945),(160,945),(170,1090),(0,1020)],[(170,945),(560,945),(560,1100),(380,1140),(170,1090)]]
 BINA=[[(125,250),(610,250),(610,880),(125,880)]]
-ORT={'f14_b':KOMSU+CIT,'f14_c':KOMSU+CIT+BINA,'f14_f':KOMSU,'f14_s':KOMSU+BINA}
+ORT={'f14_b':KOMSU+CIT,'f14_c':KOMSU+CIT,'f14_f':KOMSU,'f14_g':KOMSU,'f14_s':KOMSU+BINA}
 oku=lambda f: cv2.imread(IMG+f)[:,:,::-1].astype('f4')/255
 def kenar(a):
     g=cv2.GaussianBlur(a.mean(2),(0,0),1.); g=g/np.maximum(cv2.GaussianBlur(g,(0,0),18),.04); e=np.hypot(cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1)); return cv2.GaussianBlur(np.minimum(e,1.2),(0,0),.8)

@@ -196,7 +196,18 @@ def F13():
         Tag(10.18,13.67,65,432,'TAŞINAN ARAÇLAR'),big(10.28,13.67,475,('YÜKÜNÜZ DE GÜVENDE',140)),small(11.0,13.67,588,'Sıfır ya da ikinci el, fark etmez.',50,col=WHT),Items(11.875,13.67,65,716,['Nakliyat Sigortası','Taşıyıcı Sorumluluk Sigortası'],size=58,row=68,dt=.625),
         big(13.90,17.42,428,('ÜÇÜ İÇİN',160)),big(14.0,17.42,592,rb('TEK ACENTE.',156),x=91),Items(14.375,17.42,65,784,['Çekici','Dorse','Taşınan araçlar'],size=58,row=64,dt=.625)]+endcard(e,22.5,['Çekici, dorse ve','taşınan araçlar için…'],size=80)
     return Film('13-arac-tasima',22.5,sh,tx,logo=[(.3,e-.05,False)],vig=.24)
-ALL={f'f{i}':globals()[f'F{i}'] for i in range(1,14)}
+# ---------- 14 insaat: one building, one view: it grows from the empty plot, a storm passes over it, it is finished ; sahne14.py
+def F14():
+    import sahne14 as S
+    e=17.5; G=(.13,.20,.31); st=strips((('FIRTINA','f14_s_firtina',s_plain,(.5,.5)),('YANGIN','f14_s_yangin',s_fire(),(.5,.5)),('HIRSIZLIK','f14_s_hirsiz',s_plain,(.5,.5)),('SU BASKINI','f14_s_sel',s_plain,(.5,.5))),.625)
+    sh=[(0,2.5,S.yukselen(k=(1.0,1.03),dy=(80,-80),fx=(SKY(G,.60,860),))),(2.5,5.,S.firtinada(k=(1.03,1.08),dy=(-80,-60),fx=(fx_rain(1.,1500,70,.4),TOP(.40)))),(5.,7.5,st),
+        (7.5,11.25,ph('f14_ekip',k=(1.02,1.08),fx=(SKY(G,.66,900),)),('x',.25)),(11.25,13.75,ph('f14_makine',k=(1.02,1.07),fx=(SKY(G,.66,900),)),('x',.25)),(13.75,e,S.bitiyor(k=(1.0,1.03),dy=(-70,-8),fx=(SKY(G,.60,860),)),('x',.25)),(e,22.5,endshot(),('x',.30))]
+    tx=[AI(0,e),big(.12,2.42,400,('BİNA',170)),big(.45,2.42,565,('YÜKSELİYOR.',150)),big(2.65,4.92,400,('RİSK DE',170)),big(3.10,4.92,575,rb('YÜKSELİYOR.',140),x=91),
+        Tag(7.75,11.17,65,432,'İNŞAAT ALL RISK SİGORTASI'),big(7.85,11.17,475,('İNŞAATINIZ GÜVENDE',146)),Items(8.75,11.17,65,650,['Yangın, sel ve fırtına','Hırsızlık','Deprem','Dikkatsizlik ve ihmal'],size=60,row=70,dt=.5),
+        Tag(11.45,13.67,65,432,'EK TEMİNATLARLA'),Items(11.875,13.67,65,510,['İş makineleri ve ekipman','Üçüncü kişilere verilen zarar','Enkaz kaldırma masrafları'],size=60,row=72,dt=.5),
+        big(13.95,17.42,400,('TEMELDEN',150)),big(14.35,17.42,555,rb('ANAHTAR TESLİMİNE.',118),x=91)]+endcard(e,22.5,['Temelden anahtar teslimine,','inşaatınız güvencede.'],size=74)
+    return Film('14-insaat',22.5,sh,tx,logo=[(.3,e-.05,False)],vig=.24)
+ALL={f'f{i}':globals()[f'F{i}'] for i in range(1,15)}
 if __name__=='__main__':
     m,n=sys.argv[1:3]; f=ALL[n]()
     if m=='sheet':
