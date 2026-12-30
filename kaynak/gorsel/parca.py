@@ -78,7 +78,7 @@ P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),f14_sofor=_q(
  f14_firtina=_q('f14_s_firtina',0,0,1088,512,57,(.5,.5),w=1188.),f14_yangin=_q('f14_s_yangin',0,0,1088,512,49,(.5,.5),w=1188.),f14_hirsiz=_q('f14_s_hirsiz',0,0,1088,512,33,(.5,.5),w=1188.))
 for _k,_s in (('f14_firtina',2.5),('f14_yangin',1.9),('f14_hirsiz',1.3)): P[_k]['sure']=_s      # seconds the strip is in sight
 foton('f14_ekip',.975,'g',seed=35)
-P['f14_ekiph']=dict(P['f14_ekipg'],seed=52)
+P['f14_ekiph']=dict(P.pop('f14_ekipg'),seed=52,bit=78,ters=True)      # seed 35: both looked down and stopped smiling. This one runs backwards: he listens, says something, then he begins to smile
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
 if __name__=='__main__':
