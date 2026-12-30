@@ -24,16 +24,27 @@ def matte(a,bolge,lo=.035,hi=.17):
 _L={}
 def kat(n):
     """layer: picture without its sky (premultiplied) and share of sky"""
+    if n=='g' and n not in _L: _L[n]=agacsiz()
     if n not in _L:
         p=f'/opt/ad/conf/f14_{n}_m.npz'; f=f'/opt/ad/sets/f14_{n}.npy'
         if not os.path.exists(p) or os.path.getmtime(p)<max(os.path.getmtime(f),os.path.getmtime(__file__)): F,A=matte(np.load(f).astype('f4'),GOK.get(n,GOK['a'])); np.savez(p[:-4]+'.tmp.npz',F=F.astype('f2'),A=A.astype('f2')); os.replace(p[:-4]+'.tmp.npz',p)
         z=np.load(p); _L[n]=(z['F'].astype('f4'),z['A'].astype('f4'))
     return _L[n]
+def agacsiz():
+    """the finished house without the young tree in front of its right-hand bay (while the storeys appear one after the other half a tree would hang on the wall). That bay of the third and second storey is the one of the fourth storey, set between their own slabs ; what one sees through it is the photo of the empty plot ; on the ground floor it is still the shell"""
+    F,A=[q.copy() for q in kat('f')]; Fb,Ab=kat('b'); Fa,Aa=kat('a'); Y4,Y3=hat(UST[4],_x),hat(UST[3],_x); L4,R4=497.,596.
+    for k in(3,2):
+        L_,R_=KOLON[k][3][1],KOLON[k][4][1]; x0,x1=int(L_*K)-1,int(R_*K)+6; y0,y1=int(UY[k][x0:x1].min())-3,int(UY[k-1][x0:x1].max())+3; X,Y=np.meshgrid(np.arange(x0,x1,dtype='f4'),np.arange(y0,y1,dtype='f4')); xs=L4*K+(X[0]-L_*K)*(R4-L4)/(R_-L_); a,b=np.interp(xs,_x,Y4),np.interp(xs,_x,Y3); u,v=UY[k][x0:x1],UY[k-1][x0:x1]
+        ys=a[None]+(Y-u[None])*((b-a)/(v-u))[None]; q=np.s_[y0:y1,x0:x1]; m=(ke(Y-u[None]+.5)*ke(v[None]+1.5-Y)*np.clip(X-x0,0,1))[:,:,None]; g=lambda z: cv2.remap(z,np.broadcast_to(xs[None],X.shape).astype('f4'),ys.astype('f4'),cv2.INTER_CUBIC); f,t=g(F),np.clip(g(A[:,:,0]),0,1)[:,:,None]
+        d=ke((v[None]-14-Y)/6)[:,:,None]; F[q]=F[q]*(1-m)+(f+t*(Fb[q]*d+(1-d)*np.array((.50,.64,.78),'f4')))*m; A[q]=A[q]*(1-m)+t*d*Ab[q]*m
+    x0,x1=int(500*K),int(601*K)+6; y0,y1=int(UY[1][x0:x1].min())-3,int(UY[0].max()); X,Y=np.meshgrid(np.arange(x0,x1,dtype='f4'),np.arange(y0,y1,dtype='f4')); u=UY[1][x0:x1][None]; q=np.s_[y0:y1,x0:x1]; g=lambda z: cv2.remap(z,(X-4*K).astype('f4'),(Y-u+np.interp(X[0]-4*K,_x,Y4)[None]).astype('f4'),cv2.INTER_CUBIC)
+    m=ke(Y-u+.5)*ke(u+13.5*K-Y); m=m[:,:,None]; F[q]=F[q]*(1-m)+g(F)*m; A[q]=A[q]*(1-m); m=(ke(Y-u-13.5*K)*ke(X-519*K))[:,:,None]; F[q]=F[q]*(1-m)+Fa[q]*m; A[q]=A[q]*(1-m)+Aa[q]*m
+    return F,A
 # ---------- the sky: clouds that race past (clip of the picture model), laid behind everything
 class Gok:
     """a photo of nothing but clouds, taken as a flat layer of cloud high above the street: the layer moves (geri: towards the viewer, yan: to the side ; parts of the height of the horizon a second), so what is overhead rushes past and what stands above the roofs hardly moves, like in a time-lapse film. kabar: how much the clouds swell and curl while they move"""
     UF=1919.      # row of the horizon
-    def __init__(s,n,geri=.11,yan=.16,kabar=13.,t0=0.,h=1242+EK,pay=1.34,yedek=None):
+    def __init__(s,n,geri=.17,yan=.21,kabar=14.,t0=0.,h=1400+EK,pay=1.34,yedek=None):
         f=next((q for q in (f'/opt/ad/sets/{n}.npy',f'/opt/ad/img/{n}_11.png',f'/opt/ad/img/{yedek}_11.png') if os.path.exists(q)),None); a=np.load(f).astype('f4') if f and f.endswith('.npy') else cv2.imread(f)[:,:,::-1].astype('f4')/255 if f else np.full((64,64,3),(.45,.62,.85),'f4')
         s.a=np.ascontiguousarray(a.astype('f4')); s.geri,s.yan,s.kabar,s.t0,s.h=geri,yan,kabar,t0,h; s.k=a.shape[1]/(CW*pay); s.y0=(a.shape[0]/s.k-h)*.35; s.X,s.Y=np.meshgrid(np.arange(0,CW+4,4,dtype='f4'),np.arange(0,h+4,4,dtype='f4')); s.q=None if n.endswith('b') else 1
     def __call__(s,t):
@@ -45,7 +56,7 @@ def vinc(ad,t):
     """picture of the crane (premultiplied colour, cover)"""
     f=f'/opt/ad/out/vinc_{ad}/{ad}_{max(0,int(round(t*60))):04d}.png'; a=cv2.imread(f,-1)
     if a is None: return None
-    a=a.astype('f4')/(65535. if a.dtype==np.uint16 else 255.); a=cv2.resize(a,(CW,HH),interpolation=cv2.INTER_CUBIC) if a.shape[1]!=CW else a; al=np.clip(a[:,:,3:],0,1); return np.clip(a[:,:,2::-1],0,1)*al,al
+    a=a.astype('f4')/(65535. if a.dtype==np.uint16 else 255.); a=cv2.resize(a,(CW,HH),interpolation=cv2.INTER_CUBIC) if a.shape[1]!=CW else a; al=np.clip(a[:,:,3:],0,1); c=np.clip(a[:,:,2::-1],0,1); q=c.mean(2,keepdims=True); c=(q+(c-q)*.84)*np.array((.95,.93,.98),'f4')+.012; return c*al,al      # paint that has seen a few years
 def ust(o,g): return o if g is None else o*(1-g[1])+g[0]
 # ---------- the storeys
 KOLON={5:((137,166),(254,274.5),(352,384.5),(472,496.5),(571,594)),4:((136,170),(253,274.5),(351,383.5),(472,497),(573,596)),3:((134,172),(252,274),(351,383.5),(473,498),(574,598)),2:((133,175),(251,274),(351,383),(474,499),(575,599)),1:((131,178),(250,273),(350,383),(475,500),(576,601))}
@@ -101,7 +112,7 @@ def kameram(ciz,k=(1.0,1.05),dx=(0,0),dy=(0,0),hand=0.,fx=(),seed=1,ez=None):
         return np.ascontiguousarray(o.astype('f4'))
     return fn
 # ---------- 0-2.5: five storeys in two seconds
-def durum14(t,b0=.02,adim=.4167,sok=2.10):
+def durum14(t,b0=.1167,adim=.4167,sok=2.10):
     q={}
     for k in range(1,6):
         a=b0+(k-1)*adim; c=np.clip((t-a)/.15,0,1); d=np.clip((t-a-.10)/.20,0,1); e=np.clip((t-(a+adim*1.55))/.20,0,1) if k<4 else np.clip((t-sok-(k-4)*.10)/.18,0,1); q[k]=(float(c),float(d),float(e))
@@ -112,6 +123,35 @@ def yukselen(gok='m_gok14',vin='gun',**kw):
         if not S: S['g']=Gok(gok); S['b']=Bina('c' if os.path.exists('/opt/ad/sets/f14_c.npy') else 'a')
         g=S['g'](t); v=vinc(vin,t); arka=ust(g,v); L=bulut_golge(t)[:,:,None]; Fb,Ab=kat('b'); o=ust(Fb*L+g*Ab,v); o=S['b'].ciz(o,arka,durum14(t),L); Fa,Aa=kat('a'); c=cit(); return o*(1-c)+(Fa*L+arka*Aa)*c
     return kameram(ciz,**kw)
+def s_klip(n,yoksa=s_plain):
+    """a strip that is a clip from edge to edge (gorsel/parca.py) ; as long as it is missing: the photo"""
+    def f(c,X,Y,t,h):
+        if not os.path.exists(f'/opt/ad/clip/{n}_60.npy'): return yoksa(c,X,Y,t,h)
+        b=bolge(n); USED.add('b_'+n); a=np.array(c,'f4'); b.put(a,min(b.n-1,int(round(t*60)))); return rs(a,X,Y)
+    return f
+# the flooded foundation: only the water moves ; the steel bars, the timber and the walls keep still in front of it (water behind them filled in, so nothing bends)
+SEL_SU=[(.078,.503),(.30,.462),(.545,.432),(.70,.455),(1,.507),(1,.888),(.955,.940),(.905,1),(.03,1),(0,.945),(0,.925),(.146,.862),(.120,.695),(.116,.655)]
+SEL_ODUN=[[(.361,.553),(.405,.553),(.438,.574),(.438,.592),(.392,.600),(.361,.582)],[(.678,.559),(.704,.561),(.829,.617),(.827,.643),(.808,.643),(.677,.590)],[(.761,.521),(.782,.519),(.892,.551),(.889,.573),(.866,.573),(.761,.543)],[(.153,.800),(.189,.779),(.380,1),(.245,1),(.153,.832)]]
+_selv=[]
+def _sel():
+    if not _selv:
+        c=np.array(sset('f14_s_sel'),'f4'); h,w=c.shape[:2]; q=lambda L: np.array([(x*w,y*h) for x,y in L],'i4'); su=np.zeros((h,w),'f4'); cv2.fillPoly(su,[q(SEL_SU)],1.,cv2.LINE_AA); od=np.zeros((h,w),'f4')
+        for L in SEL_ODUN: cv2.fillPoly(od,[q(L)],1.,cv2.LINE_AA)
+        l=luma(c); yan=cv2.morphologyEx(cv2.GaussianBlur(l,(0,0),.7),cv2.MORPH_CLOSE,np.ones((1,27),'u1'))-l; dik=cv2.morphologyEx(((yan>.17)&(l<.36)).astype('u1'),cv2.MORPH_OPEN,np.ones((13,1),'u1')); d=np.maximum(cv2.dilate(dik,np.ones((5,3),'u1')).astype('f4'),od)
+        k=(cv2.dilate((d>.3).astype('u1'),np.ones((5,7),'u1'))*(su>.02)).astype('u1'); b=cv2.inpaint((c*255).round().astype('u1'),k,5,cv2.INPAINT_TELEA).astype('f4')/255; b=np.where(k[:,:,None]>0,b,c)
+        _selv.append((c,b,gb(su,2.)*(1-np.clip(gb(d,1.)*1.6,0,1)),np.clip((np.arange(h,dtype='f4')/h-.40)/.60,0,1)))
+    return _selv[0]
+_dam=np.random.default_rng(5); DAMLA=[(_dam.uniform(.04,.98),.45+.55*_dam.uniform(0,1)**.8,_dam.uniform(-.45,2.6),_dam.uniform(.7,1.2)) for _ in range(150)]
+def s_sel(c,X,Y,t,h):
+    c0,b,M,U=_sel(); H_,W_=c0.shape[:2]; m=rs(M,X,Y); u=np.interp(Y[:,0],np.arange(H_),U).astype('f4')[:,None]; n=noise2(81,34,1500,W,2); s=int(t*260)%700; a=n[s:s+h]-.5; a2=np.roll(n,331,1)[700-s:700-s+h]-.5; dx=(a*5+a2*4)*(.35+u); dy=(a*11+a2*9)*(.25+u); g=np.zeros((h,W),'f4')
+    z=X[0,1]-X[0,0]
+    for x,y,t0,q in DAMLA:      # rings of the rain drops
+        k=t-t0
+        if not 0<k<.62: continue
+        cx,cy=(x*W_-X[0,0])/z,(y*H_-Y[0,0])/z; p=.30+.70*np.clip((y-.42)/.58,0,1); r=(6+150*k)*p*q/z; ry=r*(.24+.16*p); x0,x1,y0,y1=int(cx-r-9),int(cx+r+10),int(cy-ry-6),int(cy+ry+7); x0,y0=max(x0,0),max(y0,0); x1,y1=min(x1,W),min(y1,h)
+        if x1-x0<3 or y1-y0<3: continue
+        e=np.sqrt(((XX[y0:y1,x0:x1]-cx)/r)**2+((YY[y0:y1,x0:x1]-cy)/ry)**2); v=(1-k/.62)**1.4; g[y0:y1,x0:x1]+=(np.exp(-((e-.94)/.055)**2)-.8*np.exp(-((e-.80)/.07)**2)+.4*np.exp(-((e-.62)/.06)**2))*v*(1+.9*np.exp(-k/.05))
+    su=rs(b,X+dx+g*5,Y+dy+g*9)*(1+(a+a2)*.22*(.4+u))[:,:,None]; su=su+(g*.115)[:,:,None]*np.array((.95,.98,1.02),'f4'); o=rs(c0,X,Y); o=o*(1-m[:,:,None])+su*m[:,:,None]; r=rain(t+3,1.)[900:900+h]; return np.clip(o+(r*(.05+gb(luma(o),40)*.26))[:,:,None]*np.array((.92,.98,1.05),'f4'),0,1)
 # ---------- 2.5-5.0: the same site in a storm. The building is only wet, nothing breaks
 BINA_=[(137,431),(376.9,248.6),(596.6,382),(603,851.5),(603,941),(130,941),(130,854)]
 def simsek(seed,a,b,dal=6,pay=.17):
@@ -141,7 +181,7 @@ def firtinada(gok='m_gok14f',vin='firtina',isik=((.10,1.),(1.52,.85)),**kw):
     S={}
     def ciz(t):
         if not S:
-            S['g']=Gok(gok,geri=.07,yan=.22,kabar=17.); a=np.zeros((HH,CW,3),'f4'); a[EK:]=np.load('/opt/ad/sets/f14_s.npy'); A=kat('a')[1]; S['a'],S['A']=a*(1-A),A; y=np.arange(HH,dtype='f4')[:,None]; m=(ke(UY[5][XA:XB][None]-1.5-y)*(y>UY[5][XA:XB][None]-140))[:,:,None]; q=S['a'][:,XA:XB]; q[:]=q*(1-m)+(1-A[:,XA:XB])*np.array((.105,.115,.135),'f4')*m; b=pol([BINA_],.6); S['on']=np.maximum(b*(1-A[:,:,0]),ke(y-np.interp(_x,[p[0]*K for p in CITF],[p[1]*K+D for p in CITF]).astype('f4')[None]))[:,:,None]
+            S['g']=Gok(gok,geri=.10,yan=.15,kabar=18.); a=np.zeros((HH,CW,3),'f4'); a[EK:]=np.load('/opt/ad/sets/f14_s.npy'); A=kat('a')[1]; S['a'],S['A']=a*(1-A),A; y=np.arange(HH,dtype='f4')[:,None]; m=(ke(UY[5][XA:XB][None]-1.5-y)*(y>UY[5][XA:XB][None]-140))[:,:,None]; q=S['a'][:,XA:XB]; q[:]=q*(1-m)+(1-A[:,XA:XB])*np.array((.105,.115,.135),'f4')*m; b=pol([BINA_],.6); S['on']=np.maximum(b*(1-A[:,:,0]),ke(y-np.interp(_x,[p[0]*K for p in CITF],[p[1]*K+D for p in CITF]).astype('f4')[None]))[:,:,None]
             S['s']=[simsek(31,(300,-10),(95,1290)),simsek(43,(1010,60),(1105,1240))]
             Y=np.arange(HH,dtype='f4')[:,None]; S['x'],S['y']=np.meshgrid(np.arange(CW,dtype='f4'),np.arange(1985,HH,dtype='f4')); S['yol']=yum((S['y']-1985)/60)
         L=lightning(t,isik); g=S['g'](t); g=g*(1+1.1*L)+L*np.array((.07,.09,.13),'f4')
@@ -155,13 +195,13 @@ def firtinada(gok='m_gok14f',vin='firtina',isik=((.10,1.),(1.52,.85)),**kw):
         return o
     return kameram(ciz,**kw)
 # ---------- 13.75-17.5: the frame becomes a house, storey by storey ; at the end the fence goes and the garden comes
-GOK['f']=GOK['g']=[GOK['a'][0]]
+GOK['f']=GOK['g']=[GOK['a'][0],[(497,398),(577,398),(577,495),(497,452)],[(524,500),(579,500),(579,607),(524,582)]]
 def bit14(t,adim=.4167): return [float(np.clip((t-(k*adim-.30))/.30,0,1)) for k in range(1,6)],float(np.clip((t-2.12)/.60,0,1))
 def bitiyor(gok='m_gok14b',t0=0.,**kw):
     S={}
     def ciz(t):
         if not S: S['g']=Gok(gok,geri=.02,yan=.035,kabar=4.,t0=t0); S['k']={k:Kat(k) for k in range(1,6)}; S['b']=pol([BINA_],1.)[:,:,None]; S['x'],S['y']=np.meshgrid(np.arange(CW,dtype='f4'),np.arange(HH,dtype='f4'))
-        kt,ba=bit14(t); g=S['g'](t); L=bulut_golge(t*.6+.5,guc=.22)[:,:,None]; L=L+(1-L)*yum((t-2.)/.8); Fa,Aa=kat('a'); Fg,Ag=kat('g' if os.path.exists('/opt/ad/sets/f14_g.npy') else 'f'); o=Fa*L+g*Aa; alt=UY[0][XA:XB]
+        kt,ba=bit14(t); g=S['g'](t); L=bulut_golge(t*.6+.5,guc=.22)[:,:,None]; L=L+(1-L)*yum((t-2.)/.8); Fa,Aa=kat('a'); Fg,Ag=kat('g'); o=Fa*L+g*Aa; alt=UY[0][XA:XB]
         for k,u in enumerate(kt,1):
             if u<=0: break
             q=S['k'][k]; b=q.b; m,dy=q.doseme(u,UY[k][XA:XB]-(3 if k==5 else 0),alt); alt=UY[k][XA:XB]; m=m[:,:,None]

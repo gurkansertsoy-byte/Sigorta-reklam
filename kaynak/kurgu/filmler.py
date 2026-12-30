@@ -199,9 +199,9 @@ def F13():
 # ---------- 14 insaat: one building, one view: it grows from the empty plot, a storm passes over it, it is finished ; sahne14.py
 def F14():
     import sahne14 as S
-    e=18.75; G=(.13,.20,.31); st=strips((('FIRTINA','f14_s_firtina',s_plain,(.5,.5)),('YANGIN','f14_s_yangin',s_fire(),(.5,.5)),('HIRSIZLIK','f14_s_hirsiz',s_plain,(.5,.5)),('SU BASKINI','f14_s_sel',s_plain,(.5,.5))),.625)
+    e=18.75; G=(.13,.20,.31); st=strips((('FIRTINA','f14_s_firtina',S.s_klip('f14_firtina'),(.5,.5)),('YANGIN','f14_s_yangin',S.s_klip('f14_yangin',s_fire()),(.5,.5)),('HIRSIZLIK','f14_s_hirsiz',S.s_klip('f14_hirsiz'),(.5,.5)),('SU BASKINI','f14_s_sel',S.s_sel,(.5,.56))),.625)
     sh=[(0,2.5,S.yukselen(k=(1.0,1.03),dy=(80,-80),fx=(SKY(G,.60,860),))),(2.5,5.,S.firtinada(k=(1.03,1.08),dy=(-80,-60),fx=(fx_rain(1.,2000,60,.4),TOP(.40)))),(5.,7.5,st),
-        (7.5,11.25,ph('f14_ekip',k=(1.02,1.08),fx=(SKY(G,.66,900),)),('x',.25)),(11.25,15.,ph('f14_makine',k=(1.02,1.07),fx=(SKY(G,.66,900),)),('x',.25)),(15.,e,S.bitiyor(k=(1.0,1.03),dy=(-70,-8),fx=(SKY(G,.60,860),)),('x',.25)),(e,23.75,endshot(),('x',.30))]
+        (7.5,11.25,live('f14_ekip',k=(1.02,1.08),fx=(SKY(G,.72,1010),)),('x',.25)),(11.25,15.,live('f14_makine',k=(1.02,1.07),fx=(SKY(G,.66,900),)),('x',.25)),(15.,e,S.bitiyor(k=(1.0,1.03),dy=(-70,-8),fx=(SKY(G,.60,860),)),('x',.25)),(e,23.75,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,414,('BİNA',170)),big(.45,2.42,579,('YÜKSELİYOR.',150)),big(2.65,4.92,414,('RİSK DE',170)),big(3.10,4.92,589,rb('YÜKSELİYOR.',140),x=91),
         Tag(7.75,11.17,65,432,'İNŞAAT ALL RISK SİGORTASI'),big(7.85,11.17,475,('İNŞAATINIZ GÜVENDE',146)),Items(8.125,11.17,65,650,['Yangın, sel ve fırtına','Hırsızlık','Deprem','Dikkatsizlik ve insan hatası'],size=60,row=70,dt=.625),
         Tag(11.45,14.92,65,432,'EK TEMİNATLARLA'),Items(11.875,14.92,65,510,['İş makineleri ve ekipman','Üçüncü kişilere verilen zarar','Enkaz kaldırma masrafları'],size=60,row=72,dt=.625),

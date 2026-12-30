@@ -3,12 +3,12 @@ import sys,os; sys.path[:0]=['/opt/ad/src','/opt/ad/comp']
 import numpy as np,cv2
 IMG,SETS='/opt/ad/img/','/opt/ad/sets/'; KAY=248; W,H=1188,2112
 ANA='f14_iskelet_12.png'
-KAT={'f14_a':ANA,'f14_b':'e14_bos_21.png','f14_c':'e14_kalip_21.png','f14_f':'e14_bitmis_21.png','f14_s':'e14_firtina_21.png','f14_g':'e14_agacsiz_21.png'}
+KAT={'f14_a':ANA,'f14_b':'e14_bos_21.png','f14_c':'e14_kalip_21.png','f14_f':'e14_bitmis_21.png','f14_s':'e14_firtina_21.png'}
 # what is the same in the photo and in the edit (720 x 1280): the neighbouring houses, for the building itself its own corner and ends
 KOMSU=[[(0,540),(128,575),(128,700),(0,690)],[(612,575),(719,535),(719,735),(612,720)]]
 CIT=[[(0,945),(160,945),(170,1090),(0,1020)],[(170,945),(560,945),(560,1100),(380,1140),(170,1090)]]
 BINA=[[(125,250),(610,250),(610,880),(125,880)]]
-ORT={'f14_b':KOMSU+CIT,'f14_c':KOMSU+CIT,'f14_f':KOMSU,'f14_g':KOMSU,'f14_s':KOMSU+BINA}
+ORT={'f14_b':KOMSU+CIT,'f14_c':KOMSU+CIT,'f14_f':KOMSU,'f14_s':KOMSU+BINA}
 oku=lambda f: cv2.imread(IMG+f)[:,:,::-1].astype('f4')/255
 def kenar(a):
     g=cv2.GaussianBlur(a.mean(2),(0,0),1.); g=g/np.maximum(cv2.GaussianBlur(g,(0,0),18),.04); e=np.hypot(cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1)); return cv2.GaussianBlur(np.minimum(e,1.2),(0,0),.8)
@@ -38,7 +38,13 @@ def firtina_temiz(e):
     q=(e[:,:,::-1]*255+.5).astype('u1'); d=cv2.fastNlMeansDenoisingColored(q,None,6,6,5,15); e=.15*e+.85*d[:,:,::-1].astype('f4')/255; Y,X=np.mgrid[0:e.shape[0],0:e.shape[1]].astype('f4')
     r=lambda x0,y0,x1,y1,f: (np.clip((X-x0)/f+.5,0,1)*np.clip((x1-X)/f+.5,0,1)*np.clip((Y-y0)/f+.5,0,1)*np.clip((y1-Y)/f+.5,0,1))[:,:,None]
     m=r(336,884,353,908,2.); e=e*(1-m)+np.roll(e,(-1,19),(0,1))*m; m=r(290,898,342,940,8.); c=e[900:930,245:285].reshape(-1,3).mean(0); g=e.mean(2,keepdims=True); return (e*(1-m)+g*(c/c.mean())*m).astype('f4')
+SERIT=dict(f14_s_yangin=(70,52,890,419,True),f14_s_hirsiz=(0,0,1088,512,True))      # cut-out x,y,w,h of the picture ; mirrored, because the label stands on the left
+def serit(n):
+    """wide picture for one of the four strips: 1188 px wide"""
+    import sr; a=oku(n+'_11.png'); x,y,w,h,f=SERIT.get(n,(0,0,a.shape[1],a.shape[0],False)); a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
 if __name__=='__main__':
+    for n in [q for q in sys.argv[1:] if q[:6]=='f14_s_']: serit(n)
+    if any(q[:6]=='f14_s_' for q in sys.argv[1:]): sys.exit()
     a=oku(ANA); r=np.random.default_rng(13); g=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*.013
     for n in sys.argv[1:] or KAT:
         f=IMG+KAT[n]
