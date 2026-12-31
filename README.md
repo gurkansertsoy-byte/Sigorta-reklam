@@ -53,7 +53,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 - 11. filmi yayınlamadan önce hangi şirketinizin tüp bebek teminatı verdiğini teyit edin. Çoğu poliçe karşılamıyor; film "karşılanır" demiyor, "sizin için soralım" diyor.
 - 13. filmi yayınlamadan önce hangi şirketlerinizin dorse kaskosu ve araç taşıyan firmalar için taşıyıcı sorumluluk sigortası verdiğini teyit edin; her şirket her aracı ve her yükü kabul etmeyebilir.
 - 14. filmi yayınlamadan önce hangi şirketlerinizin İnşaat All Risk sigortası verdiğini teyit edin. Deprem, iş makineleri, üçüncü kişilere verilen zarar ve enkaz kaldırma teminatlarının teklife dahil olup olmadığını da sorun; şirketten şirkete değişiyor.
-- 14. filmde iş kazaları için "Yüksek teminatlarla eklenebilir." yazıyor. Bu, inşaat sigortasının kendiliğinden içinde olan bir teminat değil; poliçedeki adı genellikle "işveren mali sorumluluk". Şirketinize iki şeyi sorun: Limiti ne kadar? İşçilerin birbirine verdiği zarar da dahil mi?
+- 14. filmde iş kazaları için "Yüksek teminatlarla eklenebilir." yazıyor. Bu, inşaat sigortasının kendiliğinden içinde olan bir teminat değil; poliçedeki adı genellikle "işveren mali sorumluluk". Şirketinize iki şeyi sorun: Limiti ne kadar? İşçilerin birbirine verdiği zarar da dahil mi? Kasıtlı zararlar (kavga gibi) kapsam dışıdır; filmde bu madde bu yüzden "İş kazaları" başlığının altında duruyor.
 
 ## Kullanılan kaynaklar
 
