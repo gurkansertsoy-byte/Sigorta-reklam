@@ -200,11 +200,11 @@ def F13():
 def F14():
     import sahne14 as S, makine14 as M
     e=22.5; G=(.13,.20,.31); st=strips((('FIRTINA','f14_s_firtina',S.s_klip('f14_firtina'),(.5,.5)),('YANGIN','f14_s_yangin2',S.s_klip('f14_yangin2',s_fire()),(.5,.5)),('HIRSIZLIK','f14_s_hirsiz',S.s_klip('f14_hirsiz'),(.5,.5)),('SU BASKINI','f14_s_sel',S.s_sel,(.5,.56))),.625)
-    sh=[(0,2.5,S.yukselen(k=(1.0,1.03),dy=(80,-80),fx=(SKY(G,.60,760),))),(2.5,5.,S.firtinada(k=(1.03,1.08),dy=(-80,-70),fx=(fx_rain(1.,2000,60,.4),TOP(.40)))),(5.,7.5,st),
+    sh=[(0,2.5,S.yukselen(k=(1.0,1.03),dy=(80,-80),fx=(SKY(G,.60,760),))),(2.5,5.,S.firtinada(k=(1.03,1.08),dy=(-80,-70),fx=(fx_rain(1.),TOP(.40)))),(5.,7.5,st),
         (7.5,11.25,live('f14_ekip',k=(1.02,1.08),fx=(SKY(G,.72,1010),)),('x',.25)),(11.25,15.,live('f14_isci',k=(1.0,1.06),fx=(SKY(G,.72,900),)),('x',.25)),(15.,18.75,M.makine(k=(1.0,1.05),fx=(SKY(G,.66,900),)),('x',.25)),(18.75,e,S.bitiyor(k=(1.0,1.03),dy=(-80,-60),fx=(SKY(G,.60,760),)),('x',.25)),(e,27.5,endshot(),('x',.30))]
     tx=[AI(0,e),big(.12,2.42,414,('BİNA',170)),big(.45,2.42,579,('YÜKSELİYOR.',150)),big(2.65,4.92,414,('RİSK DE',170)),big(3.10,4.92,589,rb('YÜKSELİYOR.',140),x=91),
         Tag(7.75,11.17,65,432,'İNŞAAT ALL RISK SİGORTASI'),big(7.85,11.17,475,('İNŞAATINIZ GÜVENDE',146)),Items(8.125,11.17,65,650,['Yangın, sel ve fırtına','Hırsızlık','Deprem','Dikkatsizlik ve insan hatası'],size=60,row=70,dt=.625),
-        Tag(11.45,14.92,65,432,'İŞ KAZALARI'),big(11.55,14.92,475,('İŞÇİLERİNİZ DE GÜVENDE',128)),small(12.0,14.92,588,'Yüksek teminatlarla eklenebilir.',50,col=WHT),Items(12.5,14.92,65,1330,['Yaralanma ve can kaybı','İşçilerin birbirine verdiği zarar'],size=60,row=72,dt=.625),
+        Tag(11.45,14.92,65,432,'İŞ KAZALARI'),big(11.55,14.92,475,('İŞÇİLERİNİZ DE GÜVENDE',128)),small(12.0,14.92,588,'Yüksek teminatlarla eklenebilir.',50,col=WHT),Items(12.5,14.92,65,716,['Yaralanma ve can kaybı','İşçilerin birbirine verdiği zarar'],size=58,row=68,dt=.625),
         Tag(15.2,18.67,65,432,'EK TEMİNATLARLA'),Items(15.625,18.67,65,510,['İş makineleri ve ekipman','Üçüncü kişilere verilen zarar','Enkaz kaldırma masrafları'],size=60,row=72,dt=.625),
         big(18.95,22.42,400,('TEMELDEN',150)),big(19.35,22.42,555,rb('ANAHTAR TESLİMİNE.',118),x=91)]+endcard(e,27.5,['Temelden anahtar teslimine,','inşaatınız güvencede.'],size=74)
     return Film('14-insaat',27.5,sh,tx,logo=[(.3,4.95,False),(7.6,e-.05,False)],vig=.24)

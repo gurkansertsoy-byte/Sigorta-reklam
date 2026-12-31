@@ -71,13 +71,13 @@ Aynı görüntü iki filmde kullanılmaz. Ortak olan yalnızca kapanış: kırm�
 | 11 | Tüp bebek | Tüp bebek tedavisini sigorta karşılar mı? İstanbul'daki çiftler için "sizin için soralım" | – | Vapur, Boğaz, ev |
 | 12 | Hayat sigortası | Bugün onu siz tutuyorsunuz, yarın da desteğiniz yanında olsun | – | Bisiklet öğreten baba, akşam sofrası |
 | 13 | Araç taşıma | Yükünüz sıfır araç, riskiniz sıfır değil; çekici, dorse ve taşınan araçlar için tek acente | Beyaz çekici, koyu kırmızı iki katlı dorse, üstünde markası belli olmayan küçük sıfır araçlar | Sabah güneşinde otoyol, gün batımında otoyol |
-| 14 | İnşaat sigortası | Bina yükselirken risk de yükselir; temelden anahtar teslimine İnşaat All Risk | Sarı ekskavatör, kule vinç | Yeni bir mahallede tek şantiye: boş arsa, kat kat yükselen bina, fırtına, bitmiş bina |
+| 14 | İnşaat sigortası | Bina yükselirken risk de yükselir; temelden anahtar teslimine İnşaat All Risk, iş kazaları da eklenebilir | Sarı ekskavatör, kule vinç | Yeni bir mahallede tek şantiye: boş arsa, kat kat yükselen on katlı bina, fırtına, üç işçi, bitmiş bina |
 
 ### 13. film için özel not
 **Çekici** öndeki motorlu kısım, **dorse** arkadaki yük taşıyan kısımdır. Tır yolda ve güvende görünür; kaza, devrilme ya da hasarlı araç görüntüsü **yok**. Dorse iki katlıdır, üstünde en fazla sekiz dokuz araç durur ve hepsi bağlıdır. Şoför kırk beş yaşlarında, kısa kır sakallı ve turuncu yeleklidir; direksiyonda da portrede de aynı kişidir. Üç şey ayrı ayrı söylenir: çekicinin sigortası, dorsenin sigortası, taşınan araçların (sıfır ya da ikinci el) sigortası.
 
 ### 14. film için özel not
-Tek bina, tek açı: boş arsa, kat kat yükselen iskelet, aynı şantiye fırtınada ve bitmiş bina hep aynı köşeden görünür. Bina fırtınada **sağlam kalır**; yıkılan bina, enkaz ve yaralı işçi görüntüsü **yok**. Şantiyede konuşan herkes baret ve reflektörlü yelek giyer. "All Risk" adı "her şey karşılanır" demek değildir, filmde böyle bir söz geçmez. Ana teminatlar ile ek teminatlar ayrı sahnelerde söylenir.
+Tek ve **büyük** bina (on kat), tek açı: boş arsa, kat kat yükselen iskelet, aynı şantiye fırtınada ve bitmiş bina hep aynı köşeden görünür; bina kadrajı enine doldurur. Bina fırtınada **sağlam kalır**; yıkılan bina, enkaz ve yaralı işçi görüntüsü **yok**. Şantiyede konuşan herkes baret ve reflektörlü yelek giyer. "All Risk" adı "her şey karşılanır" demek değildir, filmde böyle bir söz geçmez. Ana teminatlar, iş kazaları ve ek teminatlar ayrı sahnelerde söylenir. İş kazaları sahnesinde sağlıklı, baretli üç işçi görünür; yazılar: "İşçileriniz de güvende", "Yüksek teminatlarla eklenebilir.", "Yaralanma ve can kaybı", "İşçilerin birbirine verdiği zarar". Ekskavatör gerçeği gibi olur: kol iki parçadır, kepçenin ağzı kabine bakar; ters duran kepçe **yok**.
 
 ### 6. film için özel not
 Kartvizit fotoğrafı gösterilmez. Çalışılan şirketlerin adı **tek tek** okunur. **Referans Sigorta** ve **Eureko Sigorta** eklenir; **Ankara Sigorta** ve **Magdeburger Sigorta** listede yoktur. Başka hiçbir şirket çıkarılmaz. Toplam 26:

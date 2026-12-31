@@ -308,6 +308,10 @@ Bina yükseliyor. Risk de yükseliyor. 🏗️
 ✔️ Deprem
 ✔️ Dikkatsizlik ve insan hatası
 
+İş kazaları da yüksek teminatlarla eklenebilir (işveren mali sorumluluk):
+✔️ Yaralanma ve can kaybı
+✔️ İşçilerin birbirine verdiği zarar
+
 Ek teminatlarla:
 ✔️ İş makineleri ve ekipman
 ✔️ Üçüncü kişilere verilen zarar
@@ -319,5 +323,5 @@ Temelden anahtar teslimine, inşaatınız için teklif alın. Bize mesaj gönder
 Teminatlar, seçilen ürüne ve poliçe şartlarına göre değişir.
 Görüntüler yapay zekâ ile oluşturulmuştur.
 
-#inşaatsigortası #inşaatallrisk #müteahhit #şantiye #sigortaacentesi
+#inşaatsigortası #inşaatallrisk #işkazası #müteahhit #şantiye #sigortaacentesi
 ```

@@ -28,7 +28,7 @@ Instagram Reels, Facebook ve YouTube Shorts için 14 dikey reklam filmi. Hepsi s
 | 11 | `11-tup-bebek.mp4` | 16 sn | "Tüp bebek tedavisini sigorta karşılar mı?": İstanbul'da bir çift, "sizin için soralım" |
 | 12 | `12-hayat.mp4` | 16,5 sn | "Bugün onu siz tutuyorsunuz.": baba ve kızı, hayat sigortası |
 | 13 | `13-arac-tasima.mp4` | 22,5 sn | "Yükünüz sıfır araç. Riskiniz sıfır değil.": sıfır araç taşıyan tır güvenle yolda; çekici, dorse ve üstündeki araçlar için tek acente |
-| 14 | `14-insaat.mp4` | 24 sn | "Bina yükseliyor. Risk de yükseliyor.": boş arsada kat kat yükselen bina, aynı şantiye fırtınada, dört risk; ana ve ek teminatlar, sonunda bitmiş bina |
+| 14 | `14-insaat.mp4` | 27,5 sn | "Bina yükseliyor. Risk de yükseliyor.": boş arsada kat kat yükselen on katlı bina, aynı şantiye fırtınada, dört risk; ana teminatlar, iş kazaları, ek teminatlar, sonunda bitmiş bina |
 
 Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviyesi. Müzik ve efektler bu filmler için üretildi; dışarıdan alınmış şarkı yok.
 
@@ -53,6 +53,7 @@ Teknik bilgi: 1080x1920, saniyede 60 kare, H.264, AAC ses, -14,5 LUFS ses seviye
 - 11. filmi yayınlamadan önce hangi şirketinizin tüp bebek teminatı verdiğini teyit edin. Çoğu poliçe karşılamıyor; film "karşılanır" demiyor, "sizin için soralım" diyor.
 - 13. filmi yayınlamadan önce hangi şirketlerinizin dorse kaskosu ve araç taşıyan firmalar için taşıyıcı sorumluluk sigortası verdiğini teyit edin; her şirket her aracı ve her yükü kabul etmeyebilir.
 - 14. filmi yayınlamadan önce hangi şirketlerinizin İnşaat All Risk sigortası verdiğini teyit edin. Deprem, iş makineleri, üçüncü kişilere verilen zarar ve enkaz kaldırma teminatlarının teklife dahil olup olmadığını da sorun; şirketten şirkete değişiyor.
+- 14. filmde iş kazaları için "Yüksek teminatlarla eklenebilir." yazıyor. Bu, inşaat sigortasının kendiliğinden içinde olan bir teminat değil; poliçedeki adı genellikle "işveren mali sorumluluk". Şirketinize iki şeyi sorun: Limiti ne kadar? İşçilerin birbirine verdiği zarar da dahil mi?
 
 ## Kullanılan kaynaklar
 

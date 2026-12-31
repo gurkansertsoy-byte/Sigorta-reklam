@@ -20,7 +20,7 @@ def bina(ad):
         else: c=np.clip((q+(c-q)*DOY[h])*TON[h],0,1)
         g=RNG_('grn',al.shape[:2]); _L[ad]=((c+g[:,:,None]*.010*al)*al,al)
     return _L[ad]
-DOY=dict(gun=.92,firtina=.80); TON=dict(gun=np.array((1.01,1.,.985),'f4'),firtina=np.array((.93,.99,1.07),'f4'))
+DOY=dict(gun=.92,firtina=.80); TON=dict(gun=np.array((1.01,1.,.985),'f4'),firtina=np.array((1.15,1.23,1.33),'f4'))
 def RNG_(ad,s): return mask((ad,s),lambda: gb(np.random.default_rng(14).normal(0,1,s).astype('f4'),.8))
 def sira(ad):
     """when does which part of this state appear: (order within the storey 0..1, storey, kind, belongs to the house?)"""
@@ -35,13 +35,13 @@ def sira(ad):
 class Gok:
     """a photo of nothing but clouds, taken as a flat layer of cloud high above the street: the layer moves (geri: towards the viewer, yan: to the side ; parts of the height of the horizon a second), so what is overhead rushes past and what stands above the roofs hardly moves, like in a time-lapse film. kabar: how much the clouds swell and curl while they move"""
     UF=CY      # row of the horizon
-    def __init__(s,n,geri=.17,yan=.21,kabar=14.,t0=0.,h=1400+EK,pay=1.34,yedek=None):
+    def __init__(s,n,geri=.17,yan=.21,kabar=14.,t0=0.,h=1768,pay=1.34,yedek=None):
         f=next((q for q in (f'/opt/ad/sets/{n}.npy',f'/opt/ad/img/{n}_11.png',f'/opt/ad/img/{yedek}_11.png') if os.path.exists(q)),None); a=np.load(f).astype('f4') if f and f.endswith('.npy') else cv2.imread(f)[:,:,::-1].astype('f4')/255 if f else np.full((64,64,3),(.45,.62,.85),'f4')
-        s.a=np.ascontiguousarray(a.astype('f4')); s.geri,s.yan,s.kabar,s.t0,s.h=geri,yan,kabar,t0,h; s.k=a.shape[1]/(CW*pay); s.y0=(a.shape[0]/s.k-h)*.35; s.X,s.Y=np.meshgrid(np.arange(0,CW+4,4,dtype='f4'),np.arange(0,h+4,4,dtype='f4')); s.q=None if n.endswith('b') else 1
+        s.a=np.ascontiguousarray(a.astype('f4')); s.geri,s.yan,s.kabar,s.t0,s.h=geri,yan,kabar,t0,h; s.k=a.shape[1]/(CW*pay); s.ky=min(s.k,a.shape[0]/(h*1.03)); s.y0=(a.shape[0]/s.ky-h)*.35; s.X,s.Y=np.meshgrid(np.arange(0,CW+4,4,dtype='f4'),np.arange(0,h+4,4,dtype='f4')); s.q=None if n.endswith('b') else 1
     def __call__(s,t):
         t=t+s.t0; d=(s.UF-s.Y)/s.UF; v=1/d+s.geri*t; Y=s.UF*(1-1/v); X=CX_+(s.X-CX_)/(d*v)-s.yan*t*s.UF/v*.5      # where this piece of the layer was at t=0
         h,w=s.X.shape; z=t*.35; i=int(z); f=yum(z-i); N=lambda q: noise2(q,34,h,w,3)-.42; G=lambda k: N(71+2*k)*(1-f)+N(73+2*k)*f; b=s.kabar/v; X=X+(G(i)*2*b).astype('f4'); Y=Y+((N(171+2*i)*(1-f)+N(173+2*i)*f)*2*b).astype('f4')
-        mx=(X-CX_)*s.k+s.a.shape[1]/2; my=(Y+s.y0)*s.k; u=lambda q: cv2.resize(q.astype('f4'),(w*4,h*4),interpolation=cv2.INTER_LINEAR)[2:s.h+2,2:CW+2]
+        mx=(X-CX_)*s.k+s.a.shape[1]/2; my=(Y+s.y0)*s.ky; u=lambda q: cv2.resize(q.astype('f4'),(w*4,h*4),interpolation=cv2.INTER_LINEAR)[2:s.h+2,2:CW+2]
         q=cv2.remap(s.a,u(mx),u(my),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101); o=np.empty((HH,CW,3),'f4'); o[:s.h]=np.clip(q,0,1); o[s.h:]=o[s.h-1]; return o
 def vinc(ad,t):
     """picture of the crane (premultiplied colour, cover): the mast with its foot and its shadow is one picture, what turns another for every moment"""
@@ -147,19 +147,27 @@ def tas(o,k=.74):
     m=o.max(2); i=m>k
     if i.any(): q=o[i]; v=m[i][:,None]; y=k+(1-k)*(1-np.exp(-(v-k)/(1-k))); q=q*(y/v); o[i]=q+(y-q)*np.clip((v-1.)*.55,0,.6)
     return o
+def cit_ust(x): return np.interp(np.asarray(x)/1.65,[p[0] for p in CITU],[p[1] for p in CITU])*1.65+CY-O.UFUK*1.65
+def damla(o,t,guc=1.,n=70,oyma=.045):
+    """raindrops that burst on the upper edge of the fence and on the wet earth in front of the house (upright sheet metal shows no rings)"""
+    for k in range(int(t/oyma)-2,int(t/oyma)+1):
+        r=np.random.default_rng(9000+k); u=(t/oyma-k)/3.; g=math.sin(math.pi*min(1,max(0,u+.12)))*guc
+        x=r.uniform(4,CW-5,2*n); f=np.arange(2*n)<n; y=np.where(f,cit_ust(x)-r.uniform(0,5,2*n)*(.3+u),r.uniform(1905,1975,2*n)); b=r.uniform(.25,1.,2*n)*np.where(f,.42,.26)*g; m=np.zeros((130,CW),'f4')
+        for q,(a,c,d) in enumerate(zip(x,y-1880,b)): w=(1.4+1.8*u)*(1.2 if f[q] else .8); [cv2.circle(m,(int((a+e*w)*8),int((c-(1.5+h*2.4*u))*8)),int((.75 if f[q] else .6)*8),float(d),-1,cv2.LINE_AA,3) for e,h in((-1,.4),(0,1.),(1,.5))]
+        m=gb(m,.6)[:,:,None]; q=o[1880:2010]; o[1880:2010]=q+(1-q).clip(0)*m*np.array((.80,.90,1.),'f4')
 def firtinada(gok='m_gok14f',vin='firtina',isik=((.10,1.),(1.52,.85)),**kw):
     S={}
     def ciz(t):
         if not S:
             S['g']=Gok(gok,geri=.10,yan=.15,kabar=18.); S['s']=[simsek(31,(300,-10),(70,1500)),simsek(43,(1010,60),(1150,1560))]; S['x'],S['y']=np.meshgrid(np.arange(CW,dtype='f4'),np.arange(Y1-100,HH,dtype='f4')); S['yer']=yum((S['y']-(Y1-90))/60)
-        L=lightning(t,isik); g=S['g'](t); g=g*(1+1.1*L)+L*np.array((.07,.09,.13),'f4'); Fs,As=kat('f'); C,A=bina('s10_firtina')
+        L=lightning(t,isik); g=S['g'](t); g=g*(1+L*np.array((.80,1.06,1.45),'f4'))+L*np.array((.05,.09,.15),'f4'); Fs,As=kat('f'); C,A=bina('s10_firtina')
         for (t0,w),q in zip(isik,S['s']):
             if 0<=t-t0<.5: g=g+q*min(1.,1.25*lightning(t,((t0,w),)))*np.array((.86,.93,1.10),'f4')
         o=Fs.copy(); salla(o,t,(0,1650,470,1800),7,61); salla(o,t,(940,1650,CW,1800),7,67); o=o*(1+.95*L)+(1-As)*L*np.array((.030,.036,.05),'f4')+g*As
         v=vinc(vin,t)
         if v is not None: q=v[0].mean(2,keepdims=True); v=((v[0]*.62+q*.30)*np.array((.70,.80,.98),'f4')*(1+.9*L),v[1]); o=ust(o,v)
         q=o[Y0:Y1]; o[Y0:Y1]=q*(1-A)+C*(1+1.05*L)+A*L*np.array((.030,.036,.05),'f4'); o[YER:]=ust(o[YER:],v and (v[0][YER:],v[1][YER:])); c=cit(); o=o*(1-c)+Fs*(1+.95*L)*c
-        return tas(o) if L>.02 else o
+        damla(o,t); return tas(o) if L>.02 else o
     return kameram(ciz,**kw)
 # ---------- 18.75-22.5: the shell becomes a home, two storeys on every note ; at the end the fence goes and the garden comes
 def bit14(t,adim=5/12.): return float(sum(yum((t-(k*adim-.30))/.30) for k in range(1,6))/5.),float(np.clip((t-2.10)/.65,0,1))

@@ -75,13 +75,13 @@ P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)    
 
 # film 14: both faces with the helmets ; the driver in the cab (the arm of the machine turns in kurgu/makine14.py) ; the strips as a whole (1188 px wide plates)
 P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),f14_sofor=_q('f14_makine',432,1424,512,512,65,(.5,.5),w=384.),
- f14_firtina=_q('f14_s_firtina',0,0,1088,512,57,(.5,.5),w=1188.),f14_yangin=_q('f14_s_yangin',0,0,1088,512,49,(.5,.5),w=1188.),f14_hirsiz=_q('f14_s_hirsiz',0,0,1088,512,33,(.5,.5),w=1188.))
-for _k,_s in (('f14_firtina',2.5),('f14_yangin',1.9),('f14_hirsiz',1.3)): P[_k]['sure']=_s      # seconds the strip is in sight
+ f14_firtina=_q('f14_s_firtina',0,0,1088,512,57,(.5,.5),w=1188.),f14_yangin2=_q('f14_s_yangin2',0,0,1088,512,49,(.5,.5),w=1188.),f14_hirsiz=_q('f14_s_hirsiz',0,0,1088,512,33,(.5,.5),w=1188.))
+for _k,_s in (('f14_firtina',2.5),('f14_yangin2',1.9),('f14_hirsiz',1.3)): P[_k]['sure']=_s      # seconds the strip is in sight
 P['f14_sofor'].update(bas=22,bit=64,sure=4.,serbest=False)      # before that his hands wander to the wheel and it loses its shape ; then he holds it and slowly looks up to the bucket
 foton('f14_ekip',.975,'g',seed=35)
 P['f14_ekiph']=dict(P.pop('f14_ekipg'),seed=52,bit=78,ters=True)      # seed 35: both looked down and stopped smiling. This one runs backwards: he listens, says something, then he begins to smile
-# the three workers: both photos halves with the faces and the hands on the shoulders ; calm (starts from the photo)
-P['f14_isci']=_q('f14_isci',0,720,1088,640,97,(.35,.35),w=1188.); foton('f14_isci',.975,'g',seed=35)
+# the three workers: faces, helmets and the hands on the shoulders ; calm (starts from the photo)
+P['f14_isci']=_q('f14_isci',0,1000,1088,640,97,(.35,.35),w=1188.); foton('f14_isci',.975,'g',seed=35)
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
 if __name__=='__main__':

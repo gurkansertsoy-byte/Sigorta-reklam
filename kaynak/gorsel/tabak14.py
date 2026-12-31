@@ -9,13 +9,13 @@ KAT={'d':ANA,'f':'e14_arsa_firtina_21.png','b':'e14_bahce_21.png'}
 oku=lambda f: cv2.imread(IMG+f)[:,:,::-1].astype('f4')/255
 def kenar(a):
     g=cv2.GaussianBlur(a.mean(2),(0,0),1.); g=g/np.maximum(cv2.GaussianBlur(g,(0,0),18),.04); e=np.hypot(cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1)); return cv2.GaussianBlur(np.minimum(e,1.2),(0,0),.8)
-def hizala(e,a,P,ad=''):
+def hizala(e,a,P,ad='',tip=cv2.MOTION_HOMOGRAPHY):
     """edit e laid over the photo a ; P: outlines of the unchanged parts"""
-    m=np.zeros(a.shape[:2],'u1'); [cv2.fillPoly(m,[np.array(p,'i4')],255) for p in P]; A,E=kenar(a),kenar(e); M=np.eye(3,dtype='f4')
+    m=np.zeros(a.shape[:2],'u1'); [cv2.fillPoly(m,[np.array(p,'i4')],255) for p in P]; A,E=kenar(a),kenar(e); M=np.eye(3,dtype='f4') if tip==cv2.MOTION_HOMOGRAPHY else np.eye(2,3,dtype='f4')
     for s in(9,5,3,1):
-        try: c,M=cv2.findTransformECC(A,E,M,cv2.MOTION_HOMOGRAPHY,(3,200,1e-7),m,s)
+        try: c,M=cv2.findTransformECC(A,E,M,tip,(3,200,1e-7),m,s)
         except cv2.error as x: print(ad,'no match',s,str(x)[:60])
-    k=np.array([[[0,560],[719,560],[0,960],[719,960],[275,90]]],'f4'); print(ad,'match %.3f moved by'%c,np.round(cv2.perspectiveTransform(k,M)-k,1)[0].tolist(),flush=True)
+    M=np.vstack([M,[0,0,1]]).astype('f4') if len(M)==2 else M; k=np.array([[[0,560],[719,560],[0,960],[719,960],[275,90]]],'f4'); print(ad,'match %.3f moved by'%c,np.round(cv2.perspectiveTransform(k,M)-k,1)[0].tolist(),flush=True)
     return cv2.warpPerspective(e,M,(a.shape[1],a.shape[0]),flags=cv2.INTER_LANCZOS4|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE).clip(0,1)
 def buyut(a):
     import sr; l=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.85; return np.clip(sr.up(a,W,H)*.30+l*.70,0,1)
@@ -34,22 +34,39 @@ def renk(e):
     q=cv2.imread('/opt/ad/out/bina/f_gun.png',-1).astype('f4')/65535.; m=(q[:,:,3]>.99); Y,X=np.mgrid[0:PH,0:PW]; y=(Y-D)/1.65; m&=(y>250)&(y<455)&(X>150); c=q[:,:,2::-1][m]; g=e[m]; K=[]
     S=[3,10,20,30,40,50,60,70,80,90,97]; w=np.array((.30,.55,.15),'f4'); p=np.percentile(c@w,S); z=np.percentile(g@w,S); p=np.concatenate([[0.],p,[1.]]); z=np.concatenate([[0.],z,[min(1.,z[-1]+(1-p[-2])*.9)]]); y=c@w; b=c*(np.interp(y,p,z)/np.maximum(y,1e-3))[:,None]; d=(np.median(g,0)/np.median(b,0)); print('  light',np.round(p,2).tolist(),'->',np.round(z,2).tolist(),'colours',np.round(d,3),flush=True)
     return np.stack([p,z,np.concatenate([d,np.zeros(len(p)-3)])]).astype('f4')
+def islak(F,gun):
+    """storm: the picture model had turned the sheet-metal fence into a railing. The fence is the one of the day photo, seen in the dim blue light and wet ; and the puddles in front of the house show the house, not the windows of the town behind it"""
+    x=np.arange(PW)/1.65; yc=np.interp(x,(0,360,720),(787.,792.,796.))*1.65+D; Y,X=np.mgrid[0:PH,0:PW].astype('f4'); q=cv2.imread('/opt/ad/out/bina/s10_firtina.png',-1).astype('f4')/65535.; al=np.clip(q[:,:,3],0,1); ev=(al>.97)&(q[:,:,:3].max(2)>.012); ev[:1700]=ev[1700:1701]; c=q[:,:,2::-1]*al[:,:,None]
+    yb=np.array([np.where(ev[:,i])[0].max() if ev[:,i].any() else 0 for i in range(PW)],'f4'); k=yb>1820; yb=np.interp(np.arange(PW),np.where(k)[0],cv2.medianBlur(yb[k][:,None],5)[:,0]); en=np.zeros(PW,'f4'); en[k]=1; en=cv2.GaussianBlur(en[None],(0,0),12)[0]
+    dal=1.6*np.sin(Y*.9+np.sin(X*.05)*2)+1.2*np.sin(Y*.37+X*.02); R=cv2.remap(np.ascontiguousarray(c),(X+dal).astype('f4'),(2*yb[None]-Y).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); R=cv2.GaussianBlur(R,(0,0),sigmaX=.8,sigmaY=2.2)*np.array((.80,.95,1.12),'f4')*1.25
+    l=cv2.GaussianBlur(F.mean(2),(0,0),1.5); su=np.clip((l-.055)/.05,0,1)*np.clip((Y-yb[None]-2)/14,0,1)*en[None]; su=su[:,:,None]; F=F*(1-su*.86)+R*su*.95
+    m=np.clip(Y-yc[None]+.5,0,1)[:,:,None]; g=gun.mean(2,keepdims=True); w=(g*.62+gun*.38)*.40+.012; r=np.random.default_rng(4); iz=cv2.GaussianBlur(cv2.resize(r.normal(0,1,(40,PW)).astype('f4'),(PW,PH),interpolation=cv2.INTER_CUBIC),(0,0),.9)[:,:,None]; w=w*(1+.16*np.clip(iz,-1.5,2.5))*np.array((.58,.76,1.02),'f4'); parla=np.exp(-((Y-yc[None]-3)/3.)**2)[:,:,None]*.10*np.array((.7,.85,1.),'f4')
+    return np.clip(F*(1-m)+(w+parla)*m,0,1)
 def grenli(F,A,s=.012): g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(PH,PW)).astype('f4'),(0,0),.8)*s; return np.clip(F+g[:,:,None]*(1-A),0,1)
-SERIT=dict(f14_s_yangin=(70,52,890,419,True),f14_s_hirsiz=(0,0,1088,512,True))      # cut-out x,y,w,h of the picture ; mirrored, because the label stands on the left
+SERIT=dict(f14_s_yangin2=(0,0,1088,512,True,12),f14_s_hirsiz=(0,0,1088,512,True))      # cut-out x,y,w,h of the picture ; mirrored, because the label stands on the left ; number of the photo (11 if none)
+YAMA=dict(f14_s_yangin2=((318,319,391,337,67,-3.6),(286,330,309,342,103,-5.6)))      # chalk marks on a burnt beam that look like letters: x0,y0,x1,y1 is covered with a clean piece of the same beam dx,dy further on
 def serit(n):
     """wide picture for one of the four strips: 1188 px wide"""
-    import sr; a=oku(n+'_11.png'); x,y,w,h,f=SERIT.get(n,(0,0,a.shape[1],a.shape[0],False)); a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
+    import sr; q=SERIT.get(n); a=oku(n+'_%d.png'%(q[5] if q and len(q)>5 else 11)); x,y,w,h,f=q[:5] if q else (0,0,a.shape[1],a.shape[0],False)
+    for x0,y0,x1,y1,dx,dy in YAMA.get(n,()): m=np.zeros(a.shape[:2],'f4'); m[y0:y1,x0:x1]=1; m=cv2.GaussianBlur(m,(0,0),1.6)[:,:,None]; a=(a*(1-m)+cv2.warpAffine(a,np.array([[1,0,-dx],[0,1,-dy]],'f4'),(a.shape[1],a.shape[0]),borderMode=cv2.BORDER_REPLICATE)*m).astype('f4')
+    a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
 if __name__=='__main__':
     for n in [q for q in sys.argv[1:] if q[:6]=='f14_s_']: serit(n)
+    if 'f14_isci' in sys.argv[1:]:      # the three workers stand 300 rows lower in the film than in their photo: above their heads is the place for the text. The evening sky goes on upwards
+        b=np.load(SETS+'f14_isci.npy').astype('f4'); k=300
+        if b.shape[0]==H and not os.path.exists(SETS+'f14_isci_foto.npy'): np.save(SETS+'f14_isci_foto.npy',b.astype('f2'))
+        b=np.load(SETS+'f14_isci_foto.npy').astype('f4'); t=np.array([b[y:y+6].mean(0) for y in (3,15)]); t=np.stack([cv2.GaussianBlur(q[None],(0,0),40)[0] for q in t]); d=(t[0]-t[1])/12.; r=np.arange(k,0,-1,dtype='f4')[:,None,None]
+        d=np.repeat(d.mean(0)[None],W,0); g=cv2.GaussianBlur(np.random.default_rng(5).normal(0,1,(k,W)).astype('f4'),(0,0),.8)*.013; s=np.clip(t[0][None]+d[None]*np.minimum(r,160+(r-160).clip(0)*.4)*.8+g[:,:,None],0,1); o=np.vstack([s,b[:H-k]]); w=np.linspace(0,1,24)[:,None,None]; o[k:k+24]=np.repeat(s[-1:],24,0)*(1-w)+o[k:k+24]*w
+        np.save(SETS+'f14_isci.npy',o.astype('f2')); print('f14_isci',o.shape,flush=True)
     for n in [q for q in sys.argv[1:] if q[:5]=='m_gok']:      # the clouds: only their own soft shapes, without the grain of the picture model (enlarged it looks like dirt)
         a=cv2.imread(IMG+n+'_11.png'); b=cv2.fastNlMeansDenoisingColored(a,None,5,7,7,25).astype('f4'); b=cv2.GaussianBlur(b,(0,0),1.1); np.save(SETS+n+'.npy',np.clip(b[:,:,::-1]/255.,0,1).astype('f2')); print(n,a.shape,'grain %.2f -> %.2f'%tuple((z.astype('f4')-cv2.GaussianBlur(z.astype('f4'),(0,0),4))[60:260,300:900].std() for z in (a,b)),flush=True)
     for n in [q for q in sys.argv[1:] if q in KAT]:
         e=oku(KAT[n])
-        if n=='f': e=hizala(e,oku(ANA),[[(0,540),(719,540),(719,935),(0,935)]],n)      # the empty plot in the storm: everything stands where it stood
+        if n=='f': e=hizala(e,oku(ANA),[[(0,545),(719,545),(719,704),(0,704)]],n,cv2.MOTION_AFFINE)      # the empty plot in the storm: town and far fence stand where they stood
         if n=='b': e=hizala(e,oku('k14_bitmis.png'),[[(55,250),(275,80),(640,255),(640,560),(55,470)]],n)      # the garden: the house is the same
         o=yerlestir(buyut(e)) if '--hizli' not in sys.argv else yerlestir(cv2.resize(e,(W,H),interpolation=cv2.INTER_CUBIC))
         if n=='f':      # the outline of the town is the one of the day ; dark clouds are no even gradient
-            A=np.load(SETS+'f14_d_m.npz')['A'].astype('f4'); u=cv2.GaussianBlur((A>.98).astype('f4'),(0,0),9); bul=np.stack([cv2.GaussianBlur(o[:,:,c]*(A[:,:,0]>.98),(0,0),9) for c in range(3)],-1)/np.maximum(u,1e-3)[:,:,None]; F=np.clip(o-bul*A,0,1)*(A<.995)
+            z=np.load(SETS+'f14_d_m.npz'); A=z['A'].astype('f4'); u=cv2.GaussianBlur((A>.98).astype('f4'),(0,0),9); bul=np.stack([cv2.GaussianBlur(o[:,:,c]*(A[:,:,0]>.98),(0,0),9) for c in range(3)],-1)/np.maximum(u,1e-3)[:,:,None]; F=np.clip(o-bul*A,0,1)*(A<.995); F=islak(F,z['F'].astype('f4'))
         else: F,A=gok(o)
         if n=='b':      # above the fifth storey stands the drawn house (it is sharper), below it the house of this picture with the trees in front of it
             y=(np.arange(PH,dtype='f4')-D)/1.65; on=np.clip((y-415)/48,0,1); on=(on*on*(3-2*on))[:,None]*np.ones((1,PW),'f4'); ev=cv2.imread('/opt/ad/out/bina/f_gun.png',-1)[:,:,3]>9000; ev=cv2.dilate(ev.astype('u1'),np.ones((11,11),'u1')); ev[int(D+463*1.65):]=0; ev=cv2.GaussianBlur(ev.astype('f4'),(0,0),1.)[:,:,None]*(1-on[:,:,None]); F=F*(1-ev); A=A*(1-ev)+ev; np.save(SETS+'f14_b_on.npy',on.astype('f2')); np.save(SETS+'f14_b_renk.npy',renk(o))
