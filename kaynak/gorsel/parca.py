@@ -73,11 +73,10 @@ YER_=dict(f11_yurub=(150,845,1.1),f12_bisiklet=(0,714,1188/1088))      # where t
 for n_,(ic_,W_,H_,s_,t_) in IC.items(): x_,y_,m_=YER_[ic_[0]]; P[n_]=dict(k='-',x=round(x_+ic_[1]*32*m_,1),y=round(y_+ic_[2]*32*m_,1),w=round(W_*m_,1),W=W_,H=H_,T=73 if n_[:3]=='f11' else 65,seed=s_,st=4,txt=t_,end=0,kb=(0,0),ic=ic_)
 P['f12_base']=dict(P['f12_bas2'],st=3,foto=.421875,yol='f12_basyol',seed=43)      # f12_bas2: she still turned to her father. Here the model starts from her head of the photo on her moving body (basyol.py) and only finishes it; with foto .725 a trace of the old helmet came back
 
-# film 14: both faces with the helmets ; the driver in the cab (the arm of the machine turns in kurgu/makine14.py) ; the strips as a whole (1188 px wide plates)
-P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),f14_sofor=_q('f14_makine',432,1424,512,512,65,(.5,.5),w=384.),
+# film 14: both faces with the helmets ; the strips as a whole (1188 px wide plates). The excavator needs no clip: its joints turn in kurgu/makine14.py
+P.update(f14_ekip=_q('f14_ekip',0,960,1088,608,97,(.5,.5),w=1188.),
  f14_firtina=_q('f14_s_firtina',0,0,1088,512,57,(.5,.5),w=1188.),f14_yangin2=_q('f14_s_yangin2',0,0,1088,512,49,(.5,.5),w=1188.),f14_hirsiz=_q('f14_s_hirsiz',0,0,1088,512,33,(.5,.5),w=1188.))
 for _k,_s in (('f14_firtina',2.5),('f14_yangin2',1.9),('f14_hirsiz',1.3)): P[_k]['sure']=_s      # seconds the strip is in sight
-P['f14_sofor'].update(bas=22,bit=64,sure=4.,serbest=False)      # before that his hands wander to the wheel and it loses its shape ; then he holds it and slowly looks up to the bucket
 foton('f14_ekip',.975,'g',seed=35)
 P['f14_ekiph']=dict(P.pop('f14_ekipg'),seed=52,bit=78,ters=True)      # seed 35: both looked down and stopped smiling. This one runs backwards: he listens, says something, then he begins to smile
 # the three workers: faces, helmets and the hands on the shoulders ; calm (starts from the photo)

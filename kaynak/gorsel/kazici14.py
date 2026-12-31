@@ -93,13 +93,52 @@ def bos():
     a,b,f,sa=main(); sh=a.shape; h,w=sh[:2]; Y,X=np.mgrid[0:h,0:w].astype('f4'); e=oku('e14_kazici_bos_21.png'); fe,_=gokyuzu(e); q,_=parcalar(); kol=np.max([q[n][0] for n in q if n!='govde'],0); de=np.abs(e-fe).max(2)
     m=1-np.clip(G(cv2.dilate((kol>.02).astype('f4'),np.ones((13,13),'u1')),(0,0),2)*1.5,0,1); m[:,860:1052]*=np.clip((Y[:,860:1052]-700)/30,0,1)+(Y[:,860:1052]<330); m[405:520,372:450]=0; e=uydur(e,a,m); fe=uydur(fe,f,np.ones((h,w),'f4'))
     # the hook that was left hanging: trees and fence from beside it
+    al=G(dol([(155,688),(182,688),(182,714),(155,714)],sh),(0,0),1.6)[:,:,None]; o=cv2.warpAffine(e,np.array([[1,0,-29],[0,1,0]],'f4'),(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); e=e*(1-al)+o*al      # a cast emblem on the track frame
     al=G(dol([(945,424),(960,404),(1010,404),(1012,470),(1010,524),(958,526),(946,500)],sh),(0,0),2.2)[:,:,None]; o=cv2.remap(e,(898+(X-944)*.72).astype('f4'),Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); e=e*(1-al)+o*al; de=np.abs(e-fe).max(2)
     # the whole sky becomes the smooth gradient, so that no trace of the arm is left in it
     top=np.interp(np.arange(w),(0,300,303,366,372,414,440,470,498,503,900,945,1012,1087),(300,300,372,372,374,374,374,378,392,440,440,436,436,436)); ark=cv2.dilate(((kol>.02)|((de>.045)&(X>366)&(Y<top[None]))).astype('u1'),np.ones((9,9),'u1'))>0; no=G(np.random.default_rng(9).normal(0,1,(h,w)).astype('f4'),(0,0),.8)*.006
     dm=G(cv2.dilate(de,np.ones((7,7),'u1')),(0,0),1.5); se=np.clip((de-.06)/np.maximum(dm*.80-.06,.05),0,1)*np.clip((dm-.09)/.05,0,1); se=np.where((Y<300)|(ark&(Y<top[None]+2)),0,se); se=np.where(Y>468,1,se)[:,:,None]; e=np.clip((e-fe*(1-np.clip(se,.25,1)))/np.clip(se,.25,1),0,1)*se+(fe+no[:,:,None])*(1-se)
     # in front of the cab: only the stripes beside the boom and the cylinder come into sight, a few pixels wide
-    z=((dol(BOM,sh)>.02)|(cv2.dilate((q['sil3'][0]>.02).astype('u1'),np.ones((3,3),'u1'))>0)); return e,z&(Y>=366),kol
+    z=((dol(BOM,sh)>.02)|(cv2.dilate((q['sil3'][0]>.02).astype('u1'),np.ones((3,3),'u1'))>0))
+    # the head of the driver stands in the changed photo in front of the cylinder: it stays ; behind the cylinder the roof of the cab goes on
+    TAVAN=[(396,373),(428,373),(428,414),(411,420),(404,417),(397,416),(390,420.5),(380,424)]; al=G(dol(TAVAN,sh),(0,0),.8)[:,:,None]; o=cv2.remap(e,(426+(426-X)*.3).astype('f4'),Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); e=np.where(X[:,:,None]<427,e*(1-al)+o*al,e)
+    al=G(dol([(433,360),(505,360),(524,380),(560,400),(560,470),(433,470)],sh),(0,0),1.6)[:,:,None]; e=e*(1-al)+a*al      # here nothing of the arm was in the way
+    z&=~((dol(TAVAN,sh)>.5)|(dol([(383,437),(386,429),(391,420.5),(397,416.5),(404,417),(411,421),(430,424),(430,456),(404,456),(398,452),(383,452)],sh)>.5)); return e,z&(Y>=366),kol
 PH=2272
+def yorgan(W0,V,H,seed=14,P=60,O=20):
+    """fills the rows V..H below a strip of earth with patches of this strip: chosen at random among those that fit, sewn together where both are alike"""
+    r=np.random.default_rng(seed); w=W0.shape[1]; E=W0[4:176].copy(); eh=E.shape[0]; S=P-O; W=np.zeros((H,w+2*S,3),'f4'); W[:V,S:S+w]=W0[:V]; W[:V,:S]=W0[:V,:S][:,::-1]; W[:V,S+w:]=W0[:V,-S:][:,::-1]; kn=np.zeros((H,w+2*S),'f4'); kn[:V]=1
+    kut=lambda m: cv2.boxFilter(m.astype('f4'),-1,(P,P),anchor=(0,0),borderType=cv2.BORDER_REPLICATE)[:eh-P+1,:w-P+1]; koyu=kut(E.mean(2)<62); parlak=kut(E.min(2)>150); kul=np.zeros_like(koyu); Eb=G(E,(0,0),1.2); yy,xx=np.ogrid[:koyu.shape[0],:koyu.shape[1]]
+    for y in range(V-O,H,S):
+        for x in range(0,w+2*S-P+1,S):
+            h=min(H,y+P)-y; k=kn[y:y+h,x:x+P]
+            if k.min()>0 or h<8: continue
+            T=np.zeros((P,P,3),'f4'); M=np.zeros((P,P),'f4'); T[:h]=W[y:y+h,x:x+P]; M[:h]=k; c=cv2.matchTemplate(Eb,G(T,(0,0),1.2)*M[:,:,None],cv2.TM_SQDIFF,mask=np.repeat(M[:,:,None],3,2))/(M.sum()*3+1); c=c*(1+1.6*koyu+14*parlak)+kul*260+koyu*1800
+            i=np.argpartition(c.ravel(),12)[:12]; a,b=divmod(int(r.choice(i)),c.shape[1]); p=E[a:a+P,b:b+P]; kul+=np.exp(-((yy-a)**2/900.+(xx-b)**2/2500.))*1.2; kul*=.985; d=((T-p)**2).sum(2)*M; al=np.ones((P,P),'f4')
+            for ax in (0,1):
+                z,km=(d[:O].T,M[:O].T) if ax==0 else (d[:,:O],M[:,:O])
+                if km.mean()<.98: continue
+                C=z.copy()
+                for q in range(1,P): C[q]+=np.minimum(C[q-1],np.minimum(np.r_[1e18,C[q-1,:-1]],np.r_[C[q-1,1:],1e18]))
+                n=np.zeros(P,int); n[-1]=C[-1].argmin()
+                for q in range(P-2,-1,-1): lo=max(0,n[q+1]-1); n[q]=lo+C[q,lo:n[q+1]+2].argmin()
+                m=np.clip((np.arange(O)[None]-n[:,None])/2.4+.5,0,1).astype('f4')
+                if ax==0: al[:O]*=m.T
+                else: al[:,:O]*=m
+            al=np.where(M>0,al,1.)[:h,:,None]; W[y:y+h,x:x+P]=W[y:y+h,x:x+P]*(1-al)+p[:h]*al; kn[y:y+h,x:x+P]=1
+    return W[:,S:S+w]
+TUMSEK=[(-5,641),(20,638),(42,629),(62,617),(80,605),(110,601),(160,597),(181,588),(200,581),(212,587),(225,597),(245,605),(262,617),(274,626),(283,623),(290,613),(299,603),(308,599),(319,604),(327,613),(339,629),(351,641),(364,656),(379,669),(389,677),(394,667),(402,665),(412,670),(423,681),(436,683),(443,691),(448,704),(454,717),(456,728),(462,739),(469,753),(473,770),(475,785),(479,797),(488,812),(496,826),(501,840),(-5,840)]      # the small mound at the front left of the lower photo
+def on():
+    """ground towards the camera, rows of the plate from ONUST on, and its small mound. The picture model drew sunny earth with the marks of the tracks, but also a dark pit in which the stones hang upside down (it had been shown the mirrored photo): there and further down the good earth is continued."""
+    f=SETS+'f14_kazici_on.npy'; q=IMG+'e14_kazici_zemin_21.png'
+    if os.path.exists(f) and os.path.getmtime(f)>os.path.getmtime(q): return np.load(f)
+    a=cv2.imread(q); c=a[383:].copy(); w=c.shape[1]; m=np.full(c.shape[:2],255,'u1'); cv2.fillPoly(m,[np.array([(-5,215),(60,215),(150,190),(200,178),(260,190),(330,205),(420,225),(480,205),(620,175),(700,150),(790,135),(815,80),(850,52),(900,38),(1000,40),(1093,20),(1093,460),(-5,460)])],0); [cv2.ellipse(m,z,(32,21),0,0,360,0,-1) for z in ((26,22),(62,62),(102,20))]
+    o=np.zeros_like(c); cv2.xphoto.inpaint(cv2.cvtColor(c,cv2.COLOR_BGR2Lab),m,o,cv2.xphoto.INPAINT_SHIFTMAP); W=yorgan(cv2.cvtColor(o,cv2.COLOR_Lab2BGR).astype('f4')[:215],150,380); W=W[:,:,::-1]/255.
+    import sr; h=PH-ONUST; u2=np.clip(sr.up(W[:366],w*2,366*2)*.45+cv2.resize(W[:366],(w*2,366*2),interpolation=cv2.INTER_LANCZOS4)*.55,0,1).astype('f4')      # the grains grow towards the camera
+    Y,X=np.mgrid[0:h,0:PW].astype('f4'); y=Y/OLCEK; n=h/OLCEK; s0,s1=.80,2.; v=n/(s1-s0)*np.log(1+(s1/s0-1)*y/n); s=1.+.65*y/n; u=w/2+(X/OLCEK-w/2)/s; g=cv2.remap(u2,u*2+.5,v*2+.5,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
+    d=round((ONUST-UST)/OLCEK)-452; t=cv2.warpAffine(a[:,:,::-1].astype('f4')/255.,np.array([[OLCEK,0,0],[0,OLCEK,-d*OLCEK]],'f4'),(PW,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); al=G(dol([(x*OLCEK,(z-d)*OLCEK) for x,z in TUMSEK],(h,PW)),(0,0),1.5)[:,:,None]
+    o=np.concatenate([np.clip(g*(1-al)+t*al,0,1),al],2).astype('f2'); np.save(f,o); return o
+ONUST=1750      # plate row where the lower ground begins (the photo ends at 1788)
 def zemin(hizli=False):
     """the whole plate: sky, photo without the arm, ground towards the camera ; and the row where the heap begins for every column"""
     e,z,_=bos(); z8=cv2.dilate(z.astype('u1'),np.ones((3,3),'u1')); z8[:366]=0; e=np.where(z8[:,:,None]>0,cv2.inpaint((e*255+.5).astype('u1'),z8,4,cv2.INPAINT_TELEA).astype('f4')/255,e); hy=yigin(e)
@@ -108,11 +147,12 @@ def zemin(hizli=False):
     h=u.shape[0]; o=np.zeros((PH,PW,3),'f4'); o[UST:UST+h]=np.clip(u,0,1)[:PH-UST]; r=np.random.default_rng(21); no=G(r.normal(0,1,(PH,PW)).astype('f4'),(0,0),.8)[:,:,None]*.006
     # sky upwards: the gradient goes on, slower and slower
     t=G(u[2:40],(0,0),6); t0=t.mean(0); eg=(u[4:24].mean(0)-u[104:124].mean(0))/100.; eg=np.repeat(eg.mean(0)[None],PW,0); t0=cv2.GaussianBlur(t0[None],(0,0),60)[0]; R=np.arange(UST,0,-1,dtype='f4')[:,None,None]; g=t0[None]+eg[None]*260*(1-np.exp(-R/260)); w=np.clip((np.arange(UST,UST+60)-UST)/60.,0,1)[:,None,None]; o[:UST]=g; o[UST:UST+60]=(t0[None]*(1-w)+o[UST:UST+60]*w); o[:UST+30]+=no[:UST+30]
-    # ground towards the camera: the lower photo begins 452 rows further down
-    p=IMG+'e14_kazici_zemin_21.png'
-    if os.path.exists(p):
-        q=oku('e14_kazici_zemin_21.png'); q=cv2.resize(q,(PW,round(q.shape[0]*OLCEK)),interpolation=cv2.INTER_LANCZOS4) if hizli else buyuk('e14_kazici_zemin_21'); y0=UST+round(452*OLCEK); n=min(PH-y0,q.shape[0]); s0=UST+round(806*OLCEK)-y0; k=q[:n]
-        a0=G(o[y0+s0-60:y0+s0+16],(0,0),24).mean(0); b0=G(k[s0-60:s0+16],(0,0),24).mean(0); f=cv2.GaussianBlur(np.clip((a0+.02)/(b0+.02),.6,1.6)[None],(0,0),90)[0]; k=np.clip(k*f[None],0,1); w=np.clip((np.arange(n)-s0+14)/28.,0,1)[:,None,None]; o[y0:y0+n]=o[y0:y0+n]*(1-w)+k*w
+    # ground towards the camera: it takes over in an uneven line, in the same colour and at first as calm as the earth beside it
+    if os.path.exists(IMG+'e14_kazici_zemin_21.png'):
+        q=on().astype('f4'); al=q[:,:,3:]; q=q[:,:,:3]; n=q.shape[0]; e=UST+round(832*OLCEK)-ONUST; bl=lambda z: G(z,(0,0),40).mean(0); a0=bl(o[ONUST-40:ONUST+e]); b0=bl(q[:90]); f=cv2.GaussianBlur(np.clip((a0+.01)/(b0+.01),.5,1.8)[None],(0,0),120)[0]
+        y=np.arange(n,dtype='f4')[:,None,None]; yk=np.clip(y/260,0,1); fm=f.mean(0); fm=fm/fm.mean()*min(fm.mean(),1.); k=q*(f[None]*(1-yk)+fm[None,None]*yk); l=G(k,(0,0),14); k=np.clip(l+(k-l)*(.60+.28*np.clip(y/200,0,1)),0,1); print('colour of the lower ground x',fm.round(2),flush=True)
+        gr=lambda s_,z: (lambda v: v/v.std())(cv2.resize(r.normal(0,1,(max(2,int(n/z)),int(PW/s_))).astype('f4'),(PW,n),interpolation=cv2.INTER_CUBIC)); w=np.clip((np.arange(n)[:,None]-e*.55+gr(60,14)*6+gr(14,6)*4)/5.+.5,0,1); w=np.where(np.arange(n)[:,None]>=e-3,1.,w)[:,:,None].astype('f4'); w[:3]=0
+        o[ONUST:ONUST+e]=o[ONUST:ONUST+e]*(1-w[:e])+k[:e]*w[:e]; o[ONUST+e:]=k[e:]
     np.save(SETS+'f14_kazici_z.npy',np.clip(o,0,1).astype('f2')); x=(np.arange(PW)+.5)/OLCEK-.5; Y=np.interp(x,np.arange(1088),hy)*OLCEK+UST; np.save(SETS+'f14_kazici_yig.npy',Y.astype('f4')); print('plate',o.shape,flush=True); return o
 if __name__=='__main__':
     if 'buyuk' in sys.argv: buyuk(sys.argv[2])

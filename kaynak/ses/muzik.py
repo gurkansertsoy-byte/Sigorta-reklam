@@ -177,7 +177,7 @@ def A13():      # car transporter: engine and open road, one breath at "not zero
     f.add(impact(1.8,88,40,149,.35),14.0,.40); [(f.add(relay(True),t,.42),f.add(ding(mf(p+12),1.4),t+.02,.11),m.n('mar',t,.6,p,92,0),m.n('cel',t,.8,p+12,60,0)) for t,p in ((14.375,79),(15.,83),(15.625,86))]; f.add(riser(1.1,150),16.37,.26)
     end(m,f,e,D,'D'); return finish('13-arac-tasima',m,f,1.,1.,[(2.60,3.0,.06)])
 def A14():      # the building grows: ten storeys land on ten rising notes (three to a beat) ; five of them come back when the house is finished
-    from snd3 import tak,demir,beton,tente,adim,kilit,kepce,geri
+    from snd3 import tak,demir,beton,tente,adim,kilit,kepce
     D=27.5; e=22.5; m=Mu(D); f=Mix(D); b=.625; q=b*2/3; KAT=[b/3*k for k in range(1,11)]; YUK=(62,64,66,69,71,74,76,78,81,86); BIT=(62,66,69,74,78)
     # 0-2.5: the site in fast motion ; every second storey is a big one
     f.add(street(2.6,151),0,.26).add(birds(2.2,152,1.2),0,.22).add(wind(2.6,153,620),0,.16); r,v=bed(m,0,2.45,'D',.8,58,1000,.05)
@@ -202,7 +202,7 @@ def A14():      # the building grows: ten storeys land on ten rising notes (thre
     [f.add(tak(30+k,1.1),7.5+k*b/2+(0 if k%3 else .01),.13 if k%4 else .20) for k in range(1,36) if k%4 in(1,3) and not 11<k<24]; [f.add(demir(40+k,1.5),t,.10) for k,t in enumerate((8.4375,10.9375,15.9375,18.4375))]
     f.add(ding(1174.7,1.6),7.62,.18).add(birds(3.4,172,2.),7.6,.34).add(street(3.6,173),7.5,.20); ticks(f,[8.125,8.75,9.375,10.],.18); [m.n('mar',t,.5,p,84,0) for t,p in((8.125,81),(8.75,83),(9.375,85),(10.,86))]
     f.add(whoosh(.6,300,5600,191),10.95,.30).add(ding(1174.7,1.6),11.37,.16).add(birds(3.6,192,2.2),11.3,.36).add(street(3.7,193),11.2,.18); ticks(f,[12.5,13.125],.18); [m.n('mar',t,.5,p,84,0) for t,p in((12.5,86),(13.125,90))]
-    f.add(whoosh(.6,300,5600,174),14.70,.30).add(motor(4.,175,36.),14.85,.46).add(kepce(2.2,176),16.17,.46).add(kepce(1.3,190),17.13,.32).add(geri(3),15.20,.16); ticks(f,[15.625,16.25,16.875],.18); [m.n('mar',t,.5,p,84,0) for t,p in((15.625,83),(16.25,85),(16.875,88))]
+    f.add(whoosh(.6,300,5600,174),14.70,.30).add(motor(4.,175,36.),14.85,.46).add(kepce(1.1,194),15.14,.40).add(kepce(1.5,176),16.17,.46).add(kepce(1.3,190),17.13,.34).add(creak(1.3,150,195),16.6,.10); ticks(f,[15.625,16.25,16.875],.18); [m.n('mar',t,.5,p,84,0) for t,p in((15.625,83),(16.25,85),(16.875,88))]
     # 18.75-22.5: two storeys at a time the house is finished: five notes of the beginning, now with the whole band
     f.add(whoosh(.7,250,6000,177),18.40,.36).add(birds(3.6,178,2.2),18.90,.30)
     for k in range(5):

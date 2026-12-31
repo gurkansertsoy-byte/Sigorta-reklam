@@ -67,7 +67,7 @@ if __name__=='__main__':
     g=bpy.ops.mesh.primitive_plane_add(size=600,location=(0,60,0)); g=bpy.context.object; g.data.materials.append(principled('yer',(.20,.135,.095),.95)[0]); g.is_shadow_catcher=True; g.hide_render=not sabit      # its shadow on the earth
     r=s.render; r.use_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,1-2000/PH,1      # below that is the fence
     if sabit: r.filepath=f'{out}/{ad}_sabit.png'; bpy.ops.render.render(write_still=True); print('RENDERED',r.filepath,flush=True); sys.exit()
-    a,_,b=rng.partition('-'); b,_,st=b.partition(':'); a,b=int(a),int(b or a); r.use_motion_blur=True; r.motion_blur_shutter=.55; r.border_min_x,r.border_min_y,r.border_max_y=(250/PW,1-1760/PH,1-180/PH) if gun else (330/PW,1-800/PH,1-180/PH); s.cycles.use_denoising=False; s.cycles.use_adaptive_sampling=False
+    a,_,b=rng.partition('-'); b,_,st=b.partition(':'); a,b=int(a),int(b or a); r.use_motion_blur=True; r.motion_blur_shutter=.55; r.border_min_x,r.border_min_y,r.border_max_y=(200/PW,1-1760/PH,1) if gun else (200/PW,1-800/PH,1-180/PH); s.cycles.use_denoising=False; s.cycles.use_adaptive_sampling=False
     for i in range(a-1,b+2):      # keys for every picture: with them the quick swings get their motion blur
         g,x,r,y=yol(ad,i/60); don.rotation_euler=(0,0,math.radians(g)); ar.location=(x,0,.12); ha.location=(x,0,0); ha.scale=(1,1,r); yk.location=(x,0,-r); yk.rotation_euler=(0,0,math.radians(y-g))
         for o,k in ((don,'rotation_euler'),(ar,'location'),(ha,'location'),(ha,'scale'),(yk,'location'),(yk,'rotation_euler')): o.keyframe_insert(k,frame=i)

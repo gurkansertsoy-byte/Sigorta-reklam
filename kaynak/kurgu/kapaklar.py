@@ -22,7 +22,7 @@ C={
 '11-tup-bebek':(lambda: pic('f11_vapur',sky=(.36,.30,.33)),.8,[tag('TÜP BEBEK TEMİNATI'),hd(('TÜP BEBEK TEDAVİSİNİ',116)),hd(rb('SİGORTA KARŞILAR MI?',104),y=594,x=91)],1),
 '12-hayat':(lambda: pic('f12_bisiklet',1.08,dy=-74,fx=(fx_sun(700,470,amt=.14),),sky=(.20,.27,.40)),.8,[tag('HAYAT SİGORTASI'),hd(('BUGÜN ONU',170)),hd(rb('SİZ TUTUYORSUNUZ.',118),y=648,x=91)],1),
 '13-arac-tasima':(lambda: dur(yolda('f13_yan','yan13',k=(1.02,1.02),hand=0,fx=(SKY((.30,.24,.19),.72,980),)),.2),.8,[tag('ARAÇ TAŞIYAN FİRMALARA'),hd(('YÜKÜNÜZ SIFIR ARAÇ.',122)),hd(rb('RİSKİNİZ SIFIR DEĞİL.',110),y=600,x=91)],1),
-'14-insaat':(lambda: dur(__import__('sahne14').yukselen(k=(1.0,1.0),dy=(-66,-66),fx=(SKY((.13,.20,.31),.68,960),)),2.09),.8,[tag('İNŞAAT ALL RISK SİGORTASI'),hd(('BİNA YÜKSELİYOR.',132)),hd(rb('RİSK DE YÜKSELİYOR.',108),y=616,x=91)],1)}
+'14-insaat':(lambda: dur(__import__('sahne14').yukselen(k=(1.0,1.0),dy=(-66,-66),fx=(SKY((.13,.20,.31),.68,960),)),2.36),.8,[tag('İNŞAAT ALL RISK SİGORTASI'),hd(('BİNA YÜKSELİYOR.',132)),hd(rb('RİSK DE YÜKSELİYOR.',108),y=616,x=91)],1)}
 def make(n,out):
     fn,t,tx,ai=C[n]; f=Film(n,10.,[(0,10.,fn())],([AI(-9,99)] if ai else [])+tx,logo=[] if n.startswith('06') else [(-9,99,False)],grain=.004,vig=.24); o=f.frame(int(round(t*FPS)),True); cv2.imwrite(out,o[:,:,::-1],[1,95])
 if __name__=='__main__':

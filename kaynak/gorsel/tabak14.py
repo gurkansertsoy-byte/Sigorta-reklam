@@ -34,6 +34,12 @@ def renk(e):
     q=cv2.imread('/opt/ad/out/bina/f_gun.png',-1).astype('f4')/65535.; m=(q[:,:,3]>.99); Y,X=np.mgrid[0:PH,0:PW]; y=(Y-D)/1.65; m&=(y>250)&(y<455)&(X>150); c=q[:,:,2::-1][m]; g=e[m]; K=[]
     S=[3,10,20,30,40,50,60,70,80,90,97]; w=np.array((.30,.55,.15),'f4'); p=np.percentile(c@w,S); z=np.percentile(g@w,S); p=np.concatenate([[0.],p,[1.]]); z=np.concatenate([[0.],z,[min(1.,z[-1]+(1-p[-2])*.9)]]); y=c@w; b=c*(np.interp(y,p,z)/np.maximum(y,1e-3))[:,None]; d=(np.median(g,0)/np.median(b,0)); print('  light',np.round(p,2).tolist(),'->',np.round(z,2).tolist(),'colours',np.round(d,3),flush=True)
     return np.stack([p,z,np.concatenate([d,np.zeros(len(p)-3)])]).astype('f4')
+def renk2():
+    """the upper floors of the finished house are drawn, the lower ones are the photo: which colour of the drawing has which colour in the photo (walls and glass where no tree stands in front of them)"""
+    r=SETS+'f14_b_renk2.npy'; os.path.exists(r) and os.remove(r); import sahne14 as S; C,A=S.bina('f_gun'); F=S.kat('b')[0][S.Y0:S.Y1]; on=np.load(SETS+'f14_b_on.npy').astype('f4')[S.Y0:S.Y1]; Y,X=np.mgrid[0:A.shape[0],0:PW]; y,x=(Y+S.Y0-80)*.909,X*.909
+    m=(A[:,:,0]>.99)&(on>.98)&(((x>440)&(x<600)&(y<1610))|((x>768)&(x<806)&(y<1610))|((y<1310)&(x>90))); c,g=[cv2.GaussianBlur(z,(0,0),2.2)[m] for z in (C,F)]; i=np.random.default_rng(1).choice(len(c),min(60000,len(c)),False); c,g=c[i],g[i]; P=S.kare(c); w=np.ones(len(c))
+    for _ in range(8): M=np.linalg.solve((P*w[:,None]).T@P+1e-3*len(c)*np.diag([0,.02,.02,.02]+[.2]*6),(P*w[:,None]).T@g); w=1/np.maximum(np.abs(P@M-g).mean(1),.02)
+    np.save(r,M.astype('f4')); print('  colours of the drawn floors: %.3f -> %.3f off the photo'%(np.abs(c-g).mean(),np.abs(P@M-g).mean()),flush=True)
 def islak(F,gun):
     """storm: the picture model had turned the sheet-metal fence into a railing. The fence is the one of the day photo, seen in the dim blue light and wet ; and the puddles in front of the house show the house, not the windows of the town behind it"""
     x=np.arange(PW)/1.65; yc=np.interp(x,(0,360,720),(787.,792.,796.))*1.65+D; Y,X=np.mgrid[0:PH,0:PW].astype('f4'); q=cv2.imread('/opt/ad/out/bina/s10_firtina.png',-1).astype('f4')/65535.; al=np.clip(q[:,:,3],0,1); ev=(al>.97)&(q[:,:,:3].max(2)>.012); ev[:1700]=ev[1700:1701]; c=q[:,:,2::-1]*al[:,:,None]
@@ -71,3 +77,4 @@ if __name__=='__main__':
         if n=='b':      # above the fifth storey stands the drawn house (it is sharper), below it the house of this picture with the trees in front of it
             y=(np.arange(PH,dtype='f4')-D)/1.65; on=np.clip((y-415)/48,0,1); on=(on*on*(3-2*on))[:,None]*np.ones((1,PW),'f4'); ev=cv2.imread('/opt/ad/out/bina/f_gun.png',-1)[:,:,3]>9000; ev=cv2.dilate(ev.astype('u1'),np.ones((11,11),'u1')); ev[int(D+463*1.65):]=0; ev=cv2.GaussianBlur(ev.astype('f4'),(0,0),1.)[:,:,None]*(1-on[:,:,None]); F=F*(1-ev); A=A*(1-ev)+ev; np.save(SETS+'f14_b_on.npy',on.astype('f2')); np.save(SETS+'f14_b_renk.npy',renk(o))
         np.savez(SETS+f'f14_{n}_m.npz',F=grenli(F,A).astype('f2'),A=A.astype('f2')); print(n,F.shape,'sky %.1f %%'%(100*A.mean()),flush=True)
+        if n=='b': renk2()

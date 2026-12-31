@@ -1,5 +1,5 @@
 # film 14: one ten-storey house in one view, from the foundation to the finished home. Everything stands still like on a tripod. The house, its states and the crane are drawn in 3D (sahne/bina.py, sahne/vinc.py) with the camera of the photo of the empty plot (kurgu/olcu14.py) ; the plot, the town behind it, its stormy evening and its garden are photos (gorsel/tabak14.py).
-import sys; sys.path.insert(0,'/opt/ad/comp')
+import sys,os; sys.path.insert(0,'/opt/ad/comp')
 from foto import *
 import olcu14 as O
 from olcu14 import N,Z,CY,F
@@ -12,11 +12,14 @@ def kat(n):
     """photo of the plot: picture without its sky (premultiplied) and share of sky ; d: day, f: storm, b: garden"""
     if n not in _L: z=np.load(f'/opt/ad/sets/f14_{n}_m.npz'); _L[n]=(z['F'].astype('f4'),z['A'].astype('f4'))
     return _L[n]
+def kare(c): a,b,d=c[...,0],c[...,1],c[...,2]; return np.stack([np.ones_like(a),a,b,d,a*a,b*b,d*d,a*b,a*d,b*d],-1)
 def bina(ad):
     """state of the house (premultiplied colour, cover ; with its shadow on the ground)"""
     if ad not in _L:
         a=cv2.imread(f'/opt/ad/out/bina/{ad}.png',-1)[Y0:Y1].astype('f4')/65535.; al=np.clip(a[:,:,3:],0,1); c=np.clip(a[:,:,2::-1],0,1); q=c.mean(2,keepdims=True); h=ad.split('_')[1]
-        if ad=='f_gun': p,z,d=np.load('/opt/ad/sets/f14_b_renk.npy'); y=c@np.array((.30,.55,.15),'f4'); w=np.clip(al*3-2,0,1); c=c*(1-w)+w*np.clip((q+(c-q)*.94)*(np.interp(y,p,z).astype('f4')/np.maximum(y,1e-3))[:,:,None]*d[:3],0,1)      # the light of the garden photo
+        if ad=='f_gun':      # the light of the garden photo, then colour by colour the walls and the glass of its lower floors
+            p,z,d=np.load('/opt/ad/sets/f14_b_renk.npy'); y=c@np.array((.30,.55,.15),'f4'); w=np.clip(al*3-2,0,1); c=c*(1-w)+w*np.clip((q+(c-q)*.94)*(np.interp(y,p,z).astype('f4')/np.maximum(y,1e-3))[:,:,None]*d[:3],0,1); r='/opt/ad/sets/f14_b_renk2.npy'
+            if os.path.exists(r): c=c*(1-w)+w*np.clip(kare(c)@np.load(r),0,1).astype('f4')
         else: c=np.clip((q+(c-q)*DOY[h])*TON[h],0,1)
         g=RNG_('grn',al.shape[:2]); _L[ad]=((c+g[:,:,None]*.010*al)*al,al)
     return _L[ad]
