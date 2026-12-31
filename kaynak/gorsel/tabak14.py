@@ -69,6 +69,36 @@ def serit(n):
     import sr; q=SERIT.get(n); a=oku(n+'_%d.png'%(q[5] if q and len(q)>5 else 11)); x,y,w,h,f=q[:5] if q else (0,0,a.shape[1],a.shape[0],False)
     for x0,y0,x1,y1,dx,dy in YAMA.get(n,()): m=np.zeros(a.shape[:2],'f4'); m[y0:y1,x0:x1]=1; m=cv2.GaussianBlur(m,(0,0),1.6)[:,:,None]; a=(a*(1-m)+cv2.warpAffine(a,np.array([[1,0,-dx],[0,1,-dy]],'f4'),(a.shape[1],a.shape[0]),borderMode=cv2.BORDER_REPLICATE)*m).astype('f4')
     a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
+# yellow helmets for the three workers (on Turkish sites white is the engineer, yellow the worker).  The outline of each shell in the photo: rough outside, sure inside, and the rims with their undersides point by point
+BARET=[([(74,940),(78,905),(104,868),(120,830),(165,790),(222,778),(262,768),(308,784),(328,816),(358,850),(376,900),(379,936),(392,962),(380,992),(350,1004),(347,972),(318,936),(270,914),(200,902),(140,908),(118,930),(108,968),(92,972)],
+        [(118,885),(135,840),(175,802),(235,790),(290,786),(315,820),(345,858),(360,905),(362,926),(330,914),(280,898),(200,889),(145,890)],
+        [[(118,880),(109,880),(102,890),(90,905),(82,915),(79.5,925),(80,940),(84,950),(90,958),(97,966),(103,955),(105,949),(101,938),(98,928),(97,919),(104,911),(112,906),(122,902),(135,899),(152,897.6),(168,896),(184,896),(202,897.6),(222,900.6),(222,885)],
+         [(320,905),(368,894),(372.4,920),(374,930),(375.6,937),(379.4,938),(380,950),(383.4,957),(382.6,964),(381,972),(378,980),(373,988),(367,994),(360,998),(355,1000),(353,994),(351,988),(352,978),(354.4,970),(355,958),(354.4,947),(352,943.6),(344,938),(332,932),(320,927)]]),
+       ([(450,945),(458,900),(470,868),(490,820),(520,785),(552,768),(575,756),(620,754),(655,768),(690,790),(720,830),(740,885),(754,920),(758,950),(735,975),(716,968),(712,930),(690,916),(600,909),(520,916),(498,935),(494,968),(478,968)],
+        [(488,890),(500,835),(530,795),(575,770),(620,766),(660,782),(700,825),(724,880),(728,905),(690,897),(600,891),(520,898)],
+        [[(490,872),(480,872),(478,893),(471,895),(468.6,904),(467,917),(461,922),(457.4,930),(457.4,938),(460,947),(467,957),(477,964),(486,969),(487.4,966),(487,950),(485,946),(484,930),(482,922.4),(492,919),(505,913),(525,907),(545,904),(565,902.4),(595,901.6),(595,885)],
+         [(690,890),(735.6,890),(737,899),(741,903),(743,917),(748,922),(752,932),(753.4,940),(752.4,950),(748,958),(740,966),(731,971),(724,975),(725,968),(725.6,958),(725,948),(724,936),(723,925),(715,922),(712,917),(702,911),(690,907)]]),
+       ([(786,992),(800,962),(806,930),(818,880),(850,830),(880,800),(925,786),(975,792),(1025,820),(1065,865),(1090,910),(1100,935),(1120,960),(1118,985),(1095,1004),(1086,975),(1070,948),(1035,938),(960,938),(880,952),(836,970),(832,1006),(815,1004)],
+        [(820,940),(830,885),(860,835),(895,805),(930,796),(975,802),(1020,830),(1055,875),(1080,922),(1085,930),(1040,921),(960,922),(880,936)],
+        [[(840,905),(818,906),(814,930),(814,945),(808,951),(808,962),(807.6,968),(806,973.5),(798.5,978),(791.5,985),(789.5,990.5),(797,997),(808,1001.5),(820,1006.5),(831,1012.5),(833,1006),(832,990),(828,986),(824,978),(825,972),(840,965),(860,957),(880,950),(900,944),(930,940),(930,920)],
+         [(1040,905),(1087,903),(1094,926),(1106,936),(1114,950),(1116,964),(1113,976),(1106,984),(1100,990),(1093,995),(1088,980),(1084,960),(1076,944),(1066,934),(1060,929.6),(1040,928)]])]
+def _dol(sekil,P,x0,y0,k=8): m=np.zeros((sekil[0]*k,sekil[1]*k),'u1'); cv2.fillPoly(m,[np.round((np.array(P,'f4')-(x0,y0)+.5)*k).astype('i4')],1); return cv2.resize(m.astype('f4'),(sekil[1],sekil[0]),interpolation=cv2.INTER_AREA)
+def sari_baret(b):
+    lin=lambda s:np.where(s<=.04045,s/12.92,((np.maximum(s,.04045)+.055)/1.055)**2.4).astype('f4'); srgb=lambda l:np.where(l<=.0031308,l*12.92,1.055*np.maximum(l,.0031308)**(1/2.4)-.055).astype('f4'); G=cv2.GaussianBlur; b=b.copy()
+    for d,ic,kenar in BARET:
+        x0,y0=(np.min(d,0)-34).astype(int); x1,y1=(np.max(d,0)+34).astype(int); x0=max(x0,0); q=b[y0:y1,x0:x1]; u=(np.clip(q,0,1)[:,:,::-1]*255).astype('u1'); S=q.shape[:2]; g=np.full(S,cv2.GC_BGD,'u1'); g[_dol(S,d,x0,y0)>.5]=cv2.GC_PR_BGD
+        g[(u.min(2)>150)&(g==cv2.GC_PR_BGD)]=cv2.GC_PR_FGD; g[_dol(S,ic,x0,y0)>.5]=cv2.GC_FGD; cv2.grabCut(u,g,None,np.zeros((1,65)),np.zeros((1,65)),6,cv2.GC_INIT_WITH_MASK); m=((g==1)|(g==3)).astype('u1'); n,L,s,_=cv2.connectedComponentsWithStats(m); m=(L==1+np.argmax(s[1:,4])).astype('f4')
+        m=np.maximum.reduce([m]+[_dol(S,P,x0,y0) for P in kenar]); hole=(m<.5).astype('u1'); n,L,s,_=cv2.connectedComponentsWithStats(hole)
+        for k in range(1,n):
+            if s[k,4]<60: m[L==k]=1
+        m=G(cv2.dilate(m,np.ones((3,3),'u1')),(0,0),.7); l=lin(np.clip(q,0,1)); Y=(l@np.array((.30,.59,.11),'f4'))[:,:,None]
+        # at the edge a pixel is part helmet, part background: its share follows from the two pure colours next to it
+        K=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)); I=cv2.erode((m>.5).astype('u1'),K).astype('f4'); O=1-cv2.dilate((m>.5).astype('u1'),K).astype('f4'); fil=lambda w:np.dstack([G(l[:,:,c]*w,(0,0),2.6) for c in range(3)])/np.maximum(G(w,(0,0),2.6),1e-4)[:,:,None]
+        h,a=np.nan_to_num(fil(I)),np.nan_to_num(fil(O)); v=h-a; f=(v*v).sum(2); al=((l-a)*v).sum(2)/np.maximum(f,1e-4); guven=np.clip((np.sqrt(f)-.10)/.20,0,1); band=(1-I)*(1-O); al=np.where(band>0,np.clip(al,0,1)*guven+m*(1-guven),m); al=np.where(I>0,1.,np.where(O>0,0.,al)).astype('f4')[:,:,None]
+        saf=np.where(I[:,:,None]>0,l,np.where(al>.3,np.clip((l-(1-al)*a)/np.maximum(al,.3),0,1.1),h)); Ys=(saf@np.array((.30,.59,.11),'f4'))[:,:,None]; ton=(np.maximum(saf,1e-4)/np.maximum(Ys,.01))**.35; ton=ton/(ton@np.array((.30,.59,.11),'f4'))[:,:,None]      # less of the colour that the vests and faces throw on the white
+        r=Ys*ton*(np.clip(Ys,.02,1)/.86)**.22*np.array((1.04,.63,.028),'f4')+np.clip((Ys-.88)/.12,0,1)**2*np.array((.06,.13,.20),'f4')+.008*Ys      # yellow plastic, its shadows, its gloss
+        b[y0:y1,x0:x1]=np.where(al>0,srgb(np.clip(l+al*(r-saf),0,1)),q)
+    return b
 if __name__=='__main__':
     for n in [q for q in sys.argv[1:] if q[:6]=='f14_s_']: serit(n)
     if 'f14_ekip' in sys.argv[1:]:
@@ -76,7 +106,7 @@ if __name__=='__main__':
     if 'f14_isci' in sys.argv[1:]:      # the three workers stand 300 rows lower in the film than in their photo: above their heads is the place for the text. The evening sky goes on upwards
         b=np.load(SETS+'f14_isci.npy').astype('f4'); k=300
         if b.shape[0]==H and not os.path.exists(SETS+'f14_isci_foto.npy'): np.save(SETS+'f14_isci_foto.npy',b.astype('f2'))
-        b=np.load(SETS+'f14_isci_foto.npy').astype('f4'); t=np.array([b[y:y+6].mean(0) for y in (3,15)]); t=np.stack([cv2.GaussianBlur(q[None],(0,0),40)[0] for q in t]); d=(t[0]-t[1])/12.; r=np.arange(k,0,-1,dtype='f4')[:,None,None]
+        b=sari_baret(np.load(SETS+'f14_isci_foto.npy').astype('f4')); t=np.array([b[y:y+6].mean(0) for y in (3,15)]); t=np.stack([cv2.GaussianBlur(q[None],(0,0),40)[0] for q in t]); d=(t[0]-t[1])/12.; r=np.arange(k,0,-1,dtype='f4')[:,None,None]
         d=np.repeat(d.mean(0)[None],W,0); g=cv2.GaussianBlur(np.random.default_rng(5).normal(0,1,(k,W)).astype('f4'),(0,0),.8)*.013; s=np.clip(t[0][None]+d[None]*np.minimum(r,160+(r-160).clip(0)*.4)*.8+g[:,:,None],0,1); o=np.vstack([s,b[:H-k]]); w=np.linspace(0,1,24)[:,None,None]; o[k:k+24]=np.repeat(s[-1:],24,0)*(1-w)+o[k:k+24]*w
         np.save(SETS+'f14_isci.npy',o.astype('f2')); print('f14_isci',o.shape,flush=True)
     for n in [q for q in sys.argv[1:] if q[:5]=='m_gok']:      # the clouds: only their own soft shapes, without the grain of the picture model (enlarged it looks like dirt)
