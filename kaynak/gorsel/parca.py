@@ -80,6 +80,8 @@ for _k,_s in (('f14_firtina',2.5),('f14_yangin',1.9),('f14_hirsiz',1.3)): P[_k][
 P['f14_sofor'].update(bas=22,bit=64,sure=4.,serbest=False)      # before that his hands wander to the wheel and it loses its shape ; then he holds it and slowly looks up to the bucket
 foton('f14_ekip',.975,'g',seed=35)
 P['f14_ekiph']=dict(P.pop('f14_ekipg'),seed=52,bit=78,ters=True)      # seed 35: both looked down and stopped smiling. This one runs backwards: he listens, says something, then he begins to smile
+# the three workers: both photos halves with the faces and the hands on the shoulders ; calm (starts from the photo)
+P['f14_isci']=_q('f14_isci',0,720,1088,640,97,(.35,.35),w=1188.); foton('f14_isci',.975,'g',seed=35)
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
 if __name__=='__main__':

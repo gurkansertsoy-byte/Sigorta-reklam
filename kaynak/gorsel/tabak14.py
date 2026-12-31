@@ -1,59 +1,56 @@
-"""plates of film 14: one photo of a building site and the edits of this photo (empty plot, formwork, storm, finished house). The picture model moves everything by a pixel or two when it edits: every edit is first laid exactly over the photo, then enlarged like the plates of film 13.   tabak14.py [name...]"""
+"""plates of film 14: the photo of the empty plot and its edits (stormy evening, garden around the finished house). The picture model moves everything by a pixel or two when it edits: every edit is first laid exactly over the photo. Then the plates are enlarged, set to the measures of the 3D camera (kurgu/olcu14.py) and freed from their sky: behind the town moves another one.
+tabak14.py d f b f14_s_... m_gok14...      -> sets/f14_{d,f,b}_m.npz: F = picture without its sky (already multiplied), A = share of sky"""
 import sys,os; sys.path[:0]=['/opt/ad/src','/opt/ad/comp']
 import numpy as np,cv2
-IMG,SETS='/opt/ad/img/','/opt/ad/sets/'; KAY=248; W,H=1188,2112
-ANA='f14_iskelet_12.png'
-KAT={'f14_a':ANA,'f14_b':'e14_bos_21.png','f14_c':'e14_kalip_21.png','f14_f':'e14_bitmis_21.png','f14_s':'e14_firtina_21.png'}
-# what is the same in the photo and in the edit (720 x 1280): the neighbouring houses, for the building itself its own corner and ends
-KOMSU=[[(0,540),(128,575),(128,700),(0,690)],[(612,575),(719,535),(719,735),(612,720)]]
-CIT=[[(0,945),(160,945),(170,1090),(0,1020)],[(170,945),(560,945),(560,1100),(380,1140),(170,1090)]]
-BINA=[[(125,250),(610,250),(610,880),(125,880)]]
-ORT={'f14_b':KOMSU+CIT,'f14_c':KOMSU+CIT,'f14_f':KOMSU,'f14_s':KOMSU+BINA}
+from olcu14 import PW,PH,CY,UFUK
+IMG,SETS='/opt/ad/img/','/opt/ad/sets/'; W,H=1188,2112; D=int(round(CY-UFUK*1.65))      # row of the plate in which the photo begins
+ANA='f14_arsa_11.png'
+KAT={'d':ANA,'f':'e14_arsa_firtina_21.png','b':'e14_bahce_21.png'}
 oku=lambda f: cv2.imread(IMG+f)[:,:,::-1].astype('f4')/255
 def kenar(a):
     g=cv2.GaussianBlur(a.mean(2),(0,0),1.); g=g/np.maximum(cv2.GaussianBlur(g,(0,0),18),.04); e=np.hypot(cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1)); return cv2.GaussianBlur(np.minimum(e,1.2),(0,0),.8)
 def hizala(e,a,P,ad=''):
     """edit e laid over the photo a ; P: outlines of the unchanged parts"""
-    m=np.zeros(a.shape[:2],'u1'); [cv2.fillPoly(m,[np.array(p,'i4')],255) for p in P]; A,E=kenar(a),kenar(e); M=np.eye(2,3,dtype='f4')
-    for s in(9,5,1):
-        try: _,M=cv2.findTransformECC(A,E,M,cv2.MOTION_AFFINE,(3,150,1e-6),m,s)
+    m=np.zeros(a.shape[:2],'u1'); [cv2.fillPoly(m,[np.array(p,'i4')],255) for p in P]; A,E=kenar(a),kenar(e); M=np.eye(3,dtype='f4')
+    for s in(9,5,3,1):
+        try: c,M=cv2.findTransformECC(A,E,M,cv2.MOTION_HOMOGRAPHY,(3,200,1e-7),m,s)
         except cv2.error as x: print(ad,'no match',s,str(x)[:60])
-    k=np.array([[0,0,1],[719,0,1],[0,1279,1],[719,1279,1],[360,250,1],[130,850,1],[600,850,1]],'f4'); d=k@M.T-k[:,:2]; print(ad,'moved by',np.round(d,1).tolist(),flush=True)
-    return cv2.warpAffine(e,M,(a.shape[1],a.shape[0]),flags=cv2.INTER_LANCZOS4|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE).clip(0,1),m
-def renk(e,a,m):
-    """same light as in the photo, judged by the unchanged parts"""
-    q=m>0; f=lambda z: np.percentile(z[q],[5,25,50,75,95],axis=0); x,y=f(e),f(a); o=np.empty_like(e)
-    for c in range(3): k=np.polyfit(x[:,c],y[:,c],1); o[:,:,c]=e[:,:,c]*k[0]+k[1]
-    print('  light',np.round((y-x).mean(0),3)); return o.clip(0,1)
-def buyut(a,kay=KAY):
-    import sr; l=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.85; u=sr.up(a,W,H)*.30+l*.70
-    t=np.array([u[y:y+8].mean(0) for y in range(0,240,8)]); t=cv2.GaussianBlur(t,(0,0),sigmaX=60,sigmaY=3); y=np.arange(kay)-kay; d=(t[0]-t[-1])/232.; sky=np.clip(t[0][None]+(-y)[:,None,None]*d[None]*np.linspace(.5,1,kay)[:,None,None],0,1).astype('f4'); b=np.vstack([sky,u[:H-kay]]); q=60; w=np.linspace(0,1,q)[:,None,None]; b[kay:kay+q]=b[kay:kay+q]*w+np.repeat(sky[-1:],q,0)*(1-w); return b
-def yagmursuz(a,alt=935):
-    """the picture model painted falling rain into the storm: thin, bright, nearly upright lines that would stand still in the film. They are replaced by what lies beside them (the rain of the film is a moving one) ; alt: below this row is the wet road with its rings"""
-    a=a*255; g=a.mean(2); yan=lambda z,n: np.median(np.stack([np.roll(z,k,1) for k in range(-n,n+1)]),0); d=g-yan(g,5); ince=(d>7).astype('f4'); b=np.zeros_like(g)
-    for e in np.arange(-.35,.36,.1): k=np.zeros((25,25),'f4'); k[np.arange(25),np.round(12+e*(np.arange(25)-12)).astype(int)]=1/25; b=np.maximum(b,cv2.filter2D(ince,-1,k))
-    m=(b>.62)&(d>4); m[alt:]=False; m=cv2.GaussianBlur(cv2.dilate(m.astype('u1'),np.ones((3,3),'u1')).astype('f4'),(0,0),.7)[:,:,None]; return ((a*(1-m)+np.stack([yan(a[:,:,c],6) for c in range(3)],-1)*m)/255).astype('f4')
-def firtina_temiz(e):
-    """storm: less grain on the wet concrete ; a white label and a red patch come off the fence"""
-    q=(e[:,:,::-1]*255+.5).astype('u1'); d=cv2.fastNlMeansDenoisingColored(q,None,6,6,5,15); e=.15*e+.85*d[:,:,::-1].astype('f4')/255; Y,X=np.mgrid[0:e.shape[0],0:e.shape[1]].astype('f4')
-    r=lambda x0,y0,x1,y1,f: (np.clip((X-x0)/f+.5,0,1)*np.clip((x1-X)/f+.5,0,1)*np.clip((Y-y0)/f+.5,0,1)*np.clip((y1-Y)/f+.5,0,1))[:,:,None]
-    m=r(336,884,353,908,2.); e=e*(1-m)+np.roll(e,(-1,19),(0,1))*m; m=r(290,898,342,940,8.); c=e[900:930,245:285].reshape(-1,3).mean(0); g=e.mean(2,keepdims=True); return (e*(1-m)+g*(c/c.mean())*m).astype('f4')
+    k=np.array([[[0,560],[719,560],[0,960],[719,960],[275,90]]],'f4'); print(ad,'match %.3f moved by'%c,np.round(cv2.perspectiveTransform(k,M)-k,1)[0].tolist(),flush=True)
+    return cv2.warpPerspective(e,M,(a.shape[1],a.shape[0]),flags=cv2.INTER_LANCZOS4|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE).clip(0,1)
+def buyut(a):
+    import sr; l=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.85; return np.clip(sr.up(a,W,H)*.30+l*.70,0,1)
+def yerlestir(u):
+    """the enlarged photo in the plate of the 3D camera ; above it its first row goes on (sky)"""
+    o=np.empty((PH,PW,3),'f4'); o[D:]=u[:PH-D]; o[:D]=u[4:12].mean(0)[None]; return o
+def gok(o,lo=.030,hi=.13):
+    """share of sky of every pixel. The sky of the photo is one even gradient: it is filled from the upper edge as long as the colour hardly changes from one pixel to the next (windows are blue, too, but they do not hang together with it) ; what differs from the gradient is not sky"""
+    h=D+int(690*1.65); q=o[D:h]; Y,X=np.mgrid[0:q.shape[0],0:W].astype('f4'); u,v=X/594.-1,Y/600.-1; B=np.stack([np.ones_like(u),u,v,u*v,u*u,v*v,v**3,u*u*v,v**4,u*v*v,u**4],-1); r=np.random.default_rng(1)
+    g=cv2.GaussianBlur(q,(0,0),2.); e=np.sqrt((np.gradient(g,axis=0)**2+np.gradient(g,axis=1)**2).sum(2)); n,l=cv2.connectedComponents((e<.0085).astype('u1'),connectivity=4); ust=np.unique(l[4]); ok=np.isin(l,ust[ust>0]); ok&=(q[:,:,2]>q[:,:,0]+.02)
+    for i in range(6): yy,xx=np.where(ok); s=r.choice(len(yy),min(40000,len(yy)),False); c=np.linalg.lstsq(B[yy[s],xx[s]],q[yy[s],xx[s]],rcond=None)[0]; P=(B@c).astype('f4'); d=np.sqrt(((q-P)**2).sum(2)); ok&=d<(.16 if i<2 else .09)
+    d=cv2.GaussianBlur(d,(0,0),.6); b=((d<.055)&(cv2.dilate(ok.astype('u1'),np.ones((9,9),'u1'))>0)).astype('u1'); b=cv2.dilate(cv2.morphologyEx(b,cv2.MORPH_CLOSE,np.ones((3,3),'u1')),np.ones((5,5),'u1')); al=np.clip(1-(d-lo)/(hi-lo),0,1)*b
+    print('  sky: gradient fits to %.3f'%d[ok].mean(),flush=True); A=np.zeros((PH,PW,1),'f4'); A[:D]=1; A[D:h,:,0]=al; F=o.copy(); F[:D]=0; F[D:h]=np.clip(q-P*al[:,:,None],0,1); return F,A
+def renk(e):
+    """how the drawn house has to be graded so that it has the light of the garden photo: a curve through its brightness steps (outside the trees) and a factor per colour"""
+    q=cv2.imread('/opt/ad/out/bina/f_gun.png',-1).astype('f4')/65535.; m=(q[:,:,3]>.99); Y,X=np.mgrid[0:PH,0:PW]; y=(Y-D)/1.65; m&=(y>250)&(y<455)&(X>150); c=q[:,:,2::-1][m]; g=e[m]; K=[]
+    S=[3,10,20,30,40,50,60,70,80,90,97]; w=np.array((.30,.55,.15),'f4'); p=np.percentile(c@w,S); z=np.percentile(g@w,S); p=np.concatenate([[0.],p,[1.]]); z=np.concatenate([[0.],z,[min(1.,z[-1]+(1-p[-2])*.9)]]); y=c@w; b=c*(np.interp(y,p,z)/np.maximum(y,1e-3))[:,None]; d=(np.median(g,0)/np.median(b,0)); print('  light',np.round(p,2).tolist(),'->',np.round(z,2).tolist(),'colours',np.round(d,3),flush=True)
+    return np.stack([p,z,np.concatenate([d,np.zeros(len(p)-3)])]).astype('f4')
+def grenli(F,A,s=.012): g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(PH,PW)).astype('f4'),(0,0),.8)*s; return np.clip(F+g[:,:,None]*(1-A),0,1)
 SERIT=dict(f14_s_yangin=(70,52,890,419,True),f14_s_hirsiz=(0,0,1088,512,True))      # cut-out x,y,w,h of the picture ; mirrored, because the label stands on the left
 def serit(n):
     """wide picture for one of the four strips: 1188 px wide"""
     import sr; a=oku(n+'_11.png'); x,y,w,h,f=SERIT.get(n,(0,0,a.shape[1],a.shape[0],False)); a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
 if __name__=='__main__':
     for n in [q for q in sys.argv[1:] if q[:6]=='f14_s_']: serit(n)
-    if any(q[:6]=='f14_s_' for q in sys.argv[1:]): sys.exit()
-    a=oku(ANA); r=np.random.default_rng(13); g=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*.013
-    for n in sys.argv[1:] or KAT:
-        f=IMG+KAT[n]
-        if not os.path.exists(f): print('missing',f); continue
+    for n in [q for q in sys.argv[1:] if q[:5]=='m_gok']:      # the clouds: only their own soft shapes, without the grain of the picture model (enlarged it looks like dirt)
+        a=cv2.imread(IMG+n+'_11.png'); b=cv2.fastNlMeansDenoisingColored(a,None,5,7,7,25).astype('f4'); b=cv2.GaussianBlur(b,(0,0),1.1); np.save(SETS+n+'.npy',np.clip(b[:,:,::-1]/255.,0,1).astype('f2')); print(n,a.shape,'grain %.2f -> %.2f'%tuple((z.astype('f4')-cv2.GaussianBlur(z.astype('f4'),(0,0),4))[60:260,300:900].std() for z in (a,b)),flush=True)
+    for n in [q for q in sys.argv[1:] if q in KAT]:
         e=oku(KAT[n])
-        if n!='f14_a':
-            if n=='f14_s': e=yagmursuz(e)
-            e,m=hizala(e,a,ORT[n],n)
-            if n!='f14_s': e=renk(e,a,m)
-            else: e=firtina_temiz(e)
-            cv2.imwrite(IMG+n+'_hiza.png',(e[:,:,::-1]*255+.5).astype('u1'))
-        u=buyut(e); np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
+        if n=='f': e=hizala(e,oku(ANA),[[(0,540),(719,540),(719,935),(0,935)]],n)      # the empty plot in the storm: everything stands where it stood
+        if n=='b': e=hizala(e,oku('k14_bitmis.png'),[[(55,250),(275,80),(640,255),(640,560),(55,470)]],n)      # the garden: the house is the same
+        o=yerlestir(buyut(e)) if '--hizli' not in sys.argv else yerlestir(cv2.resize(e,(W,H),interpolation=cv2.INTER_CUBIC))
+        if n=='f':      # the outline of the town is the one of the day ; dark clouds are no even gradient
+            A=np.load(SETS+'f14_d_m.npz')['A'].astype('f4'); u=cv2.GaussianBlur((A>.98).astype('f4'),(0,0),9); bul=np.stack([cv2.GaussianBlur(o[:,:,c]*(A[:,:,0]>.98),(0,0),9) for c in range(3)],-1)/np.maximum(u,1e-3)[:,:,None]; F=np.clip(o-bul*A,0,1)*(A<.995)
+        else: F,A=gok(o)
+        if n=='b':      # above the fifth storey stands the drawn house (it is sharper), below it the house of this picture with the trees in front of it
+            y=(np.arange(PH,dtype='f4')-D)/1.65; on=np.clip((y-415)/48,0,1); on=(on*on*(3-2*on))[:,None]*np.ones((1,PW),'f4'); ev=cv2.imread('/opt/ad/out/bina/f_gun.png',-1)[:,:,3]>9000; ev=cv2.dilate(ev.astype('u1'),np.ones((11,11),'u1')); ev[int(D+463*1.65):]=0; ev=cv2.GaussianBlur(ev.astype('f4'),(0,0),1.)[:,:,None]*(1-on[:,:,None]); F=F*(1-ev); A=A*(1-ev)+ev; np.save(SETS+'f14_b_on.npy',on.astype('f2')); np.save(SETS+'f14_b_renk.npy',renk(o))
+        np.savez(SETS+f'f14_{n}_m.npz',F=grenli(F,A).astype('f2'),A=A.astype('f2')); print(n,F.shape,'sky %.1f %%'%(100*A.mean()),flush=True)
