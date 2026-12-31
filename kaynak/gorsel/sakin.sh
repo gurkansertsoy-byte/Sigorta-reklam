@@ -7,4 +7,5 @@ for tur in $(seq 30); do
   k=0; for n in $(awk '{print $1}' bq.txt); do [ -f clip/${n}_z.npy ] || k=1; done; [ $k = 0 ] && break
   run src/bolge.py dit; run src/bolge.py dec
 done
+# then look at every clip before bolge60.py: src/parlama.py name (takes out a flash of light in one picture), src/adim.py name (is a picture missing? -> adim={...} in parca.py)
 echo "$(date -u +%H:%M:%S) SAKINBITTI" >> $L

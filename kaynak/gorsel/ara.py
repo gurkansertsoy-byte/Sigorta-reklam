@@ -59,11 +59,11 @@ def between(A,B,t,**k):
     fa,fb,m=motion(A,B,t,**k); h,w=A.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); g=lambda a,f: cv2.remap(a,X+f[:,:,0],Y+f[:,:,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); ga,gb=g(A,fa),g(B,fb)
     if IZ is not None: d=cv2.resize(np.abs(ga-gb).max(2)*(4*m*(1-m)).reshape(h,w),(w//4,h//4),interpolation=cv2.INTER_AREA); d=cv2.GaussianBlur(d,(0,0),2.5); q=int(d.argmax()); IZ.append((float(d.flat[q]),q%(w//4)*4,q//(w//4)*4))      # where the two pictures disagree about the same thing: it would be seen twice
     return np.clip(ga*m+gb*(1-m),0,1)
-def retime(V,src,dst,**k):
-    """clip uint8 [n,h,w,3] at src pictures a second -> dst pictures a second"""
-    n=len(V); N=int((n-1)/src*dst+1e-6)+1; o=np.empty((N,)+V.shape[1:],'u1')
+def retime(V,src,dst,t=None,**k):
+    """clip uint8 [n,h,w,3] at src pictures a second -> dst pictures a second.   t: moment of every picture, counted in pictures, if they are not evenly spaced (the model leaves one out every second)"""
+    n=len(V); t=np.arange(n,dtype='f8') if t is None else np.asarray(t,'f8'); N=int(t[-1]/src*dst+1e-6)+1; o=np.empty((N,)+V.shape[1:],'u1')
     for i in range(N):
-        q=i*src/dst; j=min(int(q+1e-6),n-1); f=q-j
+        q=i*src/dst; j=min(int(np.searchsorted(t,q+1e-6,'right'))-1,n-1); f=0. if j==n-1 else (q-t[j])/(t[j+1]-t[j])
         if f<.01 or j==n-1: o[i]=V[j]; continue
         o[i]=(between(V[j].astype('f4')/255,V[j+1].astype('f4')/255,f,**k)*255+.5).astype('u1')
     return o

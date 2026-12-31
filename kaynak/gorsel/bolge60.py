@@ -71,8 +71,8 @@ def make(n,th=4,up=None):
     if q.get('alev'): import alev; V=alev.yak(V,alev.kes(j),**q['alev']); j['serbest']=False      # a fire: the drift of the camera comes out, only the fire goes into the photo
     if q.get('duzle'): import yerinde; V=np.array(V); V=np.stack([(yerinde.duzle(z,*q['duzle'])+.5).clip(0,255).astype('u1') for z in V])      # the edge of a frame that had a bump in the photo
     if q.get('net'): import netlik; V=netlik.esitle(np.array(V),j['fps'])      # a face that turns quickly stays as sharp as in the calm pictures around
-    V0=V[0]; V=V[q.get('bas',0):q.get('bit',10**6)+1][::-1 if q.get('ters') else 1]; j['serbest']=q.get('serbest',j.get('serbest',True))      # bas, bit: first and last picture that are used ; ters: played backwards (a smile that fades becomes one that begins) ; serbest=False: the border stands still, simply laid in
-    S=q.get('sure') or sure(n); f0=j['fps']; j['fps']=f0*min(1.,(len(V)-1)/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
+    V0=V[0]; V=V[q.get('bas',0):q.get('bit',10**6)+1][::-1 if q.get('ters') else 1]; j['serbest']=q.get('serbest',j.get('serbest',True))      # adim: steps that are longer than one picture, {picture: length} (adim.py) ; bas, bit: first and last picture that are used ; ters: played backwards (a smile that fades becomes one that begins) ; serbest=False: the border stands still, simply laid in
+    tz=np.r_[0,np.cumsum([q.get('adim',{}).get(i,1) for i in range(len(V)-1)])].astype('f8'); S=q.get('sure') or sure(n); f0=j['fps']; j['fps']=f0*min(1.,tz[-1]/f0/S) if S else f0; s=j['w']/j['W']; x,y=int(round(j['x'])),int(round(j['y'])); w=int(round(j['W']*s)); P=np.load(f'/opt/ad/sets/{j["k"]}.npy',mmap_mode='r'); h=min(int(round(j['H']*s)),P.shape[0]-y); w=min(w,P.shape[1]-x); t0=time.time()
     X,Y=np.meshgrid(((np.arange(w,dtype='f4')+.5+x-j['x'])/s-.5),((np.arange(h,dtype='f4')+.5+y-j['y'])/s-.5)); fit=(lambda a: a[:h,:w]) if abs(s-1)<1e-3 and x==j['x'] and y==j['y'] else (lambda a: cv2.remap(a if s>.85 else G(a,(0,0),.36/s),X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
     # light and colour: the first picture of the clip is the photo; whatever differs there in the large is taken off everywhere
     a0=cutout(j,x,y,w,h); b0=fit(V0.astype('f4')/255); lo=lambda a: G(a,(0,0),38); D=lo(a0)-lo(b0); B=None
@@ -80,9 +80,9 @@ def make(n,th=4,up=None):
     if q.get('govde'):      # a body that leans far goes on below the clip as a layer of its own (govde.py): the clip grows downwards and its lower border stands still
         import govde; V,g_=govde.uzat([np.clip(fit(v.astype('f4')/255)+D,0,1) for v in V],P,x,y,w,h,q['govde']); yy=np.arange(g_.H,dtype='f4')[:,None,None]; dt=dt*(1-.6*ss((yy-h+40)/40)); h=g_.H; a0=cutout(j,x,y,w,h); fit=lambda a: a; D=np.zeros((h,w,1),'f4'); gec=tuple((1,1,1) if gec is None else gec)[:3]+(0,)
     if j.get('serbest',True): V,B,rc=kenar(V,a0,fit,D,yanlar(j,P,w,h),j,P,x,y,q.get('dur',()),gec,q.get('uzun',45)); fit=lambda a: a; D=D*0
-    ara.IZ=[]; W_=ara.retime(V,j['fps'],60,th=th) if j['fps']<59 else V; L=sorted(((round(e,2),a,b) for e,a,b in ara.IZ),reverse=True); ara.IZ=None
+    ara.IZ=[]; W_=ara.retime(V,j['fps'],60,t=tz,th=th) if j['fps']<59 else V; L=sorted(((round(e,2),a,b) for e,a,b in ara.IZ),reverse=True); ara.IZ=None
     if L and L[0][0]>.2: print('  SEEN DOUBLE in',sum(l[0]>.2 for l in L),'in-between pictures, strongest (how strong, x, y):',L[:3],'-> cifte.py',flush=True)
-    if B is not None: q=np.clip(np.arange(len(W_))*j['fps']/60,0,len(B)-1); i0=np.floor(q).astype(int); i1=np.minimum(i0+1,len(B)-1); u=(q-i0)[:,None,None,None]; np.save(CL+n+'_60f.npy',(B[i0]*(1-u)+B[i1]*u).astype('f2'))
+    if B is not None: q=np.interp(np.arange(len(W_))*j['fps']/60,tz,np.arange(len(tz))); i0=np.floor(q).astype(int); i1=np.minimum(i0+1,len(B)-1); u=(q-i0)[:,None,None,None]; np.save(CL+n+'_60f.npy',(B[i0]*(1-u)+B[i1]*u).astype('f2'))
     if up is not None: W_=up(W_)
     o=np.lib.format.open_memmap(CL+n+'_60.npy','w+','u1',(len(W_),h,w,3))
     for i,q in enumerate(W_): p=fit(q.astype('f4')/255)+D; p=p+(p-G(p,(0,0),1.1))*dt; o[i]=(np.clip(p,0,1)*255+.5).astype('u1')

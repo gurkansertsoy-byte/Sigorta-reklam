@@ -80,7 +80,7 @@ for _k,_s in (('f14_firtina',2.5),('f14_yangin2',1.9),('f14_hirsiz',1.3)): P[_k]
 foton('f14_ekip',.975,'g',seed=35)
 P['f14_ekiph']=dict(P.pop('f14_ekipg'),seed=52,bit=78,ters=True)      # seed 35: both looked down and stopped smiling. This one runs backwards: he listens, says something, then he begins to smile
 # the three workers: faces, helmets and the hands on the shoulders ; calm (starts from the photo)
-P['f14_isci']=_q('f14_isci',0,1000,1088,640,97,(.35,.35),w=1188.); foton('f14_isci',.975,'g',seed=35)
+P['f14_isci']=_q('f14_isci',0,1000,1088,640,97,(.35,.35),w=1188.); foton('f14_isci',.975,'g',seed=35); P['f14_iscig']['adim']={21:3,45:2,69:2,93:2}      # the model left out a picture every second (measured with adim.py)
 def satir(n):
     q=P[n]; return f"{n} {q['k']} {q['x']},{q['y']},{q['w']} {q['W']}x{q['H']}x{q['T']} {q['seed']} {q['st']} 24 {q['txt'] or 'y_'+n} {q['end']} {'/'.join('%g'%v for v in q['kb'])}"
 if __name__=='__main__':
