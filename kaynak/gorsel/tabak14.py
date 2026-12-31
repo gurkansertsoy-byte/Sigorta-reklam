@@ -34,6 +34,19 @@ def renk(e):
     q=cv2.imread('/opt/ad/out/bina/f_gun.png',-1).astype('f4')/65535.; m=(q[:,:,3]>.99); Y,X=np.mgrid[0:PH,0:PW]; y=(Y-D)/1.65; m&=(y>250)&(y<455)&(X>150); c=q[:,:,2::-1][m]; g=e[m]; K=[]
     S=[3,10,20,30,40,50,60,70,80,90,97]; w=np.array((.30,.55,.15),'f4'); p=np.percentile(c@w,S); z=np.percentile(g@w,S); p=np.concatenate([[0.],p,[1.]]); z=np.concatenate([[0.],z,[min(1.,z[-1]+(1-p[-2])*.9)]]); y=c@w; b=c*(np.interp(y,p,z)/np.maximum(y,1e-3))[:,None]; d=(np.median(g,0)/np.median(b,0)); print('  light',np.round(p,2).tolist(),'->',np.round(z,2).tolist(),'colours',np.round(d,3),flush=True)
     return np.stack([p,z,np.concatenate([d,np.zeros(len(p)-3)])]).astype('f4')
+def yum(u): u=np.clip(u,0,1); return u*u*(3-2*u)
+def cok_kat(b,n=4):
+    """the building behind the two people gets n more storeys, so that it is the same large house as in the other scenes: the storey below its open top floor is repeated upwards. On a flat front "one storey higher" is a shift that changes evenly from column to column."""
+    h,w=b.shape[:2]; R=1130; X=np.arange(w,dtype='f4'); y2=np.where(X>=176,701+.41*(X-176),701+.348*(176-X)).astype('f4'); De=np.where(X>=178,227-.133*(X-178),227+.04*(178-X)).astype('f4'); q=b[:R]; Y=np.arange(R,dtype='f4')[:,None]
+    ust=np.interp(X,(0,60,110,290,480,740,905,930,1187),(640,640,555,515,620,745,845,960,990)); u,v=np.meshgrid(X/594-1,Y[:,0]/560-1); T=np.stack([u**i*v**j for i in range(5) for j in range(5) if i+j<=5],-1); m=Y<ust[None]-14; g=np.zeros_like(q); r=np.random.default_rng(3)
+    for c in range(3):
+        yy,xx=np.where(m); i=r.choice(len(yy),60000,False); yy,xx=yy[i],xx[i]; k=np.linalg.lstsq(T[yy,xx],q[yy,xx,c],rcond=None)[0]; g[:,:,c]=T@k
+    print('  sky fits to %.4f'%np.abs(q-g)[m].mean(),flush=True); d=cv2.GaussianBlur(np.abs(q-g).max(2),(0,0),.8); al=np.clip((d-.035)/.10,0,1)*(1-np.clip((cv2.GaussianBlur((q-g).min(2),(0,0),1.)+.07)/.04,0,1))*np.clip((Y-ust[None]+14)/14,0,1)*np.clip((922-X)/6,0,1); al=al*(1-yum((Y-y2[None]-17)/9)*yum((X-845)/14)); F=np.clip(q-g*(1-al[:,:,None]),0,1)*(al[:,:,None]>0)
+    kask=np.interp(X,(770,785,800,820,850,880,905,940),(1130,1110,1080,1056,1036,1023,1018,1014)).astype('f4')      # what lies lower is the helmet of the man ; beyond the last pillar the slabs end free in the air
+    def yukari(e):
+        k=np.clip(np.ceil((y2[None]-Y)/De[None]+e/De[None]),0,n); s=Y+k*De[None]; s=np.where((s>kask[None])&(X[None]>770)&(X[None]<=859),kask[None]-(s-kask[None])*np.clip((846-X)/50,0,.25),s).astype('f4'); M=np.repeat(X[None],R,0); return [cv2.remap(z.astype('f4'),M,s,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE) for z in (F,al)]
+    P=[yukari(e) for e in (-4.,-1.5,1.5,4.)]; F2=np.mean([p_[0] for p_ in P],0); a2=np.clip(np.mean([p_[1] for p_ in P],0),0,1)[:,:,None]; no=cv2.GaussianBlur(r.normal(0,1,q.shape[:2]).astype('f4'),(0,0),.8); no=no/no.std()*float((q-cv2.GaussianBlur(q,(0,0),2))[40:400,100:1000].std())
+    eski=np.clip(cv2.GaussianBlur(cv2.dilate((al>.02).astype('f4'),np.ones((25,25),'u1')),(0,0),6),0,1)[:,:,None]; S=q*(1-eski)+(g+no[:,:,None])*eski; o=S*(1-a2)+F2; w_=(np.clip((y2[None]-Y)/3+.5,0,1)*yum((960-X)/28))[:,:,None]; o=q*(1-w_)+o*w_; c=b.copy(); c[:R]=np.clip(o,0,1); return c
 def renk2():
     """the upper floors of the finished house are drawn, the lower ones are the photo: which colour of the drawing has which colour in the photo (walls and glass where no tree stands in front of them)"""
     r=SETS+'f14_b_renk2.npy'; os.path.exists(r) and os.remove(r); import sahne14 as S; C,A=S.bina('f_gun'); F=S.kat('b')[0][S.Y0:S.Y1]; on=np.load(SETS+'f14_b_on.npy').astype('f4')[S.Y0:S.Y1]; Y,X=np.mgrid[0:A.shape[0],0:PW]; y,x=(Y+S.Y0-80)*.909,X*.909
@@ -58,6 +71,8 @@ def serit(n):
     a=np.ascontiguousarray(a[y:y+h,x:x+w][:,::-1] if f else a[y:y+h,x:x+w]); h=round(a.shape[0]*W/a.shape[1]); l=cv2.resize(a,(W,h),interpolation=cv2.INTER_LANCZOS4); l=l+np.clip(l-cv2.GaussianBlur(l,(0,0),1.6),-.10,.10)*.7; u=sr.up(a,W,h)*.30+l*.70; g=cv2.GaussianBlur(np.random.default_rng(13).normal(0,1,(h,W)).astype('f4'),(0,0),.8)*.010; np.save(SETS+n+'.npy',np.clip(u+g[:,:,None],0,1).astype('f2')); print(n,u.shape,flush=True)
 if __name__=='__main__':
     for n in [q for q in sys.argv[1:] if q[:6]=='f14_s_']: serit(n)
+    if 'f14_ekip' in sys.argv[1:]:
+        f=SETS+'f14_ekip_foto.npy'; os.path.exists(f) or np.save(f,np.load(SETS+'f14_ekip.npy')); np.save(SETS+'f14_ekip.npy',cok_kat(np.load(f).astype('f4')).astype('f2')); print('f14_ekip',flush=True)
     if 'f14_isci' in sys.argv[1:]:      # the three workers stand 300 rows lower in the film than in their photo: above their heads is the place for the text. The evening sky goes on upwards
         b=np.load(SETS+'f14_isci.npy').astype('f4'); k=300
         if b.shape[0]==H and not os.path.exists(SETS+'f14_isci_foto.npy'): np.save(SETS+'f14_isci_foto.npy',b.astype('f2'))
